@@ -1,0 +1,63 @@
+{
+  "summary": "画布视图改为紧凑菜单，详细参考线和网格设置使用独立可拖动窗口。",
+  "status": "ready_for_review",
+  "outcome": "success",
+  "gitBase": "8455b704e305be877d363234162a4b3754dd262f",
+  "commit": null,
+  "changedFiles": [
+    "src/components/GuideControls.tsx",
+    "src/components/GuideControls.test.tsx",
+    "src/components/ViewSettingsWindow.tsx",
+    "src/components/guideControls.css",
+    "src/ui/AnchoredWindow.tsx",
+    "src/canvas/CanvasViewport.tsx",
+    "src/canvas/CanvasSnapping.test.tsx",
+    "docs/superpowers/plans/2026-11-18-canvas-view-menu.md",
+    "docs/verification/2026-11-18-canvas-view-menu.png",
+    "docs/verification/2026-11-18-canvas-view-menu-results.json"
+  ],
+  "generatedEvidence": [
+    "docs/implementation/all-features-2026-11-14/f08-pointer-performance.json"
+  ],
+  "tests": [
+    {
+      "command": "npx vitest run src/components/GuideControls.test.tsx src/canvas/CanvasSnapping.test.tsx src/canvas/GuideOverlay.test.tsx src/document/guides.test.ts src/ui/useDraggableDialog.test.tsx src/ui/DialogWindows.test.tsx src/canvas/CanvasViewport.test.tsx src/components/AppShell.test.tsx src/components/ButtonAudit.test.tsx --maxWorkers=2 --testTimeout=20000 --reporter=json --outputFile=/tmp/draivio-view-menu-final.json",
+      "outcome": "passed",
+      "exitCode": 0,
+      "passed": 45,
+      "failed": 0,
+      "log": "/tmp/draivio-view-menu-final.json"
+    },
+    {
+      "command": "npm run build",
+      "outcome": "passed",
+      "exitCode": 0,
+      "log": "/tmp/draivio-view-menu-build.log"
+    },
+    {
+      "command": "git diff --check",
+      "outcome": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "vibeplan check",
+      "outcome": "passed",
+      "exitCode": 0,
+      "log": "/tmp/draivio-view-menu-vibe.log"
+    }
+  ],
+  "browserChecks": [
+    "视图菜单独立Portal，向上打开且不推动画布",
+    "菜单宽约224px，无横向溢出",
+    "详细窗口独立Portal，初始定位在触发按钮上方",
+    "标题拖动实时移动，边界约8px，标题和关闭按钮可访问",
+    "关闭按钮与Escape工作，焦点返回视图按钮"
+  ],
+  "screenshot": "docs/verification/2026-11-18-canvas-view-menu.png",
+  "risks": [
+    "未验证原生安装包",
+    "保留既有构建包体积与静态/动态导入提示"
+  ],
+  "remainingIssues": [],
+  "workflowNote": "Vibe CLI未登录，无本轮task ID，记录保存在本地，未提交或推送。"
+}

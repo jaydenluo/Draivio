@@ -41,7 +41,7 @@ it('opens generation at actual image size in a new document and preserves the or
 it('continues editing the actual candidate without adding a layer and focuses an empty prompt',async()=>{
  mount();const before=state;receive(result());fireEvent.click(screen.getByText('查看候选'))
  fireEvent.click(screen.getByRole('button',{name:'继续修改'}))
- expect(draft.reference?.source).toBe(png);expect(draft.editTarget).toBe('upload');expect(draft.manualMode).toBe('edit')
+ expect(draft.reference?.source).toBe(png);expect(draft.editTarget).toBe('upload')
  expect(state.layers).toBe(before.layers);expect(screen.getByRole('textbox',{name:'AI 操作'})).toHaveValue('')
  await waitFor(()=>expect(screen.getByRole('textbox',{name:'AI 操作'})).toHaveFocus())
 })

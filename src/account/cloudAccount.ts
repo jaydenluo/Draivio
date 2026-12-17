@@ -1,7 +1,7 @@
 import {isTauri} from '@tauri-apps/api/core'
 import {invokeCommand} from '../lib/native'
 import {requestJson, type JsonOptions, type JsonResponse} from '../lib/http'
-import {nativeCloudSessionStorage, type CloudSessionStorage} from './cloudSessionStorage'
+import {nativeCloudSessionStorage, type CloudSessionStorage, type LocalLogin} from './cloudSessionStorage'
 
 export type CloudModel = {
   id:string; code:string; displayName:string; modality:string; capabilities:string[]; constraints:Record<string,unknown>
@@ -43,7 +43,7 @@ function modelsFrom(body:Record<string,unknown>):CloudModel[]{
   })
 }
 const empty=():CloudAccountSnapshot=>({authenticated:false,user:null,balance:null,models:[]})
-/** Access tokens and passwords are never written to persistent storage. */
+/** Access tokens stay in memory. macOS can opt in to saving a local password. */
 export function createCloudAccount(config:{origin:string;sessionStorage?:CloudSessionStorage}){
   let origin=originValue(config.origin)
   let snapshot=empty(), accessToken='', refreshToken='', epoch=0, authEpoch=0
@@ -53,6 +53,7 @@ export function createCloudAccount(config:{origin:string;sessionStorage?:CloudSe
   let rememberSession = false
   let refreshedAt = 0
   let retrySessionSave = false
+  let pendingLocalLogin: LocalLogin | null | undefined
   const forgottenOrigins = new Set<string>()
   const forgetSession = async (address: string) => {
     // Keep a failed deletion from restoring the logged-out session during this run.
@@ -60,9 +61,9 @@ export function createCloudAccount(config:{origin:string;sessionStorage?:CloudSe
     await saveSession(address, null)
   }
   const storage = config.sessionStorage
-  function saveSession(address:string, token:string|null) {
+  function saveSession(address:string, token:string|null, login?:LocalLogin|null) {
     if (!storage) return Promise.resolve()
-    const write = storageQueue.then(() => storage.write(address, token))
+    const write = storageQueue.then(() => login === undefined ? storage.write(address, token) : storage.write(address, token, login))
     storageQueue = write.catch(() => {})
     return write
   }
@@ -71,13 +72,17 @@ export function createCloudAccount(config:{origin:string;sessionStorage?:CloudSe
   let appliedCatalogRequest = 0
   const listeners=new Set<()=>void>()
   const publish=(next:CloudAccountSnapshot)=>{snapshot=next;for(const listener of listeners)listener()}
-  const clear=()=>{accessToken='';refreshToken='';refreshFlight=null;restoreFlight=null;rememberSession=false;refreshedAt=0;retrySessionSave=false;publish(empty())}
+  const clear=()=>{accessToken='';refreshToken='';refreshFlight=null;restoreFlight=null;rememberSession=false;refreshedAt=0;retrySessionSave=false;pendingLocalLogin=undefined;publish(empty())}
   const invalidate=()=>{const deletion=forgetSession(origin);epoch++;clear();return deletion}
   const assertCurrent=(session:number)=>{if(session!==epoch)throw new CloudAccountError('SESSION_CHANGED')}
   async function persistRefreshToken(session: number) {
     retrySessionSave = true
-    await saveSession(origin, refreshToken)
-    if (session === epoch) retrySessionSave = false
+    const login = pendingLocalLogin
+    await saveSession(origin, refreshToken, login)
+    if (session === epoch) {
+      if (pendingLocalLogin === login) pendingLocalLogin = undefined
+      retrySessionSave = false
+    }
   }
   async function transport(path:string,options:JsonOptions={},token=''):Promise<JsonResponse>{
     if(!pathAllowed(path)&&!authPaths.has(path))throw new CloudAccountError('INVALID_CLOUD_PATH')
@@ -174,7 +179,7 @@ export function createCloudAccount(config:{origin:string;sessionStorage?:CloudSe
     void flight.finally(()=>{if(restoreFlight===flight)restoreFlight=null}).catch(()=>{})
     return flight
   }
-  async function authenticate(path:string,body:Record<string,unknown>,remember=false){
+  async function authenticate(path:string,body:Record<string,unknown>,remember=false,saveLocalPassword=false){
     const attempt=++authEpoch
     // Finish any startup rotation before requesting a new session on the same device.
     if(restoreFlight){
@@ -188,6 +193,9 @@ export function createCloudAccount(config:{origin:string;sessionStorage?:CloudSe
     const next=await readAccount(p=>transport(p,{},tokens.accessToken as string));current()
     epoch++;refreshFlight=null;restoreFlight=null;accessToken=tokens.accessToken;refreshToken=tokens.refreshToken
     rememberSession=remember;refreshedAt=Date.now();retrySessionSave=false
+    pendingLocalLogin = remember && saveLocalPassword && next.user && typeof body.password === 'string'
+      ? { email: next.user.email, password: body.password }
+      : null
     if(remember)forgottenOrigins.delete(origin)
     const saved=remember?persistRefreshToken(epoch):forgetSession(origin)
     publish(next)
@@ -210,9 +218,9 @@ export function createCloudAccount(config:{origin:string;sessionStorage?:CloudSe
     cancelPendingAuthentication:()=>{authEpoch++},
     requestCode:async(email:string,purpose:AuthPurpose)=>{email=email.trim().toLowerCase();checked(await transport(purpose==='password_reset'?'/api/auth/password-reset/codes':'/api/auth/email-codes',{method:'POST',body:purpose==='password_reset'?{email}:{email,purpose}}))},
     codeLogin:(email:string,code:string,remember=false)=>authenticate('/api/auth/email-codes/verify',{email,code,purpose:'login'},remember),
-    passwordLogin:(email:string,password:string,remember=false)=>authenticate('/api/auth/password-login',{email,password},remember),
-    register:(email:string,code:string,password:string,remember=false)=>authenticate('/api/auth/email-codes/verify',{email,code,password,purpose:'register'},remember),
-    registerWithoutCode:(email:string,password:string,remember=false)=>authenticate('/api/auth/register',{email,password},remember),
+    passwordLogin:(email:string,password:string,remember=false,saveLocalPassword=false)=>authenticate('/api/auth/password-login',{email,password},remember,saveLocalPassword),
+    register:(email:string,code:string,password:string,remember=false,saveLocalPassword=false)=>authenticate('/api/auth/email-codes/verify',{email,code,password,purpose:'register'},remember,saveLocalPassword),
+    registerWithoutCode:(email:string,password:string,remember=false,saveLocalPassword=false)=>authenticate('/api/auth/register',{email,password},remember,saveLocalPassword),
     resetPassword:async(email:string,code:string,password:string)=>{checked(await transport('/api/auth/password-reset',{method:'POST',body:{email:email.trim().toLowerCase(),code,password}}))},
     logout:async()=>{
       const token=refreshToken, address=origin

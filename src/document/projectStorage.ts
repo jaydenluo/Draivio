@@ -6,12 +6,14 @@ export type WritableProject = { write: (text: string) => Promise<void>; close: (
 export type ProjectFileHandle = { name?: string; createWritable: () => Promise<WritableProject>; getFile?: () => Promise<File> }
 export type ProjectLocation = { token?: string; name: string; handle?: ProjectFileHandle; schemaVersion?: number }
 type NativeProject = { token: string; name: string; contents?: string; container?: NativeContainer; schema_version?: number }
-export type OpenedProjectFile={text?:string;container?:NativeContainer;location:ProjectLocation}
+export type OpenedProjectFile={picture?:File;text?:string;psd?:ArrayBuffer;container?:NativeContainer;location:ProjectLocation}
 type FilePickerWindow = Window & {
   showSaveFilePicker?: (options: unknown) => Promise<ProjectFileHandle>
   showOpenFilePicker?: (options: unknown) => Promise<ProjectFileHandle[]>
 }
 const types = [{ description: 'Draivio 项目', accept: { 'application/json': ['.draivio'] } }]
+export const pictureName = /\.(png|jpe?g|webp)$/i
+const openTypes = [...types, { description:'图片',accept:{'image/png':['.png'],'image/jpeg':['.jpg','.jpeg'],'image/webp':['.webp']} }, { description: 'Photoshop PSD', accept: { 'image/vnd.adobe.photoshop': ['.psd'] } }]
 
 export async function writeProjectFile(handle: ProjectFileHandle, text: string) {
   const stream = await handle.createWritable()
@@ -36,13 +38,39 @@ export async function saveProjectFile(text: string, name: string, location?: Pro
   throw new Error('已请求下载项目副本；此浏览器无法确认文件已保存，请检查下载目录。')
 }
 
-function nativeProject(file:NativeProject):OpenedProjectFile{return {text:file.contents,container:file.container,location:{token:file.token,name:file.name,schemaVersion:file.container?4:file.schema_version??3}}}
+async function nativeProject(file: NativeProject): Promise<OpenedProjectFile> {
+  if (file.schema_version === 0) {
+    return { psd: await invokeCommand<ArrayBuffer>('read_psd_file', { token: file.token }), location: { name: file.name } }
+  }
+  return { text: file.contents, container: file.container, location: { token: file.token, name: file.name, schemaVersion: file.container ? 4 : file.schema_version ?? 3 } }
+}
 export async function openProjectToken(token:string):Promise<OpenedProjectFile>{return nativeProject(await invokeCommand<NativeProject>('open_project_token',{token}))}
 export async function readBrowserProjectFile(file:File,handle?:ProjectFileHandle):Promise<OpenedProjectFile>{
+  if (pictureName.test(file.name)) return { picture:file, location:{name:file.name} }
+  if (/\.psd$/i.test(file.name)) {
+    if (file.size > 64 * 1024 * 1024) throw new Error('PSD 超过 64 MiB')
+    return { psd: await file.arrayBuffer(), location: { name: file.name } }
+  }
   const header=await file.slice(0,16).text()
   if(header.startsWith('DRAIVIO4'))throw new Error('此浏览器不支持受预算的 v4 二进制项目读写，请在桌面版通过打开按钮读取')
   if(file.size>64*1024*1024)throw new Error('旧 JSON 项目超过 64 MiB 解析预算')
   return {text:await file.text(),location:{name:file.name,handle,schemaVersion:3}}
+}
+export async function openDocumentToken(token:string,name:string):Promise<OpenedProjectFile> {
+  if (!pictureName.test(name)) return openProjectToken(token)
+  const data=await invokeCommand<ArrayBuffer>('read_picture_file',{token})
+  return readBrowserProjectFile(new File([data],name))
+}
+export async function pickDocuments():Promise<Array<()=>Promise<OpenedProjectFile>>> {
+  if (isTauri()) {
+    const files=await invokeCommand<[string,string][]>('pick_document_files')
+    return files.map(([token,name])=>()=>openDocumentToken(token,name))
+  }
+  const picker=window as FilePickerWindow
+  try {
+    const handles=await picker.showOpenFilePicker!({types:openTypes,multiple:true})
+    return handles.map(handle=>async()=>readBrowserProjectFile(await handle.getFile!(),handle))
+  } catch(error) { if(error instanceof DOMException && error.name==='AbortError') return []; throw error }
 }
 export async function openProjectFile(): Promise<OpenedProjectFile | null> {
   if (isTauri()) {
@@ -52,7 +80,7 @@ export async function openProjectFile(): Promise<OpenedProjectFile | null> {
   const picker = window as FilePickerWindow
   if (!picker.showOpenFilePicker) return null
   try {
-    const [handle] = await picker.showOpenFilePicker({ types, multiple: false })
+    const [handle] = await picker.showOpenFilePicker({ types: openTypes, multiple: false })
     const file = await handle.getFile!()
     return readBrowserProjectFile(file,handle)
   } catch (error) { if (error instanceof DOMException && error.name === 'AbortError') return null; throw error }

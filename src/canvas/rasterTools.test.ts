@@ -15,6 +15,9 @@ function svg() {
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
 describe('pure pixel tools', () => {
+  it('selects disconnected matching colors when the magic wand is not contiguous', () => {
+    expect([...floodPixels(pixels([[10, 220, 10]]), { x: 0, y: 0 }, 0, false)]).toEqual([1, 0, 1])
+  })
   it('floods only the four-connected seed-color region within tolerance', () => {
     const image = pixels([[10, 15, 200, 10], [10, 20, 200, 10], [200, 200, 10, 10]])
     expect([...floodPixels(image, { x: 0, y: 0 }, 5)]).toEqual([1, 1, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0])

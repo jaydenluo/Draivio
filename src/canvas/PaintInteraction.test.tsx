@@ -64,6 +64,26 @@ describe('painting interaction',()=>{
   fireEvent.keyDown(window,{key:'Backspace',altKey:true})
   expect(editor.state.canvasShapes.length).toBe(count)
  })
+ it('fills a hard rectangular selection with one solid color without sampling the picture',()=>{
+  const sample = vi.spyOn(raster, 'rasterizeSvgPixels')
+  try {
+   setup()
+   act(()=>{
+    editor.dispatch({type:'select-tool',tool:'fill'})
+    editor.dispatch({type:'commit-selection',selection:createSelection('rectangle',{x:20,y:20,width:30,height:40})})
+    editor.dispatch({type:'set-brush-color',color:'#ffffff'})
+   })
+   const count = editor.state.undoStack.length
+   fireEvent.pointerDown(screen.getByLabelText('画布交互层'),{button:0,clientX:150,clientY:190,pointerId:1})
+   const fill = editor.state.canvasShapes.at(-1)!
+   expect(fill).toMatchObject({color:'#ffffff',opacity:100,selection:editor.state.selection})
+   const shape = document.querySelector(`.canvas-art [data-shape="${fill.id}"]`)
+   expect(shape?.querySelector('rect')).toHaveAttribute('shape-rendering', 'crispEdges')
+   expect(shape).not.toHaveAttribute('mask')
+   expect(sample).not.toHaveBeenCalled()
+   expect(editor.state.undoStack).toHaveLength(count+1)
+  } finally { sample.mockRestore() }
+ })
  it('shows tool help in an independent draggable window and editable foreground/background swatches',()=>{
   setup()
   act(()=>editor.dispatch({type:'select-tool',tool:'fill'}))

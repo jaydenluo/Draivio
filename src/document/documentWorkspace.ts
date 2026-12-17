@@ -1,10 +1,11 @@
+import type { GenerationCanvas } from '../creation/generationCanvas'
 import { savedContentIdentity } from './contentIdentity'
 import { editorReducer, initialEditorState, type EditorAction, type EditorState } from '../state/editor'
 import { type ProjectMetadata, type ProjectDocument } from './projectFormat'
 import type { ProjectLocation } from './projectStorage'
 
 export const MAX_OPEN_DOCUMENTS = 16
-export type DocumentSession = { id: string; metadata: ProjectMetadata; state: EditorState; location?: ProjectLocation; savedSignature?: string; viewInitialized?: boolean }
+export type DocumentSession = { id: string; metadata: ProjectMetadata; state: EditorState; location?: ProjectLocation; savedSignature?: string; placeholderSignature?: string; viewInitialized?: boolean; generationCanvas?: GenerationCanvas }
 export type DocumentWorkspace = { documents: DocumentSession[]; activeId: string }
 export type WorkspaceAction =
   | { type: 'edit'; id: string; action: EditorAction }
@@ -34,6 +35,7 @@ export function createDocumentSession(name: string, size = { width: 1024, height
 
 export function createDocumentWorkspace(state?: EditorState): DocumentWorkspace {
   const first: DocumentSession = { id: crypto.randomUUID(), metadata: { id: crypto.randomUUID(), name: '未命名作品' }, state: state ?? structuredClone(initialEditorState) }
+  first.placeholderSignature = documentSignature(first)
   return { documents: [first], activeId: first.id }
 }
 

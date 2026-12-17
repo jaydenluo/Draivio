@@ -5,7 +5,7 @@ import {Resvg} from '@resvg/resvg-js'
 import {renderToStaticMarkup} from 'react-dom/server'
 import {CanvasScene} from '../../canvas/CanvasScene'
 import {EditorProvider,useEditor,type EditorState} from '../../state/editor'
-import {AIComposer} from '../../creation/AIComposer'
+import {CreativeTools} from '../../components/CreativeTools'
 import {posterPresets} from './poster'
 import {encodeProject,decodeProject} from '../../document/projectFormat'
 import {validateDocument} from '../../document/projectValidation'
@@ -15,7 +15,7 @@ let actual:EditorState
 function Observe(){actual=useEditor().state;return null}
 for(const metrics of ['fallback','native-fonts'])for(const sample of [{name:'中文',title:'独特输入的长中文海报标题用于验证完整换行与安全边距'}, {name:'宽拉丁',title:'W'.repeat(24)}, {name:'混合',title:'WWW海报MMM全角ＷＷＷ标题é混合'}, {name:'衬线',title:'WM'.repeat(12),font:'serif'}, {name:'等宽',title:'WM'.repeat(12),font:'monospace'}])for(const preset of posterPresets())it(`renders actual production UI-applied ${metrics} ${sample.name} ${preset.name} title/body pixels and roundtrips valid editable layers`,async()=>{
  if(metrics==='native-fonts'){vi.stubGlobal('CanvasRenderingContext2D',function(){});vi.spyOn(HTMLCanvasElement.prototype,'getContext').mockImplementation(()=>createCanvas(1,1).getContext('2d') as unknown as CanvasRenderingContext2D)}
- render(<EditorProvider><AIComposer/><Observe/></EditorProvider>)
+ render(<EditorProvider><CreativeTools onClose={()=>{}}/><Observe/></EditorProvider>)
  fireEvent.click(screen.getByRole('button',{name:'海报排版'}))
  fireEvent.click(screen.getByRole('button',{name:`${preset.name} ${preset.width}×${preset.height}`}))
  if('font' in sample){fireEvent.change(screen.getByLabelText('海报字体'),{target:{value:sample.font}})}

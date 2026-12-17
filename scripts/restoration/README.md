@@ -1,4 +1,8 @@
-# 本机 ESPCN 尺寸增强
+# 本机超分服务
+
+在桌面版或本地开发版点击「执行超分」时，Draivio 会按需启动服务。同一次应用会话会复用该进程。首次使用 ESPCN 时，如果所选倍率的权重尚未缓存，服务会下载并校验权重。
+
+桌面版在安装模型或首次执行时按需准备本机推理环境。安装到应用数据目录下的 `model-runtimes`，也可复用已有兼容的 `restoration-runtime` 或系统 Python。ESPCN 使用轻量环境，高级超分按需准备 PyTorch，并共用一份环境。Intel Mac 的高级超分需有兼容环境。Vite 开发版沿用项目的 `.venv-restoration`、系统 Python 或 uv。
 
 本目录提供真实 CPU ESPCN 超分辨率推理，不使用最近邻或演示图片作为模型输出。2x/4x 模型来自 [TF-ESPCN](https://github.com/fannymonori/TF-ESPCN)，上游为 Apache-2.0；安装时核对 SHA256。模型下载到 `~/.cache/draivio/espcn`，不进入项目或 Git。
 
@@ -9,7 +13,13 @@ python3 -m venv .venv-restoration
 .venv-restoration/bin/python scripts/restoration/gateway.py
 ```
 
-在超分工具中使用 `http://127.0.0.1:8767/restore`，选择 2x 或 4x。结果先进入 AI 结果，原图不变。新增图层支持撤销；源图与候选随项目保存。窗口取消、切换文档/目标、文档版本变化会放弃迟到结果。取消不声称能中断已经开始的 CPU 卷积，但迟到输出不会写入文档。
+以上命令也可用于单独调试服务，手动启动时默认监听 `http://127.0.0.1:8767/restore`。执行超分会逐层处理当前文档的像素内容，包括隐藏图层，并在全部处理成功后一次更新图层和画布。可撤销整次操作。取消、切换文档或编辑文档后，应用会丢弃迟到的结果。
+
+通过桌面「超分 → 管理模型」可安装 Real-ESRGAN x4plus、Real-ESRGAN anime、Real-HAT-GAN 4× 锐化版和 DAT 4×。这几款模型原生支持 4×，也可输入目标分辨率。应用校验本机权重后再推理。手动配置 Python 时，需另外安装以下依赖。
+
+```sh
+.venv-restoration/bin/pip install "torch>=2.6,<3" "spandrel>=0.4,<0.5"
+```
 
 前端以重叠分块串行请求，使用预乘 alpha 权重融合，默认总工作内存预算 256 MiB。后端保留最近邻扩展的原图 alpha，仅推理 RGB。超出预算、像素非法或服务失败时不生成候选；无自动付费调用或重试。
 

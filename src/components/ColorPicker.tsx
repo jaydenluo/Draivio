@@ -1,3 +1,4 @@
+import { dropdownPosition } from '../ui/dropdownPosition'
 import { createPortal } from 'react-dom'
 import { DialogTitlebar } from '../ui/DialogTitlebar'
 import { useDraggableDialog } from '../ui/useDraggableDialog'
@@ -80,10 +81,10 @@ export function ColorPicker({ label, ariaLabel = label, value, recentColors = []
   const [hsv, setHsv] = useState(() => rgbToHsv(hexToRgb(value)))
   const anchorRef = useRef<HTMLDivElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const draggable = useDraggableDialog(panelRef, open)
+  const draggable = useDraggableDialog(panelRef, open, true)
   const satRef = useRef<HTMLDivElement>(null)
   const hueRef = useRef<HTMLDivElement>(null)
-  const [panelPosition, setPanelPosition] = useState({ top: 0, left: 0 })
+  const [panelPosition, setPanelPosition] = useState<React.CSSProperties>({})
 
   useEffect(() => {
     const normalized = normalizeHex(value)
@@ -108,8 +109,9 @@ export function ColorPicker({ label, ariaLabel = label, value, recentColors = []
     if (!open || !anchorRef.current) return
     const updatePosition = () => {
       const rect = anchorRef.current!.getBoundingClientRect()
-      const width = 270, height = panelRef.current?.offsetHeight || 455, gap = 8
-      setPanelPosition({ left: Math.min(Math.max(8, rect.left), Math.max(8, window.innerWidth - width - 8)), top: rect.bottom + gap + height <= window.innerHeight ? rect.bottom + gap : Math.max(8, rect.top - height - gap) })
+      const height = panelRef.current?.scrollHeight ? panelRef.current.scrollHeight + 2 : 455
+      const { side: _, ...placement } = dropdownPosition(rect, { width: 270, height }, { gap: 8 })
+      setPanelPosition(placement)
     }
     updatePosition()
     panelRef.current?.querySelector<HTMLElement>('button')?.focus({preventScroll:true})
@@ -164,7 +166,7 @@ export function ColorPicker({ label, ariaLabel = label, value, recentColors = []
       </button>
       <input className="color-picker-native-input" type="color" aria-label={ariaLabel} value={normalizeHex(value)} onChange={(event) => onChange(event.currentTarget.value)} />
     </div>
-    {open ? createPortal(<div ref={panelRef} className="color-picker-popover" role="dialog" aria-label={`${label}颜色选择器`} style={{ top: panelPosition.top, left: panelPosition.left,zIndex:180, ...draggable.style }} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setOpen(false)}else if(event.key==='Tab'){const items=Array.from(panelRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),[tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0);if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1)?.focus()}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0]?.focus()}}}} onPointerDown={(event) => { draggable.onPointerDown(event); event.stopPropagation() }}>
+    {open ? createPortal(<div ref={panelRef} className="color-picker-popover floating-dialog-surface thin-scrollbar" role="dialog" aria-label={`${label}颜色选择器`} style={{ ...panelPosition,zIndex:180, ...draggable.style }} onKeyDown={event=>{if(event.key==='Escape'){event.preventDefault();event.stopPropagation();setOpen(false)}else if(event.key==='Tab'){const items=Array.from(panelRef.current?.querySelectorAll<HTMLElement>('button:not(:disabled),input:not(:disabled),[tabindex="0"]')??[]).filter(el=>el.getClientRects().length>0);if(event.shiftKey&&document.activeElement===items[0]){event.preventDefault();items.at(-1)?.focus()}else if(!event.shiftKey&&document.activeElement===items.at(-1)){event.preventDefault();items[0]?.focus()}}}} onPointerDown={(event) => { draggable.onPointerDown(event); event.stopPropagation() }}>
       <DialogTitlebar title={label} closeLabel={`关闭${label}颜色选择器`} onClose={() => setOpen(false)} /><div className="color-picker-heading"><small>{swatchLabel}</small><button type="button" className="color-picker-eyedropper" aria-label="吸管取色" title="吸管取色" onClick={() => void pickWithEyeDropper()}><PipetteIcon /></button></div>
       <div className="color-picker-color-row"><div ref={satRef} className="color-picker-saturation" style={{ backgroundColor: `hsl(${hsv.h} 100% 50%)` }} onPointerDown={pointerControl('sat')} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) updateFromPoint(event, 'sat') }}><span className="color-picker-cursor" style={{ left: `${hsv.s * 100}%`, top: `${(1 - hsv.v) * 100}%` }} /></div><div ref={hueRef} className="color-picker-hue" onPointerDown={pointerControl('hue')} onPointerMove={(event) => { if (event.currentTarget.hasPointerCapture(event.pointerId)) updateFromPoint(event, 'hue') }}><span className="color-picker-cursor color-picker-hue-cursor" style={{ top: `${(hsv.h / 360) * 100}%` }} /></div></div>
       <div className="color-picker-fields"><label>HEX<input aria-label={`${label} HEX`} value={draft} onChange={(event) => { setDraft(event.currentTarget.value); const next = normalizeHex(event.currentTarget.value, ''); if (next) emit(hexToRgb(next)) }} onBlur={() => setDraft(normalizeHex(draft, normalizeHex(value)))} /></label><div className="color-picker-rgb">{(['r', 'g', 'b'] as const).map((channel) => <label key={channel}>{channel.toUpperCase()}<input aria-label={`${label} ${channel.toUpperCase()}`} inputMode="numeric" value={rgb[channel]} onChange={(event) => updateChannel(channel, event.currentTarget.value)} /></label>)}</div></div>

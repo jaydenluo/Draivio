@@ -1,0 +1,55 @@
+{
+  "date": "2026-11-18",
+  "status": "ready_for_review",
+  "summary": "实现输入黑/灰/白与输出黑/白五个色阶滑块，支持直方图/轨道直接拖动、实时预览、松手单次提交与撤销。",
+  "changedFiles": [
+    "src/layers/LevelsGraph.tsx",
+    "src/layers/LevelsGraph.test.tsx",
+    "src/layers/CurveEditor.tsx",
+    "src/layers/CurveEditor.test.tsx",
+    "src/layers/curveEditor.css",
+    "src/layers/PropertiesPanel.tsx",
+    "src/layers/PropertiesPanel.curves.test.tsx",
+    "src/state/editor.tsx",
+    "src/canvas/CanvasViewport.tsx",
+    "docs/superpowers/plans/2026-11-18-levels-sliders.md",
+    "docs/verification/2026-11-18-levels-sliders.png",
+    "docs/verification/2026-11-18-levels-sliders-results.json"
+  ],
+  "tests": [
+    {
+      "command": "npx vitest run src/layers src/adjustments src/canvas/CanvasScene.adjustments.test.tsx src/document/projectFormat.test.ts src/state/documentHistory.test.ts src/components/Inspector.test.tsx src/canvas/CanvasViewport.test.tsx --maxWorkers=2 --testTimeout=20000 --reporter=json --outputFile=/tmp/draivio-levels-final.json",
+      "outcome": "passed",
+      "exitCode": 0,
+      "passed": 132,
+      "failed": 0
+    },
+    { "command": "npm run build", "outcome": "passed", "exitCode": 0 },
+    { "command": "vibeplan check", "outcome": "passed", "exitCode": 0 },
+    { "command": "git diff --check", "outcome": "passed", "exitCode": 0 }
+  ],
+  "automatedEvidence": [
+    "旧实现新增色阶轨道交互测试红测 2 failed / 4 passed，实现后通过",
+    "gamma 中点位置与 createLevelsSampler 实际采样 0.5 一致，向左提亮、向右压暗",
+    "输入端点不交叉、极端拖动参数合法、输出端点不交叉",
+    "Escape、pointercancel、blur 回滚，禁用状态不能修改",
+    "外部数值与滑块同步、直方图 bins 渲染、点击直方图就近移动滑块",
+    "关闭预览后只修改草稿，开启预览才提交",
+    "临时色阶显示于画布但不进入正式 EditorState、项目保存或导出；松手单次历史，撤销恢复"
+  ],
+  "browserEvidence": [
+    "真实拖动输入黑场从 0 到 38；一次撤销恢复到 0",
+    "真实向左拖动中间调从 1 到 1.66，画面提亮",
+    "真实拖动输出黑场从 0 到 24，画面黑位抬高",
+    "320px 侧栏中五个滑块及数值框完整显示"
+  ],
+  "screenshot": "docs/verification/2026-11-18-levels-sliders.png",
+  "remainingIssues": [
+    "本轮仅综合 RGB 色阶，未新增单通道、自动色阶与黑灰白吸管",
+    "示例海报没有可解码位图来源，直方图为空；真实像素来源的 bins 已有自动化覆盖",
+    "浏览器文件选择器等待超时，未完成本轮真实导入图像的直方图视觉验证",
+    "未执行原生平台打包；保留既有构建体积与静态/动态导入警告",
+    "Vibe Plan 未登录且无本轮任务 ID，证据仅保存在本地"
+  ],
+  "commit": null
+}

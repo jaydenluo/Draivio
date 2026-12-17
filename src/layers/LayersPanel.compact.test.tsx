@@ -1,5 +1,6 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
-import { beforeEach, expect, it } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import { EditorProvider, initialEditorState, useEditor, type EditorState, type EditorAction } from '../state/editor'
 import { LayersPanel } from './LayersPanel'
 import { useToolShortcuts } from '../tools/useToolShortcuts'
@@ -16,6 +17,14 @@ function mount() {
 }
 beforeEach(()=>localStorage.clear())
 const layer=(name:string)=>screen.getByRole('button',{name:`${name}图层`})
+function mockLayerPositions() {
+ const list=screen.getByRole('list',{name:'图层列表'})
+ vi.spyOn(list,'getBoundingClientRect').mockReturnValue(new DOMRect(0,0,220,240))
+ Array.from(list.querySelectorAll('[data-layer-row]')).forEach((row,index)=>{
+  vi.spyOn(row,'getBoundingClientRect').mockReturnValue(new DOMRect(0,index*44,220,44))
+ })
+ return list
+}
 it('gives space to layers with fixed controls and no empty filter stacks or merge explanations',()=>{
  mount()
  const list=screen.getByRole('list',{name:'图层列表'})
@@ -37,9 +46,10 @@ it('supports continuous Shift selection and Ctrl toggling; mixed properties appl
  expect(screen.getByRole('spinbutton',{name:'图层不透明度'})).toHaveAttribute('placeholder','混合')
  const before=latest.undoStack.length
  fireEvent.change(screen.getByRole('spinbutton',{name:'图层不透明度'}),{target:{value:'60'}})
+ fireEvent.blur(screen.getByRole('spinbutton',{name:'图层不透明度'}))
  expect(latest.layers.map(l=>l.opacity)).toEqual([60,60,60]);expect(latest.undoStack).toHaveLength(before+1)
  fireEvent.click(layer('图片 B'),{ctrlKey:true});expect(latest.selectedLayerIds).toEqual(['a','c'])
- fireEvent.change(screen.getByRole('combobox',{name:'图层混合模式'}),{target:{value:'正片叠底'}})
+ chooseDropdownOption(screen.getByRole('combobox',{name:'图层混合模式'}), '正片叠底')
  expect(latest.layers.map(l=>l.blendMode)).toEqual(['正片叠底','正常','正片叠底'])
 })
 it('renames inline, Escape preserves the name and arrow keys select without reordering',()=>{
@@ -81,14 +91,40 @@ it('locked selection disables both properties; an empty selection never silently
 it('filtered drag ordering targets stored layer IDs instead of the filtered index',()=>{
  mount();act(()=>dispatch({type:'rename-layer',id:'b',name:'其他内容'}))
  fireEvent.click(screen.getByRole('button',{name:'搜索与筛选图层'}));fireEvent.change(screen.getByRole('searchbox'),{target:{value:'图片'}})
- const source=layer('图片 A').closest('[data-layer-row]')!,target=layer('图片 C').closest('[data-layer-row]')!
- fireEvent.dragStart(source);fireEvent.dragOver(target,{clientY:40});fireEvent.drop(target)
+ const list=mockLayerPositions()
+ const pointer={pointerId:1,button:0,clientX:100}
+ fireEvent.pointerDown(layer('图片 A'),{...pointer,clientY:20})
+ fireEvent.pointerMove(list,{...pointer,clientY:76})
+ fireEvent.pointerUp(list,{...pointer,clientY:76})
  expect(latest.layers.map(l=>l.id)).toEqual(['b','c','a'])
+})
+
+it('uses the release position, permits dropping beside a locked row, and clears canceled drags',()=>{
+ mount()
+ act(()=>dispatch({type:'toggle-layer-lock',id:'b'}))
+ const list=mockLayerPositions()
+ const pointer={pointerId:1,button:0,clientX:100}
+ const history=latest.undoStack.length
+ fireEvent.pointerDown(layer('图片 C'),{...pointer,clientY:108})
+ fireEvent.pointerMove(list,{...pointer,clientY:77})
+ expect(list.querySelector('[data-layer-row="b"]')).toHaveClass('drop-after')
+ fireEvent.pointerUp(list,{...pointer,clientY:49})
+ expect(latest.layers.map(layer=>layer.id)).toEqual(['a','c','b'])
+ expect(latest.undoStack).toHaveLength(history+1)
+ expect(list.querySelector('.dragging,.drop-after,.drop-before')).toBeNull()
+
+ mockLayerPositions()
+ fireEvent.pointerDown(layer('图片 C'),{...pointer,clientY:58})
+ fireEvent.pointerMove(list,{...pointer,clientY:13})
+ fireEvent.pointerCancel(list,pointer)
+ expect(latest.layers.map(layer=>layer.id)).toEqual(['a','c','b'])
+ expect(latest.undoStack).toHaveLength(history+1)
+ expect(list.querySelector('.dragging,.drop-after,.drop-before')).toBeNull()
 })
 
 it('normalizes legacy blend IDs and keeps modifier selection on thumbnails',()=>{
  mount();act(()=>dispatch({type:'set-layer-blend',id:'a',blendMode:'multiply'}))
- expect(screen.getByRole('combobox',{name:'图层混合模式'})).toHaveValue('正片叠底')
+ expect(screen.getByRole('combobox',{name:'图层混合模式'})).toHaveProperty('value', '正片叠底')
  fireEvent.click(screen.getByRole('button',{name:'编辑图片 C内容'}),{shiftKey:true})
  expect(latest.selectedLayerIds).toEqual(['a','b','c'])
 })

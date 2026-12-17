@@ -2,7 +2,7 @@ import {fireEvent,render,screen} from '@testing-library/react'
 import {expect,it,vi} from 'vitest'
 import {EditorProvider,useEditor,initialEditorState} from '../../state/editor'
 import {PortraitRecipeWorkspace} from './PortraitRecipeWorkspace'
-import {AIComposer} from '../../creation/AIComposer'
+import {CreativeTools} from '../../components/CreativeTools'
 import * as pixelIO from '../maskedEdit/workflow'
 import {solidImage} from '../../engine/raster/composite'
 import {createSelection} from '../../canvas/selectionGeometry'
@@ -18,7 +18,7 @@ it('requires manual person and feature regions and leaves document intact on can
  fireEvent.click(screen.getByRole('button',{name:'取消人像精修'}));expect(screen.getByTestId('state').textContent).toBe(before)
 })
 it('mounts from production Composer and exposes all bounded stage controls',()=>{
- render(<EditorProvider><AIComposer/></EditorProvider>)
+ render(<EditorProvider><CreativeTools onClose={()=>{}}/></EditorProvider>)
  fireEvent.click(screen.getByRole('button',{name:'人像自然精修'}))
  for(const name of ['人物','皮肤','眼部','保护'])expect(screen.getByRole('button',{name:`捕获${name}分区`})).toBeInTheDocument()
  for(const name of ['降噪','瑕疵修复','肤色','眼部增强'])expect(screen.getByLabelText(`启用${name}`)).toBeInTheDocument()

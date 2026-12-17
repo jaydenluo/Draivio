@@ -1,0 +1,81 @@
+{
+  "date": "2026-11-20",
+  "status": "implemented_pending_user_review",
+  "request": "推理模型命名与GPT文本/图片模型分类隔离",
+  "rootCause": "缺少modelCapabilities的全部旧记录默认image:true/text:false，导致GPT文本模型被归为图片，推理列表为空。",
+  "behavior": [
+    "界面助手模型统一改为推理模型，保留内部存储键兼容",
+    "显式用途优先，缺省按常见型号分类，未知型号不进入两个列表",
+    "看图输入不等于图片输出，不自动声明vision权限",
+    "云端严格使用目录能力，两个下拉共用原组件按能力筛选"
+  ],
+  "changedFiles": [
+    "src/ai/providers/modelCapabilities.ts",
+    "src/ai/providers/modelCapabilities.test.ts",
+    "src/ai/planning/remotePlanner.test.ts",
+    "src/creation/ModelSourcePicker.tsx",
+    "src/creation/ServiceSourceEditor.tsx",
+    "src/creation/ServiceSourceSettings.tsx",
+    "src/creation/useAssistantModel.ts",
+    "src/creation/AIComposer.tsx",
+    "src/creation/AssistantPicker.test.tsx",
+    "src/creation/AutoIntentTrial.test.tsx",
+    "src/creation/AIComposerModes.test.tsx",
+    "src/creation/ComposerPreferences.test.tsx",
+    "src/creation/ServiceSourceSettings.test.tsx",
+    "docs/superpowers/plans/2026-11-19-shared-assistant-picker.md",
+    "docs/verification/2026-11-20-reasoning-model-picker.png"
+  ],
+  "checks": [
+    {
+      "command": "npm test -- --run src/ai/providers/modelCapabilities.test.ts src/ai/planning/remotePlanner.test.ts src/creation/AssistantPicker.test.tsx src/creation/ModelSourcePicker.test.tsx src/creation/ServiceSourceSettings.test.tsx src/creation/serviceConnections.test.ts src/creation/AutoIntentTrial.test.tsx src/creation/AIComposer.remote.test.tsx src/creation/AIComposer.editPlan.test.tsx src/creation/AIComposerModes.test.tsx src/creation/ComposerPreferences.test.tsx src/creation/ModelGuide.test.tsx src/creation/ImageGeneration.test.tsx --maxWorkers=1",
+      "exitCode": 0,
+      "result": "13 files / 124 tests passed"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "result": "passed; existing chunk-size and ineffective dynamic import warnings"
+    },
+    {
+      "command": "vibeplan check",
+      "exitCode": 0,
+      "result": "passed; project instruction-template difference remains unchanged"
+    },
+    {
+      "command": "git diff --check -- <task-related tracked files>",
+      "exitCode": 0,
+      "result": "passed"
+    },
+    {
+      "command": "npm test -- --run src/ai/e2e/workflows.test.tsx (within expanded regression)",
+      "exitCode": 1,
+      "result": "2 passed / 1 failed: existing layer search visibility expectation"
+    },
+    {
+      "command": "npm test -- --config /tmp/draivio-before-model-classification.config.mts --run src/ai/e2e/workflows.test.tsx -t 'uses Enter to submit' --maxWorkers=1",
+      "exitCode": 1,
+      "result": "same missing 搜索图层 searchbox with pre-fix HEAD classification aliased; 1 failed / 2 skipped"
+    }
+  ],
+  "browserEvidence": {
+    "origin": "http://localhost:5207",
+    "fixtureOnly": true,
+    "reasoningOptions": [
+      "gpt-6.5-sol",
+      "gpt-4o"
+    ],
+    "imageOptions": [
+      "gpt-image-2.5-flare"
+    ],
+    "unknownExcluded": "private-deployment",
+    "screenshot": "docs/verification/2026-11-20-reasoning-model-picker.png"
+  },
+  "remainingIssues": [
+    "Existing unrelated layer-search e2e assertion fails with pre-fix and fixed model classification.",
+    "Native WebViews and real provider calls not tested.",
+    "Unknown custom aliases require manual purpose selection; explicit declarations override inferred defaults."
+  ],
+  "commit": null,
+  "paidRequests": 0
+}

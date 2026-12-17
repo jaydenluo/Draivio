@@ -1,8 +1,9 @@
+import { SelectField } from '../ui/SelectField'
 import { layerStyleUnavailableReason } from './layerStyleCapability'
 import { copyLayerStyle, useLayerStyleClipboard } from './layerStyleClipboard'
 import { useLayerStyleEditor } from './LayerStyleEditor'
 import { cloneEffects } from '../render/layerEffects'
-import { useCallback, useEffect, useMemo, useRef, useState, type DragEvent, type MouseEvent } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type MouseEvent } from 'react'
 import { PanelHeader } from '../ui/dock/PanelHeader'
 import { useSmartFilterEditor } from './SmartFilterEditor'
 import { filterAddItems, filterAddUnavailableReason, type AddableFilter } from './smartFilterControls'
@@ -19,7 +20,9 @@ import { LayerMenu, type LayerMenuItem } from './LayerMenu'
 import { orderedLayerTree, type LayerPlacement } from './layerPanelModel'
 import './layers-panel.css'
 
-type OpenMenu={x:number;y:number;kind:'layer'|'mask'|'filter-add';id?:string;trigger?:HTMLElement}
+type OpenMenu={x:number;y:number;kind:'layer'|'mask'|'filter-add';id?:string;trigger?:HTMLElement;anchored?:boolean}
+type LayerDrop = { id: string; placement: LayerPlacement; markerId: string }
+type LayerDrag = { id: string; pointerId: number; target: Element; x: number; y: number; clientX: number; clientY: number; active: boolean }
 function PanelIcon({name}:{name:'search'|'more'|'mask'|'adjust'|'group'|'new'}){
  return <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">{name==='search'?<><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/></>:name==='more'?<><circle cx="5" cy="12" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="12" r="1" fill="currentColor"/></>:name==='mask'?<><rect x="3" y="5" width="18" height="14" rx="1"/><circle cx="12" cy="12" r="4"/></>:name==='adjust'?<><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16Z" fill="currentColor"/></>:name==='group'?<path d="M3 6h7l2 2h9v12H3Z"/>:<><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M8 12h8m-4-4v8"/></>}</svg>
 }
@@ -31,11 +34,25 @@ export function LayersPanel(){
  const current=useRef({state,documentId});current.current={state,documentId}
  const [menu,setMenu]=useState<OpenMenu|null>(null),[search,setSearch]=useState(false),[query,setQuery]=useState(''),[type,setType]=useState('all')
  const [renaming,setRenaming]=useState<string|null>(null),[smartProperties,setSmartProperties]=useState(false)
- const [draggedId,setDraggedId]=useState<string|null>(null),[drop,setDrop]=useState<{id:string;placement:LayerPlacement}|null>(null)
+ const [draggedId,setDraggedId]=useState<string|null>(null),[drop,setDrop]=useState<LayerDrop|null>(null)
+ const drag=useRef<LayerDrag|null>(null),dragFrame=useRef(0),suppressClick=useRef(false)
  const [merging,setMerging]=useState(false),mergeController=useRef<AbortController|null>(null),anchorId=useRef<string|null>(null),searchInput=useRef<HTMLInputElement>(null)
  const list=useRef<HTMLDivElement>(null)
  useEffect(()=>()=>mergeController.current?.abort(),[])
- useEffect(()=>{mergeController.current?.abort();setMenu(null);setRenaming(null);setSmartProperties(false);setDraggedId(null);setDrop(null);anchorId.current=null;setQuery('');setType('all');setSearch(false)},[documentId])
+ const stopDrag=useCallback(()=>{
+  const session=drag.current
+  drag.current=null
+  cancelAnimationFrame(dragFrame.current)
+  dragFrame.current=0
+  if(session?.target.hasPointerCapture?.(session.pointerId))session.target.releasePointerCapture(session.pointerId)
+  setDraggedId(null)
+  setDrop(null)
+ },[])
+ useEffect(()=>{
+  window.addEventListener('blur',stopDrag)
+  return ()=>{window.removeEventListener('blur',stopDrag);stopDrag()}
+ },[documentId,stopDrag])
+ useEffect(()=>{mergeController.current?.abort();setMenu(null);setRenaming(null);setSmartProperties(false);anchorId.current=null;setQuery('');setType('all');setSearch(false)},[documentId])
  useEffect(()=>{if(search)searchInput.current?.focus()},[search])
  useEffect(()=>{if(filterReveal?.focus){setQuery('');setType('all')}},[filterReveal])
  const closeMenu=useCallback(()=>setMenu(null),[])
@@ -64,11 +81,6 @@ export function LayersPanel(){
   event.preventDefault();event.stopPropagation()
   if(!state.selectedLayerIds.includes(id)||mask)select(id)
   setMenu({x:event.clientX,y:event.clientY,kind:mask?'mask':'layer',id,trigger:event.currentTarget as HTMLElement})
- }
- const openFilterMenu = (id: string, trigger: HTMLButtonElement) => {
-  const rect = trigger.getBoundingClientRect()
-  setMenu(current => current?.kind === 'filter-add' && current.trigger === trigger ? null
-   : { kind: 'filter-add', x: rect.right - 218, y: rect.bottom + 4, id, trigger })
  }
  const editMask=(id:string)=>{select(id);dispatch({type:'select-tool',tool:'mask'})}
  const editContent=(id:string,event:MouseEvent)=>{select(id,event);if(state.activeToolGroup==='mask')dispatch({type:'select-tool',tool:'brush'})}
@@ -141,38 +153,113 @@ export function LayersPanel(){
    if(sibling)dispatch({type:'place-layer',id:target.id,targetId:sibling.id,placement:id==='top'?'before':'after'})
   }
  }
- const dragStart=(event:DragEvent,id:string)=>{if(locked(id)){event.preventDefault();return}setDraggedId(id);event.dataTransfer?.setData('application/x-draivio-layer',id);if(event.dataTransfer)event.dataTransfer.effectAllowed='move'}
- const dragOver=(event:DragEvent,id:string)=>{
-  if(!draggedId||draggedId===id||layerSubtreeIds(state.layers,draggedId).includes(id)||locked(id))return
-  event.preventDefault();event.stopPropagation()
-  const rect=event.currentTarget.getBoundingClientRect(),position=(event.clientY-rect.top)/(rect.height||44),target=state.layers.find(l=>l.id===id)
-  setDrop({id,placement:target?.children&&position>.25&&position<.75?'inside':position<.5?'before':'after'})
+ const dropAt=(session:LayerDrag):LayerDrop|null=>{
+  const viewport=list.current
+  if(!viewport)return null
+  const {clientX:x,clientY:y}=session
+  const bounds=viewport.getBoundingClientRect()
+  if(x<bounds.left||x>bounds.right||y<bounds.top||y>bounds.bottom)return null
+  const rows=Array.from(viewport.querySelectorAll<HTMLElement>('[data-layer-row]'))
+  const row=rows.find(row=>row.getBoundingClientRect().bottom>y)??rows.at(-1)
+  if(!row)return null
+  const rowBounds=row.getBoundingClientRect()
+  const layers=current.current.state.layers
+  const target=layers.find(layer=>layer.id===row.dataset.layerRow)
+  if(!target||layerSubtreeIds(layers,session.id).includes(target.id))return null
+  const position=(y-rowBounds.top)/(rowBounds.height||44)
+  const placement=target.children&&position>.25&&position<.75?'inside':position<.5?'before':'after'
+  const destination=placement==='inside'?target.id:layerParentId(layers,target.id)
+  if(destination&&effectiveLayerState(layers,destination).locked)return null
+  const descendants=placement==='after'&&target.children?new Set(layerSubtreeIds(layers,target.id)):null
+  const marker=descendants?rows.filter(row=>descendants.has(row.dataset.layerRow??'')).at(-1):row
+  return {id:target.id,placement,markerId:marker?.dataset.layerRow??target.id}
  }
- const dropLayer=(event:DragEvent,id:string)=>{event.preventDefault();event.stopPropagation();if(draggedId&&drop?.id===id)dispatch({type:'place-layer',id:draggedId,targetId:id,placement:drop.placement});setDraggedId(null);setDrop(null)}
+ const showDrop=(session:LayerDrag)=>{
+  const next=dropAt(session)
+  setDrop(previous=>previous?.id===next?.id&&previous?.placement===next?.placement&&previous?.markerId===next?.markerId?previous:next)
+ }
+ const scrollWhileDragging=()=>{
+  dragFrame.current=0
+  const session=drag.current,viewport=list.current
+  if(!session?.active||!viewport)return
+  const bounds=viewport.getBoundingClientRect()
+  const {clientX:x,clientY:y}=session
+  if(x<bounds.left||x>bounds.right||y<bounds.top||y>bounds.bottom)return
+  const edge=24
+  const step=y<bounds.top+edge?-8:y>bounds.bottom-edge?8:0
+  const previous=viewport.scrollTop
+  viewport.scrollTop+=step
+  if(viewport.scrollTop===previous)return
+  showDrop(session)
+  dragFrame.current=requestAnimationFrame(scrollWhileDragging)
+ }
+ const dragStart=(event:PointerEvent<HTMLDivElement>)=>{
+  suppressClick.current=false
+  if(drag.current||event.button!==0||event.pointerType==='touch')return
+  const target=event.target as Element
+  const row=target.closest<HTMLElement>('[data-layer-row]')
+  const id=row?.dataset.layerRow
+  const control=target.closest('button,input,textarea,select,a,[contenteditable="true"]')
+  if(!id||locked(id)||renaming===id||control&&!control.matches('.layer-select,.layer-content-thumb'))return
+  drag.current={id,pointerId:event.pointerId,target,x:event.clientX,y:event.clientY,clientX:event.clientX,clientY:event.clientY,active:false}
+  target.setPointerCapture?.(event.pointerId)
+ }
+ const dragOver=(event:PointerEvent<HTMLDivElement>)=>{
+  const session=drag.current
+  if(session?.pointerId!==event.pointerId)return
+  session.clientX=event.clientX
+  session.clientY=event.clientY
+  if(!session.active){
+   if(Math.hypot(event.clientX-session.x,event.clientY-session.y)<4)return
+   session.active=true
+   suppressClick.current=true
+   setDraggedId(session.id)
+  }
+  event.preventDefault()
+  showDrop(session)
+  if(!dragFrame.current)dragFrame.current=requestAnimationFrame(scrollWhileDragging)
+ }
+ const dropLayer=(event:PointerEvent<HTMLDivElement>)=>{
+  const session=drag.current
+  if(session?.pointerId!==event.pointerId)return
+  if(session.active){
+   session.clientX=event.clientX
+   session.clientY=event.clientY
+   const target=dropAt(session)
+   if(target)dispatch({type:'place-layer',id:session.id,targetId:target.id,placement:target.placement})
+  }
+  stopDrag()
+ }
  const addMask=()=>{if(!selectedLayer)return;if(state.layerMasks[selectedLayer.id])editMask(selectedLayer.id);else{dispatch({type:'add-layer-mask',id:selectedLayer.id});dispatch({type:'select-tool',tool:'mask'})}}
  return <div className="inspector-panel layers-panel" tabIndex={-1} onKeyDown={event=>{
-  if((event.target as Element).closest('input,textarea,select,[role="menu"],[contenteditable="true"]')||event.altKey||event.metaKey||event.ctrlKey)return
+  if(event.key==='Escape'&&drag.current?.active){event.preventDefault();event.stopPropagation();stopDrag();return}
+  if((event.target as Element).closest('input,textarea,[role="combobox"],[role="menu"],[contenteditable="true"]')||event.altKey||event.metaKey||event.ctrlKey)return
   if(event.key!=='ArrowUp'&&event.key!=='ArrowDown')return
   event.preventDefault();event.stopPropagation()
   const index=visible.findIndex(({layer})=>layer.id===state.selectedLayerId),next=visible[Math.max(0,Math.min(visible.length-1,index+(event.key==='ArrowUp'?-1:1)))]
   if(next){select(next.layer.id,event);list.current?.querySelector<HTMLButtonElement>(`[data-layer-row="${CSS.escape(next.layer.id)}"] .layer-select`)?.focus()}
  }}>
-  <PanelHeader title="图层" className="layers-panel-header"><span className="layers-board-name" title={board?.name}>{board?.name??''}</span><button type="button" className="layers-icon-button" aria-label="搜索与筛选图层" aria-expanded={search} title="搜索与筛选图层" onClick={()=>{setSearch(!search);if(search){setQuery('');setType('all')}}}><PanelIcon name="search"/></button><button type="button" className="layers-icon-button" aria-label="图层更多操作" aria-haspopup="menu" aria-expanded={!!menu&&menu.kind==='layer'} title="更多图层操作" onClick={event=>{if(menu){setMenu(null);return}const rect=event.currentTarget.getBoundingClientRect();setMenu({x:rect.right-220,y:rect.bottom+4,kind:'layer',trigger:event.currentTarget})}}><PanelIcon name="more"/></button></PanelHeader>
+  <PanelHeader title="图层" className="layers-panel-header"><span className="layers-board-name" title={board?.name}>{board?.name??''}</span><button type="button" className="layers-icon-button" aria-label="搜索与筛选图层" aria-expanded={search} title="搜索与筛选图层" onClick={()=>{setSearch(!search);if(search){setQuery('');setType('all')}}}><PanelIcon name="search"/></button><button type="button" className="layers-icon-button" aria-label="图层更多操作" aria-haspopup="menu" aria-expanded={!!menu&&menu.kind==='layer'} title="更多图层操作" onClick={event=>{if(menu){setMenu(null);return}const rect=event.currentTarget.getBoundingClientRect();setMenu({x:rect.right-220,y:rect.bottom+4,kind:'layer',trigger:event.currentTarget,anchored:true})}}><PanelIcon name="more"/></button></PanelHeader>
   <div className="layers-top-properties" role="group" aria-label="所选图层属性">
-   <select aria-label="图层混合模式" disabled={propertiesDisabled} value={blendMixed?'':(BLEND_MODES.find(mode=>mode.id===selectedLayer?.blendMode||mode.label===selectedLayer?.blendMode)?.label??'正常')} onChange={event=>dispatch({type:'set-selected-layer-properties',ids:state.selectedLayerIds,blendMode:event.target.value})}>{blendMixed?<option value="" disabled>混合</option>:null}{[...new Set(BLEND_MODES.map(m=>m.category))].map(category=><optgroup key={category} label={category}>{BLEND_MODES.filter(m=>m.category===category).map(m=><option key={m.id} value={m.label}>{m.label}</option>)}</optgroup>)}</select>
-   <NumericScrubber label="不透明度" ariaLabel="图层不透明度" className="layers-opacity" value={selectedLayer?.opacity??100} mixed={opacityMixed} min={0} max={100} unit="%" disabled={propertiesDisabled} onChange={opacity=>dispatch({type:'set-selected-layer-properties',ids:state.selectedLayerIds,opacity})}/>
+   <SelectField aria-label="图层混合模式" disabled={propertiesDisabled} value={blendMixed?'':(BLEND_MODES.find(mode=>mode.id===selectedLayer?.blendMode||mode.label===selectedLayer?.blendMode)?.label??'正常')} onValueChange={value => dispatch({type:'set-selected-layer-properties',ids:state.selectedLayerIds,blendMode:value})}>{blendMixed?<option value="" disabled>混合</option>:null}{[...new Set(BLEND_MODES.map(m=>m.category))].map(category=><optgroup key={category} label={category}>{BLEND_MODES.filter(m=>m.category===category).map(m=><option key={m.id} value={m.label}>{m.label}</option>)}</optgroup>)}</SelectField>
+   <NumericScrubber label="不透明度" ariaLabel="图层不透明度" className="layers-opacity" commitOnBlur commitScrubOnRelease value={selectedLayer?.opacity??100} mixed={opacityMixed} min={0} max={100} unit="%" disabled={propertiesDisabled} onChange={opacity=>dispatch({type:'set-selected-layer-properties',ids:state.selectedLayerIds,opacity})}/>
   </div>
-  {search?<div className="layers-search-row"><input ref={searchInput} type="search" aria-label="搜索图层" placeholder="搜索图层" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();setSearch(false);setQuery('');setType('all')}}}/><select aria-label="筛选图层类型" value={type} onChange={e=>setType(e.target.value)}><option value="all">全部</option><option value="image">图片</option><option value="text">文字</option><option value="adjustment">调整</option><option value="mask">含蒙版</option><option value="group">分组</option></select></div>:null}
+  {search?<div className="layers-search-row"><input ref={searchInput} type="search" aria-label="搜索图层" placeholder="搜索图层" value={query} onChange={e=>setQuery(e.target.value)} onKeyDown={e=>{if(e.key==='Escape'){e.stopPropagation();setSearch(false);setQuery('');setType('all')}}}/><SelectField aria-label="筛选图层类型" value={type} onValueChange={value => setType(value)}><option value="all">全部</option><option value="image">图片</option><option value="text">文字</option><option value="adjustment">调整</option><option value="mask">含蒙版</option><option value="group">分组</option></SelectField></div>:null}
   {selected.length>1?<div className="layers-selection-info">已选 {selected.length} 个图层</div>:null}
   {merging?<div className="layers-merge-progress" role="status">正在合并图层…<button type="button" onClick={()=>mergeController.current?.abort()}>取消合并</button></div>:null}
-  <div ref={list} className="layers-list" role="list" aria-label="图层列表" onClick={event=>{if(event.target===event.currentTarget)dispatch({type:'select-layers',ids:[]})}}>
+  <div ref={list} className="layers-list" role="list" aria-label="图层列表"
+   onPointerDown={dragStart} onPointerMove={dragOver} onPointerUp={dropLayer}
+   onPointerCancel={event=>{if(drag.current?.pointerId===event.pointerId)stopDrag()}}
+   onLostPointerCapture={event=>{if(drag.current?.pointerId===event.pointerId)stopDrag()}}
+   onClickCapture={event=>{if(suppressClick.current&&event.detail>0){suppressClick.current=false;event.preventDefault();event.stopPropagation()}}}
+   onClick={event=>{if(event.target===event.currentTarget)dispatch({type:'select-layers',ids:[]})}}>
    {visible.map(({layer,depth})=><div className="layer-stack" key={layer.id}>
-    <LayerRow layer={layer} depth={depth} renaming={renaming===layer.id} onRename={setRenaming} onSelect={select} onMenu={openMenu} onAddFilter={openFilterMenu} filterMenuOpen={menu?.kind==='filter-add' && menu.id===layer.id} onEditMask={editMask} onEditContent={editContent} onDragStart={dragStart} onDragOver={dragOver} onDrop={dropLayer} onDragEnd={()=>{setDraggedId(null);setDrop(null)}} dragging={draggedId===layer.id} drop={drop?.id===layer.id?drop.placement:null}/>
+    <LayerRow layer={layer} depth={depth} renaming={renaming===layer.id} onRename={setRenaming} onSelect={select} onMenu={openMenu} onEditMask={editMask} onEditContent={editContent} dragging={draggedId===layer.id} drop={drop?.markerId===layer.id?drop.placement:null}/>
     {layer.id===selectedLayer?.id&&layer.smartObject?<div className="layers-smart-details" hidden={!smartProperties}><SmartObjectControls key={layer.id} layerId={layer.id}/></div>:null}
    </div>)}
    {!visible.length?<p className="layers-empty">{query||type!=='all'?'没有匹配的图层':'暂无图层'}</p>:null}
   </div>
-  {selectedLayer&&state.artboards.length>1?<label className="layers-board-destination">移动到画板<select aria-label="图层目标画板" value={state.artboards.find(b=>b.layerIds.some(id=>layerSubtreeIds(state.layers,id).includes(selectedLayer.id)))?.id??''} disabled={propertiesDisabled} onChange={e=>{const from=state.artboards.find(b=>b.layerIds.some(id=>layerSubtreeIds(state.layers,id).includes(selectedLayer.id)));if(from)dispatch({type:'move-layer-to-artboard',layerId:selectedLayer.id,from:from.id,to:e.target.value})}}>{state.artboards.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</select></label>:null}
+  {selectedLayer&&state.artboards.length>1?<label className="layers-board-destination">移动到画板<SelectField aria-label="图层目标画板" value={state.artboards.find(b=>b.layerIds.some(id=>layerSubtreeIds(state.layers,id).includes(selectedLayer.id)))?.id??''} disabled={propertiesDisabled} onValueChange={value => {const from=state.artboards.find(b=>b.layerIds.some(id=>layerSubtreeIds(state.layers,id).includes(selectedLayer.id)));if(from)dispatch({type:'move-layer-to-artboard',layerId:selectedLayer.id,from:from.id,to:value})}}>{state.artboards.map(b=><option key={b.id} value={b.id}>{b.name}</option>)}</SelectField></label>:null}
   <div className="layers-bottom-toolbar" role="toolbar" aria-label="图层常用操作">
    <button type="button" aria-label="添加图层蒙版" title="添加或编辑图层蒙版" disabled={propertiesDisabled||selected.length!==1} onClick={addMask}><PanelIcon name="mask"/><span>蒙版</span></button>
    <button type="button" aria-label="新建调整图层" title="新建调整图层" onClick={()=>dispatch({type:'add-adjustment-layer'})}><PanelIcon name="adjust"/><span>调整</span></button>

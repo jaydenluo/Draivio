@@ -67,7 +67,7 @@ describe('structured editor commands', () => {
 
   it('duplicates independently and routes layer operations to existing reducer actions', () => {
     const duplicated = executeEditorCommand(state(), { op: 'duplicate', layerId: 'art' })
-    expect(duplicated.layers).toHaveLength(4)
+    expect(duplicated.layers).toHaveLength(state().layers.length+1)
     const copy = duplicated.layers.find((layer) => layer.id !== 'art' && layer.source === 'fixture')
     expect(copy).toBeDefined(); expect(copy).not.toBe(duplicated.layers.find((layer) => layer.id === 'art'))
     const renamed = executeEditorCommand(duplicated, { op: 'rename', layerId: copy!.id, name: '复制' })

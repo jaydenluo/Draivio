@@ -13,12 +13,13 @@ const neutralAdjustments={brightness:0,contrast:0,saturation:0,temperature:0,sha
 const equal=(a:unknown,b:unknown)=>JSON.stringify(a)===JSON.stringify(b)
 const copy=<T,>(v:T):T=>v===undefined?v:structuredClone(v)
 const targets=(s:PlanStep)=>[...new Set([...(typeof s.args.layerId==='string'?[s.args.layerId]:[]),...(Array.isArray(s.args.layerIds)?s.args.layerIds as string[]:[])])]
-export function recordConversationRun(before:EditorState,after:EditorState,documentId:string,runId:string,steps:PlanStep[]):EditorState{
+export function recordConversationRun(before:EditorState,after:EditorState,documentId:string,runId:string,steps:PlanStep[],stepResults?:ConversationRun['results']):EditorState{
  const patches:ConversationPatch[]=[],absentRoots:ConversationRun['absentRoots']=[]
  const diff=(layerId:string,path:string[],a:unknown,b:unknown)=>{
   if(equal(a,b))return
-  if(a===undefined&&(path[0]==='smartFilters'||path[0]==='effects')){patches.push({layerId,path,beforeExists:false,afterExists:true,after:copy(b as Value)});return}
-  if((a===undefined||a&&typeof a==='object'&&!Array.isArray(a))&&b&&typeof b==='object'&&!Array.isArray(b)){
+  // A newly added settings object is one field. Undo must remove it completely
+  // or preserve it as a whole if a later edit changes it.
+  if(a&&typeof a==='object'&&!Array.isArray(a)&&b&&typeof b==='object'&&!Array.isArray(b)){
    for(const key of new Set([...Object.keys(a??{}),...Object.keys(b)]))diff(layerId,[...path,key],(a as Record<string,unknown>|undefined)?.[key],(b as Record<string,unknown>)[key]);return
   }
   patches.push({layerId,path,before:copy(a as Value),after:copy(b as Value),beforeExists:a!==undefined,afterExists:b!==undefined})
@@ -26,8 +27,9 @@ export function recordConversationRun(before:EditorState,after:EditorState,docum
  for(const layer of after.layers){const original=before.layers.find(l=>l.id===layer.id);if(!original)continue
   for(const key of allowedRoots){let a=(original as unknown as Record<string,unknown>)[key],b=(layer as unknown as Record<string,unknown>)[key];if(a===undefined&&b!==undefined&&(key==='transform'||key==='adjustments')){absentRoots.push({layerId:layer.id,key});a=key==='transform'?neutralTransform:neutralAdjustments}diff(layer.id,[key],a,b)}
  }
- const ids=[...new Set(steps.flatMap(targets))]
- const run:ConversationRun={toolVersion:EDIT_TOOL_VERSION,steps:copy(steps),documentId,runId,targetIds:ids,status:'applied',patches,absentRoots,results:steps.map(s=>({tool:s.tool,targetIds:targets(s),changed:targets(s).some(id=>!equal(before.layers.find(l=>l.id===id),after.layers.find(l=>l.id===id)))})),unsupportedUndo:false,structure:recordStructure(before,after)}
+ const results=stepResults ?? steps.map(step=>({tool:step.tool,targetIds:targets(step),changed:targets(step).some(id=>!equal(before.layers.find(l=>l.id===id),after.layers.find(l=>l.id===id)))}))
+ const ids=[...new Set(results.flatMap(result=>result.targetIds))]
+ const run:ConversationRun={toolVersion:EDIT_TOOL_VERSION,steps:copy(steps),documentId,runId,targetIds:ids,status:'applied',patches,absentRoots,results,unsupportedUndo:false,structure:recordStructure(before,after)}
  const runs=[...(after.conversationRuns??before.conversationRuns??[]),run].slice(-30)
  validateConversationRuns(runs)
  return {...after,conversationRuns:runs}

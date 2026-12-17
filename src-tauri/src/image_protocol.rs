@@ -56,6 +56,34 @@ pub fn read_resource(
     uri: &str,
     range: Option<&str>,
 ) -> Result<ResourceResponse, AssetError> {
+    read_resource_with_role(service, uri, range, None)
+}
+
+pub fn read_original_chunk(
+    service: &ImageAssets,
+    uri: &str,
+    offset: u64,
+    length: u64,
+) -> Result<Vec<u8>, AssetError> {
+    const MAX_EDIT_BYTES: u64 = 16 * 1024 * 1024;
+    if !(1..=256 * 1024).contains(&length)
+        || offset
+            .checked_add(length)
+            .is_none_or(|end| end > MAX_EDIT_BYTES)
+    {
+        return Err(AssetError::new("request_budget"));
+    }
+    let range = format!("bytes={offset}-{}", offset + length - 1);
+    read_resource_with_role(service, uri, Some(&range), Some("original"))
+        .map(|response| response.bytes)
+}
+
+fn read_resource_with_role(
+    service: &ImageAssets,
+    uri: &str,
+    range: Option<&str>,
+    required_role: Option<&str>,
+) -> Result<ResourceResponse, AssetError> {
     if READS.fetch_add(1, Ordering::SeqCst) >= 8 {
         READS.fetch_sub(1, Ordering::SeqCst);
         return Err(AssetError::new("busy"));
@@ -63,6 +91,9 @@ pub fn read_resource(
     let _permit = ReadPermit;
     let (session, id, revision) = parse_resource_uri(uri)?;
     let (mut file, resource, _lease) = service.resource_file(&session, &id, revision)?;
+    if required_role.is_some_and(|role| resource.role != role) {
+        return Err(AssetError::new("resource_unknown"));
+    }
     let (start, end, partial) = if let Some(range) = range {
         let range = range
             .strip_prefix("bytes=")

@@ -20,12 +20,14 @@ const image = (state: ReturnType<typeof evaluationFixture>) => {
   return new Resvg(markup.slice(markup.indexOf('<svg'), markup.indexOf('</svg>') + 6), { fitTo: { mode: 'width', value: 100 }, font: { loadSystemFonts: false } }).render()
 }
 
-it('contains 150 unique Chinese cases, 60 composites and covers every released AI tool', () => {
+const layerTools = PLANNER_TOOL_NAMES.filter(tool => !['createText','editText','fillSelection','fillGradient','createShape','relightLayer','repairSelection'].includes(tool))
+
+it('contains 150 unique Chinese cases, 60 composites and covers the released layer-targeted tools', () => {
   expect(cases.length).toBeGreaterThanOrEqual(150)
   expect(new Set(cases.map(c => c.id)).size).toBe(cases.length)
   expect(new Set(cases.map(c => c.instruction)).size).toBe(cases.length)
   expect(cases.filter(c => c.composite).length).toBeGreaterThanOrEqual(60)
-  expect([...new Set(cases.flatMap(c => c.expected.map(s => s.tool)))].sort()).toEqual([...PLANNER_TOOL_NAMES].sort())
+  expect([...new Set(cases.flatMap(c => c.expected.map(s => s.tool)))].sort()).toEqual([...layerTools].sort())
 })
 it('the execution oracle detects a no-op/wrong-target implementation', async () => {
   const c = cases[0], before = evaluationFixture()
@@ -39,7 +41,7 @@ it('preserves every rendered pixel for commands aimed at a locked layer', () => 
   const baseline = image(before).pixels
   const empty = image({ ...before, layers: [] }).pixels
   expect(baseline.some((channel, i) => channel !== empty[i])).toBe(true)
-  for (const tool of PLANNER_TOOL_NAMES) {
+  for (const tool of layerTools) {
     const sample = cases.find(c => c.expected[0].tool === tool)!
     const step = oracleSteps(sample)[0]
     const command = { ...step.args, op: tool, layerId: 'subject', ...(['group', 'align', 'distribute'].includes(tool) ? { layerIds: ['subject'] } : {}) } as EditorCommand

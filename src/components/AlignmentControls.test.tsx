@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, test } from 'vitest'
 import { EditorProvider, initialEditorState, useEditor } from '../state/editor'
@@ -18,7 +19,7 @@ test('shows six alignment actions in the top toolbar, switches reference and dis
   expect(screen.getByRole('button', {name:'右对齐'})).toBeInTheDocument()
   expect(screen.getByRole('button', {name:'底对齐'})).toBeInTheDocument()
   expect(screen.getByRole('button', {name:'水平等距'})).toBeDisabled()
-  fireEvent.change(screen.getByLabelText('对齐依据'), { target: { value:'key-object' } })
+  chooseDropdownOption(screen.getByLabelText('对齐依据'), 'key-object')
   fireEvent.click(screen.getByRole('button', {name:'左对齐'}))
   expect(screen.getByTestId('positions')).toHaveTextContent('a:40,b:40')
 })

@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { createPortal } from 'react-dom'
 import { FloatingSurface } from './FloatingSurface'
+import { dropdownPosition, isInAnchoredDropdown } from './dropdownPosition'
 import './anchoredWindow.css'
 
 /** A viewport-positioned window that escapes its trigger's stacking/clip context. */
@@ -19,6 +20,12 @@ export function AnchoredWindow({ anchor, title, label = title, onClose, width, c
       const finite=(v:unknown):v is number=>typeof v==='number'&&Number.isFinite(v)
       const actualWidth = Math.min(finite(saved.width)?Math.max(420,saved.width):width, window.innerWidth - 24)
       const height = root.current?.getBoundingClientRect().height || 300
+      if (dismissOnOutside && placement === 'below') {
+        const menuHeight = root.current?.scrollHeight || height
+        const position = dropdownPosition(rect, { width: actualWidth, height: menuHeight }, { alignRight: true, gap: 8, edge: 12 })
+        setPosition({ left: position.left, top: position.top ?? rect.top - 8 - Math.min(menuHeight, position.maxHeight), width: actualWidth, maxHeight: position.maxHeight })
+        return
+      }
       const preferredTop = finite(saved.top)?saved.top:placement === 'right' || placement === 'align-top' ? rect.top : placement === 'above' && rect.top >= 140 ? rect.top - height - 8 : rect.bottom + 8
       const bottomReserve = placement === 'right' ? Math.min(height, window.innerHeight - 24) + 12 : 120
       const top = Math.max(12, Math.min(preferredTop, window.innerHeight - bottomReserve))
@@ -28,7 +35,7 @@ export function AnchoredWindow({ anchor, title, label = title, onClose, width, c
     update()
     window.addEventListener('resize', update)
     return () => window.removeEventListener('resize', update)
-  }, [anchor, width, placement,rememberKey])
+  }, [anchor, width, placement, rememberKey, dismissOnOutside])
   useEffect(() => {
     if(!visible)return
     const element = root.current
@@ -40,7 +47,7 @@ export function AnchoredWindow({ anchor, title, label = title, onClose, width, c
   useEffect(() => {
     if (!dismissOnOutside) return
     const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target) && !anchor.current?.contains(event.target)) onClose()
+      if (event.target instanceof Node && !root.current?.contains(event.target) && !anchor.current?.contains(event.target) && !isInAnchoredDropdown(root.current, event.target)) onClose()
     }
     document.addEventListener('pointerdown', dismiss)
     return () => document.removeEventListener('pointerdown', dismiss)

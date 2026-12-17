@@ -1,3 +1,4 @@
+import { SelectField } from '../ui/SelectField'
 import { useState } from 'react'
 import { useEditor } from '../state/editor'
 import { selectedObjects, objectLocked, shapeBounds, resizeShape, shapeNames } from '../canvas/objectProperties'
@@ -7,6 +8,8 @@ import { arrangeObjects, type ObjectAlignment } from '../canvas/objectArrangemen
 import { NumericScrubber } from './NumericScrubber'
 import { ColorPicker } from './ColorPicker'
 import { Checkbox } from '../ui/Checkbox'
+import { DropdownField } from '../ui/DropdownField'
+import { TextAlignmentControls } from './TextAlignmentControls'
 import { fontChoices } from '../text/systemFonts'
 import { insertAnchor, removeAnchor, toggleSmooth } from '../vector/pathGeometry'
 import './objectProperties.css'
@@ -23,7 +26,7 @@ export function ObjectProperties({compact=false}:{compact?:boolean}){
  }
  const common=<T,>(values:T[])=>({value:values[0],mixed:values.some(v=>v!==values[0])})
  const num=(label:string,values:number[],change:(v:number)=>void,min=0,max=10000,unit?:string)=>{const c=common(values);return <NumericScrubber key={label} className={compact?'tool-option-field':'object-number'} label={label} ariaLabel={`${compact?'对象快捷':'对象'}${label}`} value={c.value??0} mixed={c.mixed} disabled={disabled} min={min} max={max} step={.1} unit={unit} onChange={change}/>}
- const select=(label:string,values:string[],choices:[string,string][],change:(v:string)=>void)=>{const c=common(values);return <label className="object-select" key={label}><span>{label}</span><select aria-label={`${compact?'对象快捷':'对象'}${label}`} disabled={disabled} value={c.mixed?'mixed':c.value} onChange={e=>change(e.target.value)}>{c.mixed?<option value="mixed">混合</option>:null}{choices.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>}
+ const select=(label:string,values:string[],choices:[string,string][],change:(v:string)=>void)=>{const c=common(values);return <label className="object-select" key={label}><span>{label}</span><SelectField aria-label={`${compact?'对象快捷':'对象'}${label}`} disabled={disabled} value={c.mixed?'mixed':c.value} onValueChange={value => change(value)}>{c.mixed?<option value="mixed">混合</option>:null}{choices.map(([v,l])=><option key={v} value={v}>{l}</option>)}</SelectField></label>}
  const color=(label:string,values:string[],change:(v:string)=>void)=>{const c=common(values);return <div className="object-color" key={label}><ColorPicker label={compact?label.replace('颜色',''):label} ariaLabel={compact?`快捷${label}`:label} value={c.value??'#000000'} recentColors={state.recentColors} onChange={v=>{if(!disabled)change(v)}}/>{c.mixed?<small>混合</small>:null}</div>}
  const check=(label:string,values:boolean[],change:(v:boolean)=>void)=>{const c=common(values);return <label className="object-check"><Checkbox aria-label={`${compact?'对象快捷':'对象'}${label}`} disabled={disabled} checked={!!c.value&&!c.mixed} indeterminate={c.mixed} onChange={e=>change(e.target.checked)}/><span>{label}</span></label>}
  const isLine=shapes.length>0&&shapes.every(o=>o.kind==='line'||o.kind==='arrow')
@@ -32,7 +35,27 @@ export function ObjectProperties({compact=false}:{compact?:boolean}){
   {shapes.length===objects.length?<>{!isLine?check('填充',shapes.map(o=>o.fillEnabled!==false),v=>update(o=>({...o,fillEnabled:v}))):null}{!isLine?color('描边颜色',shapes.map(o=>o.strokeColor??o.color),v=>update(o=>({...o,strokeColor:v}))):null}{num('描边宽度',shapes.map(o=>o.strokeWidth),v=>update(o=>({...o,strokeWidth:v})),0,500,'px')}</>:null}
   {num('不透明度',objects.map(o=>o.object.opacity??100),v=>update(o=>({...o,opacity:v}),o=>({...o,opacity:v})),0,100,'%')}
  </>
- if(compact)return <div className="object-properties-quick" role="group" aria-label="选中对象快捷属性"><span className="object-editing-badge">{objects.length>1?`已选 ${objects.length} 个对象`:objects[0].kind==='text'?'文字':shapeNames[shapes[0].kind]}</span>{texts.length===objects.length?<>{select('字体',texts.map(o=>o.fontFamily),fontChoices().map(f=>[f.value,f.label]),v=>update(o=>o,o=>({...o,fontFamily:v})))}{num('字号',texts.map(o=>o.fontSize),v=>update(o=>o,o=>({...o,fontSize:v})),1,500,'px')}</>:null}{appearance}{disabled?<span>对象已锁定</span>:null}</div>
+ if (compact) {
+  const family = common(texts.map(object => object.fontFamily))
+  const alignment = common(texts.map(object => object.align))
+  const fonts = texts.length === objects.length ? fontChoices().map(font => ({ id: font.value, name: font.label })) : []
+  if (texts.length === objects.length) {
+   fonts.unshift({ id: 'sans-serif', name: '系统无衬线' }, { id: 'serif', name: '系统衬线' }, { id: 'monospace', name: '系统等宽' })
+   if (family.value && !fonts.some(font => font.id === family.value)) fonts.unshift({ id: family.value, name: family.value })
+  }
+  return <div className="object-properties-quick" role="group" aria-label="选中对象快捷属性">
+   <span className="object-editing-badge">{objects.length > 1 ? `已选 ${objects.length} 个对象` : objects[0].kind === 'text' ? '文字' : shapeNames[shapes[0].kind]}</span>
+   {texts.length === objects.length && <>
+    <DropdownField label="字体" className="text-font-field" value={family.mixed ? '混合' : family.value} options={fonts}
+      minMenuWidth={170} disabled={disabled} onChange={value => update(object => object, object => ({ ...object, fontFamily: value }))} />
+    {num('字号', texts.map(object => object.fontSize), value => update(object => object, object => ({ ...object, fontSize: value })), 1, 500, 'px')}
+    <TextAlignmentControls value={alignment.mixed ? undefined : alignment.value} disabled={disabled}
+      onChange={value => update(object => object, object => ({ ...object, align: value }))} />
+   </>}
+   {appearance}
+   {disabled && <span>对象已锁定</span>}
+  </div>
+ }
  const single=objects.length===1?objects[0]:undefined,shape=single?.kind==='shape'?single.object:undefined,text=single?.kind==='text'?single.object:undefined
  const dimensions=(layerId:string)=>{const l=state.layers.find(l=>l.id===layerId);return {w:l?.contentWidth??state.documentWidth,h:l?.contentHeight??state.documentHeight}}
  const box=(o:typeof objects[number])=>{const d=dimensions(o.object.layerId);return o.kind==='shape'?shapeBounds(o.object):{x:o.object.x,y:o.object.y,width:(o.object.width??160)/d.w*100,height:(o.object.height??o.object.fontSize*1.4)/d.h*100}}
@@ -70,7 +93,7 @@ export function ObjectProperties({compact=false}:{compact?:boolean}){
    {num('字号',[text.fontSize],v=>update(o=>o,o=>({...o,fontSize:v})),1,500,'px')}{num('字距',[text.letterSpacing??0],v=>update(o=>o,o=>({...o,letterSpacing:v})),-20,100,'px')}{num('行高',[text.lineHeight??1.4],v=>update(o=>o,o=>({...o,lineHeight:v})),.5,4,'倍')}
    {select('对齐',[text.align],[['left','左对齐'],['center','居中'],['right','右对齐']],v=>update(o=>o,o=>({...o,align:v as CanvasTextObject['align']})))}{select('文字框',[text.layout??'point'],[['point','点文字'],['paragraph','段落文字']],v=>update(o=>o,o=>({...o,layout:v as CanvasTextObject['layout']})))}
   </div></section>:null}
-  {path?<section><h4>路径锚点</h4>{check('闭合路径',[path.closed],v=>changePath({...path,closed:v}))}<label className="object-select">锚点<select aria-label="选中路径锚点" value={Math.min(anchorIndex,path.anchors.length-1)} onChange={e=>setAnchorIndex(Number(e.target.value))}>{path.anchors.map((_,i)=><option key={i} value={i}>{i+1}</option>)}</select></label>{anchor?<><div className="object-property-grid">{(['x','y'] as const).map(axis=>num(`锚点 ${axis.toUpperCase()}`,[anchor[axis]],v=>changePath({...path,anchors:path.anchors.map((a,i)=>i===Math.min(anchorIndex,path.anchors.length-1)?{...a,[axis]:v}:a)}),-1000,1000,'%'))}{(['in','out'] as const).flatMap(side=>(['x','y'] as const).map(axis=>num(`${side==='in'?'入':'出'}控制柄 ${axis.toUpperCase()}`,[(anchor[side]??anchor)[axis]],v=>changePath({...path,anchors:path.anchors.map((a,i)=>i===Math.min(anchorIndex,path.anchors.length-1)?{...a,[side]:{...(a[side]??a),[axis]:v}}:a)}),-1000,1000,'%')))}</div><div className="object-property-actions"><button disabled={disabled} onClick={()=>{changePath(insertAnchor(path,anchorIndex+1,{x:anchor.x+2,y:anchor.y+2}));setAnchorIndex(anchorIndex+1)}}>增加锚点</button><button disabled={disabled||path.anchors.length<=2} onClick={()=>{changePath(removeAnchor(path,anchorIndex));setAnchorIndex(0)}}>删除锚点</button><button disabled={disabled} onClick={()=>changePath(toggleSmooth(path,anchorIndex,true))}>平滑</button><button disabled={disabled} onClick={()=>changePath(toggleSmooth(path,anchorIndex,false))}>尖角</button></div></>:null}</section>:null}
+  {path?<section><h4>路径锚点</h4>{check('闭合路径',[path.closed],v=>changePath({...path,closed:v}))}<label className="object-select">锚点<SelectField aria-label="选中路径锚点" value={Math.min(anchorIndex,path.anchors.length-1)} onValueChange={value => setAnchorIndex(Number(value))}>{path.anchors.map((_,i)=><option key={i} value={i}>{i+1}</option>)}</SelectField></label>{anchor?<><div className="object-property-grid">{(['x','y'] as const).map(axis=>num(`锚点 ${axis.toUpperCase()}`,[anchor[axis]],v=>changePath({...path,anchors:path.anchors.map((a,i)=>i===Math.min(anchorIndex,path.anchors.length-1)?{...a,[axis]:v}:a)}),-1000,1000,'%'))}{(['in','out'] as const).flatMap(side=>(['x','y'] as const).map(axis=>num(`${side==='in'?'入':'出'}控制柄 ${axis.toUpperCase()}`,[(anchor[side]??anchor)[axis]],v=>changePath({...path,anchors:path.anchors.map((a,i)=>i===Math.min(anchorIndex,path.anchors.length-1)?{...a,[side]:{...(a[side]??a),[axis]:v}}:a)}),-1000,1000,'%')))}</div><div className="object-property-actions"><button disabled={disabled} onClick={()=>{changePath(insertAnchor(path,anchorIndex+1,{x:anchor.x+2,y:anchor.y+2}));setAnchorIndex(anchorIndex+1)}}>增加锚点</button><button disabled={disabled||path.anchors.length<=2} onClick={()=>{changePath(removeAnchor(path,anchorIndex));setAnchorIndex(0)}}>删除锚点</button><button disabled={disabled} onClick={()=>changePath(toggleSmooth(path,anchorIndex,true))}>平滑</button><button disabled={disabled} onClick={()=>changePath(toggleSmooth(path,anchorIndex,false))}>尖角</button></div></>:null}</section>:null}
   {objects.length>1?<section><h4>对齐与分布</h4><div className="object-property-actions">{(['left','center','right','top','middle','bottom','horizontal','vertical'] as const).map((m,i)=><button key={m} disabled={disabled||(i>5&&objects.length<3)} onClick={()=>align(m)}>{['左对齐','水平居中','右对齐','顶对齐','垂直居中','底对齐','水平分布','垂直分布'][i]}</button>)}</div></section>:null}
  </div>
 }

@@ -1,6 +1,7 @@
 import { useDraggableDialog } from '../ui/useDraggableDialog'
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
+import { dropdownPosition, isInAnchoredDropdown } from '../ui/dropdownPosition'
 
 export function ComposerPopover({ anchor, width, fixedHeight, preferBelow, onClose, children }: {
   anchor: HTMLElement
@@ -11,30 +12,23 @@ export function ComposerPopover({ anchor, width, fixedHeight, preferBelow, onClo
   children: ReactNode
 }) {
   const root = useRef<HTMLDivElement>(null)
-  const draggable = useDraggableDialog(root, true, fixedHeight !== undefined)
+  const draggable = useDraggableDialog(root, true, true)
   const [position, setPosition] = useState({ left: 12, top: 12, width, maxHeight: 440, height: fixedHeight, side: 'top' })
 
   useLayoutEffect(() => {
     const update = () => {
       const rect = anchor.getBoundingClientRect()
       const popupWidth = Math.min(width, Math.max(0, window.innerWidth - 24))
-      const above = Math.max(0, rect.top - 20)
-      const below = Math.max(0, window.innerHeight - rect.bottom - 20)
-      const viewportHeight = Math.max(0, window.innerHeight - 24)
-      const height = fixedHeight === undefined
-        ? Math.min(root.current?.scrollHeight || 440, 440)
-        : Math.min(fixedHeight, viewportHeight)
-      const useBelow = preferBelow ? below >= height || below >= above : above < height && below > above
-      const available = useBelow ? below : above
-      const maxHeight = fixedHeight === undefined ? Math.min(440, available) : height
-      const top = useBelow ? rect.bottom + 8 : rect.top - 8 - Math.min(height, maxHeight)
+      const height = fixedHeight ?? Math.min(root.current?.scrollHeight || 440, 440)
+      const placement = dropdownPosition(rect, { width: popupWidth, height }, { preferAbove: !preferBelow, gap: 8, edge: 12 })
+      const maxHeight = Math.min(height, placement.maxHeight)
       const next = {
-        left: Math.max(12, Math.min(rect.left, window.innerWidth - popupWidth - 12)),
-        top: Math.max(12, Math.min(top, window.innerHeight - Math.min(height, maxHeight) - 12)),
+        left: placement.left,
+        top: placement.top ?? rect.top - 8 - maxHeight,
         width: popupWidth,
         maxHeight,
         height: fixedHeight === undefined ? undefined : maxHeight,
-        side: useBelow ? 'bottom' : 'top',
+        side: placement.side,
       }
       setPosition((previous) => Object.keys(next).every((key) => previous[key as keyof typeof next] === next[key as keyof typeof next]) ? previous : next)
     }
@@ -55,10 +49,10 @@ export function ComposerPopover({ anchor, width, fixedHeight, preferBelow, onClo
 
   useLayoutEffect(() => {
     const dismiss = (event: PointerEvent) => {
-      if (event.target instanceof Node && !root.current?.contains(event.target) && !anchor.contains(event.target)) onClose()
+      if (event.target instanceof Node && !root.current?.contains(event.target) && !anchor.contains(event.target) && !isInAnchoredDropdown(root.current, event.target)) onClose()
     }
     const escape = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape') return
+      if (event.key !== 'Escape' || (event.target instanceof Node && isInAnchoredDropdown(root.current, event.target))) return
       event.preventDefault()
       event.stopPropagation()
       onClose()

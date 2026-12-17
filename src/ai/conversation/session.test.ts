@@ -2,7 +2,17 @@ import { expect,it } from 'vitest'
 import { initialEditorState,editorReducer } from '../../state/editor'
 import { createEditPreview } from '../execution/preview'
 import { recordConversationRun,undoConversationRun,planConversation } from './session'
+import { applyRelight, defaultRelightSettings } from '../workflows/relight'
 const base=()=>({...structuredClone(initialEditorState),conversationRuns:[]})
+it('restores an imported layer without leaving incomplete curves after undoing relight',()=>{
+ const before = base()
+ delete before.layers[0].adjustments
+ const after = applyRelight(before,'art',defaultRelightSettings())
+ const recorded = recordConversationRun(before,after,'doc','relight',[
+  {id:'s',tool:'relightLayer',args:{layerId:'art'},dependsOn:[]},
+ ])
+ expect(undoConversationRun(recorded,'doc').state.layers[0].adjustments).toBeUndefined()
+})
 function run(){const b=base(),preview=createEditPreview(b,'doc',[{id:'s',tool:'move',args:{layerId:'art',dx:10,dy:0},dependsOn:[]}],['art']);return {b,after:recordConversationRun(b,preview.document,'doc','run',preview.steps)}}
 it('inverts actual AI fields while preserving subsequent manual edits on same and other layer',()=>{const {b,after}=run();const manual=editorReducer(editorReducer(after,{type:'rename-layer',id:'art',name:'手工名称'}),{type:'set-layer-opacity',id:'original',opacity:30});const undone=undoConversationRun(manual,'doc');expect(undone.state.layers.find(l=>l.id==='art')!.name).toBe('手工名称');expect(undone.state.layers.find(l=>l.id==='original')!.opacity).toBe(30);expect(undone.state.layers.find(l=>l.id==='art')!.transform).toBe(b.layers.find(l=>l.id==='art')!.transform)})
 it('preserves same-field manual conflicts rather than blindly undoing history',()=>{const {after}=run(),manual=editorReducer(after,{type:'commit-layer-transform',layerId:'art',transform:{kind:'transform',rect:{x:20,y:0,width:100,height:100},rotation:0,flipX:false,flipY:false}});const result=undoConversationRun(manual,'doc');expect(result.state.layers.find(l=>l.id==='art')!.transform!.rect.x).toBe(20);expect(result.warnings.join()).toContain('手动')})

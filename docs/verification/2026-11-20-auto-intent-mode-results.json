@@ -1,0 +1,46 @@
+{
+  "summary": "自动理解移到顶部第四个模式按钮，复用样式和互斥选中；共享草稿保存模式以支持停靠",
+  "status": "ready_for_review",
+  "changedFiles": [
+    "src/creation/AIComposer.tsx",
+    "src/creation/AutoIntentTrial.tsx",
+    "src/creation/ComposerDraft.tsx",
+    "src/creation/composerScope.css",
+    "src/creation/AIComposerModes.test.tsx",
+    "src/creation/ComposerLayout.test.tsx",
+    "src/creation/AssistantPicker.test.tsx",
+    "src/creation/AutoIntentTrial.test.tsx",
+    "docs/superpowers/plans/2026-11-19-shared-assistant-picker.md"
+  ],
+  "tests": [
+    {
+      "command": "npm test -- --run src/creation/AIComposerModes.test.tsx src/creation/AutoIntentTrial.test.tsx src/creation/AssistantPicker.test.tsx src/creation/ComposerPreferences.test.tsx src/creation/ComposerLayout.test.tsx src/creation/AIComposer.remote.test.tsx src/creation/ComposerPopover.test.tsx --maxWorkers=1 --reporter=json --outputFile=/tmp/draivio-auto-tab-final-tests.json",
+      "exitCode": 0,
+      "passed": 52,
+      "failed": 0
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check（本次相关文件）",
+      "exitCode": 0
+    }
+  ],
+  "browser": {
+    "origin": "http://127.0.0.1:5203",
+    "verified": [
+      "4 mode buttons same group, font 11px and height 24px",
+      "exclusive selection",
+      "canvas/sidebar docking preserves automatic mode",
+      "image and assistant controls remain available"
+    ],
+    "screenshot": "docs/verification/2026-11-20-auto-intent-mode.png"
+  },
+  "remainingIssues": [
+    "未测原生 WebView",
+    "未发送真实付费请求"
+  ],
+  "published": false
+}

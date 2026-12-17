@@ -1,3 +1,4 @@
+import { isDropdownMenuTarget } from '../ui/dropdownPosition'
 import { useEffect,useRef,useState } from 'react'
 import { type EditorState } from '../state/editor'
 import { AnchoredWindow } from '../ui/AnchoredWindow'
@@ -19,6 +20,7 @@ export function LayerStyleWindow({activeDocument,session,state,unavailable,error
  useEffect(()=>{
   if(!activeDocument)return
   const key=(e:KeyboardEvent)=>{
+   if (isDropdownMenuTarget(e.target)) return
    const target=e.target as HTMLElement
    if(target.closest?.('[role="dialog"]'))return
    if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeRef.current()}

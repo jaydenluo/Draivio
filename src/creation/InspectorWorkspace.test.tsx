@@ -10,16 +10,17 @@ test('switches the right workspace between layers, properties and AI results', (
   fireEvent.click(screen.getByRole('button', { name: 'AI 结果' }))
   expect(screen.getByRole('region', { name: 'AI 结果' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '图层' }))
-  expect(screen.getByRole('heading', { name: '图层' })).toBeInTheDocument()
+  expect(screen.getByRole('list', { name: '图层列表' })).toBeInTheDocument()
 })
 
 test('renames, duplicates, locks and reorders a layer from the right panel', () => {
   render(<EditorProvider><AppShell /></EditorProvider>)
-  fireEvent.click(screen.getByRole('button', { name: '重命名' }))
+  fireEvent.doubleClick(screen.getByText('春日海报 · 变体 1',{selector:'.layer-name'}))
   fireEvent.change(screen.getByRole('textbox', { name: '图层名称' }), { target: { value: '海报主体' } })
-  fireEvent.click(screen.getByRole('button', { name: '确定' }))
+  fireEvent.keyDown(screen.getByLabelText('图层名称'),{key:'Enter'})
   expect(screen.getByRole('button', { name: '海报主体图层' })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: '复制' }))
+  fireEvent.click(screen.getByLabelText('图层更多操作'))
+  fireEvent.click(screen.getByRole('menuitem', { name: '复制' }))
   expect(screen.getByRole('button', { name: '海报主体 副本图层' })).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '海报主体 副本锁定' }))
   expect(screen.getByRole('button', { name: '海报主体 副本解锁' })).toBeInTheDocument()
@@ -27,8 +28,9 @@ test('renames, duplicates, locks and reorders a layer from the right panel', () 
 
 test('filters layers and exposes batch actions', () => {
   render(<EditorProvider><AppShell /></EditorProvider>)
-  fireEvent.change(screen.getByRole('searchbox', { name: '搜索图层' }), { target: { value: '蒙版' } })
-  expect(screen.getByRole('button', { name: '局部蒙版图层' })).toBeInTheDocument()
+  fireEvent.click(screen.getByLabelText('搜索与筛选图层'))
+  fireEvent.change(screen.getByRole('searchbox', { name: '搜索图层' }), { target: { value: '原图' } })
+  expect(screen.getByRole('button', { name: '原图图层' })).toBeInTheDocument()
   expect(screen.queryByRole('button', { name: '春日海报 · 变体 1图层' })).not.toBeInTheDocument()
 })
 

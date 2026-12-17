@@ -6,14 +6,23 @@ import type { EditablePath } from '../vector/pathGeometry'
 import { effectiveLayerState, layerParentId, layerSubtreeIds } from '../state/layerHierarchy'
 import { documentDeltaToParentLocal, documentPointToLayerLocal, layerWorldPixelMatrix } from './layerWorldMatrix'
 import { hitStroke } from './BrushEngine'
-import { pathSelection, selectionContains, type SelectionPoint, type SelectionRect } from './selectionGeometry'
+import { moveSelection, pathSelection, selectionContains, type SelectionPoint, type SelectionRect } from './selectionGeometry'
 import { paragraphMeasurer } from '../text/paragraphLayout'
 import { createSnapIndex, type SnapIndex } from '../document/snapping'
 
 export type MoveTarget = { kind: 'layer' | 'image' | 'text' | 'shape' | 'stroke'; id: string; layerId: string }
 export const sameMoveTarget = (a: MoveTarget, b: MoveTarget) => a.kind === b.kind && a.id === b.id && a.layerId === b.layerId
 const inside = (p: SelectionPoint, r: SelectionRect) => p.x >= r.x && p.y >= r.y && p.x <= r.x + r.width && p.y <= r.y + r.height
-const layerTarget = (id: string): MoveTarget => ({ kind: 'layer', id, layerId: id })
+export const layerTarget = (id: string): MoveTarget => ({ kind: 'layer', id, layerId: id })
+function imageRect(layer: EditorState['layers'][number], width: number, height: number): SelectionRect {
+  const bounds = layer.rasterBounds
+  return {
+    x: (layer.sourceOffset?.x ?? 0) + (bounds?.x ?? 0) * 100 / width,
+    y: (layer.sourceOffset?.y ?? 0) + (bounds?.y ?? 0) * 100 / height,
+    width: bounds ? bounds.width * 100 / width : 100,
+    height: bounds ? bounds.height * 100 / height : 100,
+  }
+}
 const union = (rects: SelectionRect[]): SelectionRect => {
   const x = Math.min(...rects.map(r => r.x)), y = Math.min(...rects.map(r => r.y))
   return { x, y, width: Math.max(...rects.map(r => r.x + r.width)) - x, height: Math.max(...rects.map(r => r.y + r.height)) - y }
@@ -58,7 +67,7 @@ function shapeContains(shape: CanvasShape, p: SelectionPoint, width: number, hei
 }
 
 /** Front to back, descending through groups instead of treating an empty group as a full canvas. */
-export function hitMoveTarget(state: EditorState, point: SelectionPoint, sourceHit?: (layerId: string, local: SelectionPoint) => boolean): MoveTarget | null {
+export function hitMoveTarget(state: EditorState, point: SelectionPoint, sourceHit?: (layerId: string, local: SelectionPoint) => boolean, options?: { includeLocked?: boolean }): MoveTarget | null {
   const positions = new Map(state.sceneOrder.map((id, i) => [id, i]))
   const board = state.artboards.length > 1 ? state.artboards.find(b => b.id === state.activeArtboardId) : null
   const allowed = board ? new Set(board.layerIds.flatMap(id => layerSubtreeIds(state.layers, id))) : null
@@ -66,7 +75,7 @@ export function hitMoveTarget(state: EditorState, point: SelectionPoint, sourceH
     for (const layer of state.layers.filter(l => layerParentId(state.layers, l.id) === parent)) {
       if (ancestors.has(layer.id) || allowed && !allowed.has(layer.id)) continue
       const effective = effectiveLayerState(state.layers, layer.id)
-      if (!effective.visible || effective.locked || effective.opacity <= 0 || layer.kind === 'adjustment') continue
+      if (!effective.visible || (effective.locked && !options?.includeLocked) || effective.opacity <= 0 || layer.kind === 'adjustment') continue
       const local = documentPointToLayerLocal(state.layers, layer.id, point, state.documentWidth, state.documentHeight)
       const mask = state.layerMasks[layer.id]
       if (mask?.applied && mask.selection && (selectionContains(mask.selection.path, local) === !!mask.inverted)) continue
@@ -80,7 +89,7 @@ export function hitMoveTarget(state: EditorState, point: SelectionPoint, sourceH
             const angle = -(t.rotation ?? 0) * Math.PI / 180, dx = (local.x - t.x) * width / 100, dy = (local.y - t.y) * height / 100
             return !!t.text.trim() && inside({ x: t.x + (Math.cos(angle) * dx - Math.sin(angle) * dy) * (t.flipX?-1:1) / width * 100, y: t.y + (Math.sin(angle) * dx + Math.cos(angle) * dy) * (t.flipY?-1:1) / height * 100 }, textRect(t, width, height))
           } })),
-          ...state.brushStrokes.filter(s => s.layerId === layer.id && s.mode !== 'mask').map(s => ({ target: { kind: 'stroke' as const, id: s.id, layerId: layer.id }, erase: s.mode === 'erase', hit: () => s.opacity > 0 && s.flow > 0 && hitStroke(s, local, 0, width, height) })),
+          ...state.brushStrokes.filter(s => s.layerId === layer.id && s.mode !== 'mask').map(s => ({ target: { kind: 'stroke' as const, id: s.id, layerId: layer.id }, erase: s.mode === 'erase', hit: () => s.opacity > 0 && s.flow > 0 && (!s.selection || selectionContains(s.selection.path, local)) && hitStroke(s, local, 0, width, height) })),
         ].sort((a, b) => (positions.get(a.target.id) ?? Number.MAX_SAFE_INTEGER) - (positions.get(b.target.id) ?? Number.MAX_SAFE_INTEGER)).reverse()
         let erased = false
         for (const entry of entries) if (entry.hit()) {
@@ -89,8 +98,11 @@ export function hitMoveTarget(state: EditorState, point: SelectionPoint, sourceH
         }
         if (erased) continue
       }
-      const sourcePoint = { x: local.x - (layer.sourceOffset?.x ?? 0), y: local.y - (layer.sourceOffset?.y ?? 0) }
-      if ((layer.source || layer.smartObject) && inside(sourcePoint, { x: 0, y: 0, width: 100, height: 100 }) && (!sourceHit || sourceHit(layer.id, sourcePoint))) {
+      const bounds = imageRect(layer, width, height)
+      if ((layer.source || layer.smartObject) && inside(local, bounds) && (!sourceHit || sourceHit(layer.id, {
+        x: (local.x - bounds.x) * 100 / bounds.width,
+        y: (local.y - bounds.y) * 100 / bounds.height,
+      }))) {
         const mixed = !layer.smartObject && [...state.canvasTexts, ...state.canvasShapes, ...state.brushStrokes].some(o => o.layerId === layer.id)
         return mixed ? { kind: 'image', id: layer.id, layerId: layer.id } : layerTarget(layer.id)
       }
@@ -150,7 +162,7 @@ export function translateMoveTargets(state: EditorState, targets: MoveTarget[], 
       return { ...layer, transform: { ...t, rect: { ...t.rect, ...shiftPoint(t.rect, d) } } }
     }),
     canvasTexts: state.canvasTexts.map(t => byId.has(`text:${t.id}`) ? shiftPoint(t, localDelta(t.layerId)) : t),
-    brushStrokes: state.brushStrokes.map(s => byId.has(`stroke:${s.id}`) ? { ...s, points: s.points.map(p => shiftPoint(p, localDelta(s.layerId))) } : s),
+    brushStrokes: state.brushStrokes.map(s => byId.has(`stroke:${s.id}`) ? { ...s, selection: s.selection && moveSelection(s.selection, localDelta(s.layerId).x, localDelta(s.layerId).y), points: s.points.map(p => shiftPoint(p, localDelta(s.layerId))) } : s),
     canvasShapes: state.canvasShapes.map(s => {
       if (!byId.has(`shape:${s.id}`)) return s
       const d = localDelta(s.layerId)
@@ -172,8 +184,8 @@ export function moveTargetBounds(state: EditorState, targets: MoveTarget[]): Sel
         if (childBounds) rects.push(childBounds)
         continue
       }
-      rect = { x: 0, y: 0, width: 100, height: 100 }
-    } else if (target.kind === 'image') rect = { x: layer.sourceOffset?.x ?? 0, y: layer.sourceOffset?.y ?? 0, width: 100, height: 100 }
+      rect = layer.source ? imageRect(layer, width, height) : { x: 0, y: 0, width: 100, height: 100 }
+    } else if (target.kind === 'image') rect = imageRect(layer, width, height)
     else if (target.kind === 'shape') {const shape=state.canvasShapes.find(o=>o.id===target.id);if(shape){rect=shapeBounds(shape);rotation=shape.rotation??0;origin={x:rect.x+rect.width/2,y:rect.y+rect.height/2}}}
     else if (target.kind === 'text') {
       const text = state.canvasTexts.find(o => o.id === target.id)!

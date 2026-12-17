@@ -1,4 +1,7 @@
-import { requestJson } from '../../lib/request'
+import type { SegmentationModel } from '../../models/modelCatalog'
+import { requestJson, RequestError } from '../../lib/request'
+import { isTauri } from '@tauri-apps/api/core'
+import { invokeCommand } from '../../lib/native'
 export type TargetCandidate={id:string;label:string;confidence:number;alpha:Uint8Array}
 export type Segmentation={width:number;height:number;candidates:TargetCandidate[]}
 export function parseSegmentation(value:unknown):Segmentation {
@@ -16,14 +19,28 @@ export function resolveTarget(result:Segmentation,selectedId?:string):{kind:'res
  return {kind:'resolved',candidate:result.candidates[0]}
 }
 /** Explicit configured inference service. No local background heuristic or empty-mask fallback. */
-export async function requestSegmentation(options:{endpoint:string;image:string;target:'subject'|'background'|'object';query?:string;signal?:AbortSignal}):Promise<Segmentation>{
+export async function requestSegmentation(options:{endpoint:string;image:string;target:'subject'|'background'|'object';query?:string;model?:SegmentationModel;signal?:AbortSignal}):Promise<Segmentation>{
  if(!options.endpoint.trim())throw new Error('未配置语义分割服务；当前没有可用的本地语义推理引擎')
+ if(!options.image.startsWith('data:image/'))throw new Error('分割输入必须为当前图层图像')
+ if(options.endpoint==='native://segment') {
+  if(!isTauri()) throw new Error('桌面原生分割服务仅在桌面版可用')
+  if(options.target==='object') throw new Error('本机 U2Net 模型支持主体和背景分割')
+  options.signal?.throwIfAborted()
+  const model = options.model ?? 'u2netp'
+  const result = await invokeCommand<{model?:string}>('image_segment', { image: options.image, model })
+  options.signal?.throwIfAborted()
+  if(result?.model!==`${model}-onnx`) throw new Error('本机分割进程返回了错误的模型')
+  return parseSegmentation(result)
+ }
  let url:URL;try{url=new URL(options.endpoint)}catch{throw new Error('分割服务地址无效')}
  if(!['http:','https:'].includes(url.protocol)||url.username||url.password||url.hash)throw new Error('分割服务地址必须为 HTTP(S)，且不含凭据或片段')
  if(options.target==='object'&&!options.query?.trim())throw new Error('请描述需要定位的物体')
- if(!options.image.startsWith('data:image/'))throw new Error('分割输入必须为当前图层图像')
- const result=await requestJson(url.href,{method:'POST',body:{image:options.image,target:options.target==='background'?'subject':options.target,query:options.query?.trim()||undefined,output:'alpha-candidates-v1'},signal:options.signal,timeoutMs:120000,maxResponseBytes:32*1024*1024})
+ const result=await requestJson(url.href,{method:'POST',body:{image:options.image,target:options.target==='background'?'subject':options.target,query:options.query?.trim()||undefined,model:options.model,output:'alpha-candidates-v1'},signal:options.signal,timeoutMs:120000,maxResponseBytes:32*1024*1024}).catch(error=>{
+  if(options.model && error instanceof RequestError && error.kind==='network')throw new Error('无法连接本机分割服务，请确认分割服务已启动')
+  throw error
+ })
  if(result.status<200||result.status>=300)throw new Error(`语义分割服务失败（${result.status}），未生成蒙版`)
  if(options.signal?.aborted)throw new DOMException('已取消分割','AbortError')
+ if(options.model && (result.body as {model?:string} | null)?.model!==`${options.model}-onnx`)throw new Error('本机分割服务未使用所选模型，请更新并重启服务')
  return parseSegmentation(result.body)
 }

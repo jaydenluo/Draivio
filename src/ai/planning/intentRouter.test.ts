@@ -36,12 +36,21 @@ describe('自动识别 AI 操作意图', () => {
     expect(result.confidence).toBe('high')
   })
 
+  it.each(['把这里改为中文', '把这段翻译成中文', '将这部分换成中文'])('用当前选区理解 %s', prompt => {
+    expect(inferAIIntent(prompt, context({ selectionVisible: true, hasImageTarget: true })))
+      .toMatchObject({ kind: 'image-edit', imageTarget: 'selection', confidence: 'high' })
+  })
+
   it('把没有选区的创作描述路由到文生图', () => {
     const result = inferAIIntent('生成一张安静的咖啡店海报', context({ selectedLayerId: '', selectedLayerIds: [] }))
 
     expect(result.kind).toBe('generate')
     expect(result.scopeIds).toEqual([])
     expect(result.confidence).toBe('high')
+  })
+
+  it('在编辑状态下识别明确的帮我生成指令', () => {
+    expect(inferAIIntent('帮我生成图片', context({ selectedLayerId: '', selectedLayerIds: [] })).kind).toBe('generate')
   })
 
   it('recognizes common English generation prompts as image generation', () => {

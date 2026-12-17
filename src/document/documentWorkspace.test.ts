@@ -4,6 +4,7 @@ import { createDocumentSession, createDocumentWorkspace, documentSignature, work
 test('keeps dimensions, view and undo separate across documents', () => {
   let workspace = createDocumentWorkspace()
   const first = workspace.activeId
+  const originalLayerCount = workspace.documents[0].state.layers.length
   workspace = workspaceReducer(workspace, { type: 'edit', id: first, action: { type: 'set-zoom', zoom: 150 } })
   workspace = workspaceReducer(workspace, { type: 'edit', id: first, action: { type: 'add-layer' } })
   const selection = { x: 10, y: 12, width: 30, height: 24 }
@@ -12,22 +13,23 @@ test('keeps dimensions, view and undo separate across documents', () => {
   workspace = workspaceReducer(workspace, { type: 'open', document: second })
   expect(workspace.documents[1].state.documentWidth).toBe(1200)
   workspace = workspaceReducer(workspace, { type: 'edit', id: second.id, action: { type: 'undo' } })
-  expect(workspace.documents[0].state.layers).toHaveLength(4)
+  expect(workspace.documents[0].state.layers).toHaveLength(originalLayerCount + 1)
   workspace = workspaceReducer(workspace, { type: 'activate', id: first })
   expect(workspace.documents[0].state.zoom).toBe(150)
   expect(workspace.documents[0].state.selectionRect).toEqual(selection)
   expect(workspace.documents[1].state.selectionVisible).toBe(false)
   workspace = workspaceReducer(workspace, { type: 'edit', id: first, action: { type: 'undo' } })
-  expect(workspace.documents[0].state.layers).toHaveLength(3)
+  expect(workspace.documents[0].state.layers).toHaveLength(originalLayerCount)
   expect(workspace.documents[1].state.documentWidth).toBe(1200)
 })
 
 test('routes background results to their original document and ignores closed sessions', () => {
   let workspace = createDocumentWorkspace()
   const first = workspace.activeId
+  const originalLayerCount = workspace.documents[0].state.layers.length
   workspace = workspaceReducer(workspace, { type: 'open', document: createDocumentSession('第二张') })
   workspace = workspaceReducer(workspace, { type: 'edit', id: first, action: { type: 'add-layer' } })
-  expect(workspace.documents[0].state.layers).toHaveLength(4)
+  expect(workspace.documents[0].state.layers).toHaveLength(originalLayerCount + 1)
   expect(workspace.documents[1].state.layers).toHaveLength(1)
   workspace = workspaceReducer(workspace, { type: 'close', id: first })
   const before = workspace

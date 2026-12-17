@@ -1,0 +1,27 @@
+{
+  "timeout": {
+    "id": "timeout",
+    "status": "timed_out",
+    "code": null,
+    "killedSignal": "SIGKILL",
+    "error": "LI_STARTED native-operation\n",
+    "metrics": {
+      "wallMs": 262.71079199999997,
+      "nativeStarted": true,
+      "partialBytesAtTermination": 151176
+    }
+  },
+  "cancelled": {
+    "id": "cancelled",
+    "status": "cancelled",
+    "code": null,
+    "killedSignal": "SIGKILL",
+    "error": "LI_STARTED native-operation\n",
+    "metrics": {
+      "wallMs": 259.191584,
+      "nativeStarted": true,
+      "partialBytesAtTermination": 166292
+    }
+  },
+  "filesAfter": []
+}

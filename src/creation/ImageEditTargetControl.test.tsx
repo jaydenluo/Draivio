@@ -13,7 +13,7 @@ test('shows the actual range preview without recalculating for viewport zoom',as
  let dispatch:(action:EditorAction)=>void=()=>{}
  function Setup(){dispatch=useEditor().dispatch;return <><div className="canvas-document" /><ImageEditTargetControl value="auto" onChange={()=>{}}/></>}
  render(<EditorProvider><Setup/></EditorProvider>)
- const target=screen.getByRole('combobox',{name:/修改春日海报/}).closest('label')!
+ const target=screen.getByRole('combobox',{name:/修改春日海报/}).closest('.composer-target-chip')!
  fireEvent.pointerEnter(target)
  await screen.findByAltText('AI 修改范围')
  expect(prepareMaskedEdit).toHaveBeenCalledTimes(1)

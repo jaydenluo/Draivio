@@ -1,0 +1,35 @@
+.generation-canvas-progress {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.generation-canvas-slot {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink-900) 92%, transparent);
+  border: 1px solid var(--ink-700);
+}
+.generation-canvas-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--text);
+  font: 11px var(--font);
+  white-space: nowrap;
+}
+.generation-canvas-spinner {
+  width: 13px;
+  height: 13px;
+  border: 2px solid var(--ink-700);
+  border-top-color: var(--coral);
+  border-radius: 50%;
+  animation: generation-canvas-spin .8s linear infinite;
+}
+@keyframes generation-canvas-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) {
+  .generation-canvas-spinner { animation: none; }
+}

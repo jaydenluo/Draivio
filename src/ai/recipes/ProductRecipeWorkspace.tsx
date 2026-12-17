@@ -1,3 +1,4 @@
+import { SelectField } from '../../ui/SelectField'
 import { useEffect,useState } from 'react'
 import { useEditor } from '../../state/editor'
 import { CanvasScene } from '../../canvas/CanvasScene'
@@ -18,8 +19,8 @@ export function ProductRecipeWorkspace(){
  return <div className="product-recipe-workspace"><button type="button" aria-expanded={open} onClick={reopen}>产品抠图与投影</button>{open?<section aria-label="产品配方工作区">
   <p>先接受商品主体蒙版，再预览背景与接触投影。商品原像素保留，不重绘瓶身文字或几何；玻璃、反光与镂空不佳时请手工精修。</p>
   <button type="button" onClick={()=>window.dispatchEvent(new Event(SEMANTIC_SELECTION_EVENT))}>分析商品主体蒙版</button><button type="button" onClick={()=>{setCandidate(null);dispatch({type:'select-tool',tool:'mask'});setOpen(false);message.info('使用蒙版画笔或边缘细化精修商品；完成后重新预览产品配方')}}>手工精修商品蒙版</button>
-  <label>背景模式<select aria-label="产品背景模式" value={settings.background} onChange={e=>update('background',e.target.value as ProductSettings['background'])}><option value="solid">纯色背景</option><option value="existing">已有背景图片</option></select></label>
-  {settings.background==='solid'?<label>背景颜色<input type="color" aria-label="产品背景颜色" value={settings.color} onChange={e=>update('color',e.target.value)}/></label>:<label>背景图片<select aria-label="产品背景图片" value={settings.backgroundLayerId} onChange={e=>update('backgroundLayerId',e.target.value)}><option value="">请选择</option>{state.layers.filter(l=>l.source&&l.id!==state.selectedLayerId).map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</select></label>}
+  <label>背景模式<SelectField aria-label="产品背景模式" value={settings.background} onValueChange={value => update('background',value as ProductSettings['background'])}><option value="solid">纯色背景</option><option value="existing">已有背景图片</option></SelectField></label>
+  {settings.background==='solid'?<label>背景颜色<input type="color" aria-label="产品背景颜色" value={settings.color} onChange={e=>update('color',e.target.value)}/></label>:<label>背景图片<SelectField aria-label="产品背景图片" value={settings.backgroundLayerId} onValueChange={value => update('backgroundLayerId',value)}><option value="">请选择</option>{state.layers.filter(l=>l.source&&l.id!==state.selectedLayerId).map(l=><option key={l.id} value={l.id}>{l.name}</option>)}</SelectField></label>}
   <button type="button" onClick={()=>{setCandidate(null);setOpen(false);dispatch({type:'set-composer-mode',mode:'generate'});message.info('请在现有生成入口描述背景并确认请求，采用为图层后回到产品配方选择该背景；商品不会上传或自动重绘')}}>转到背景生成入口</button>
   {([{key:'dx',label:'商品水平位移',min:-2048,max:2048,step:1},{key:'dy',label:'商品垂直位移',min:-2048,max:2048,step:1},{key:'shadowX',label:'投影接触水平',min:-2048,max:2048,step:1},{key:'shadowY',label:'投影接触垂直',min:-2048,max:2048,step:1},{key:'shadowWidth',label:'投影宽度',min:.1,max:3,step:.1},{key:'shadowHeight',label:'投影压扁比例',min:.01,max:.5,step:.01},{key:'shadowBlur',label:'投影模糊',min:0,max:128,step:1},{key:'shadowOpacity',label:'投影不透明度',min:0,max:100,step:1}] as const).map(f=><label key={f.key}>{f.label}<input type="number" aria-label={f.label} min={f.min} max={f.max} step={f.step} value={settings[f.key]} onChange={e=>update(f.key,e.target.value===''?NaN:Number(e.target.value))}/></label>)}
   <small>投影是可调的接触椭圆近似；采用后可选择独立投影层继续移动或改透明度。</small>

@@ -1,22 +1,53 @@
-import {act, fireEvent, render, screen, waitFor} from '@testing-library/react'
+import {act, fireEvent, render, screen, waitFor, within} from '@testing-library/react'
 import {afterEach, beforeEach, expect, it, vi} from 'vitest'
 import {CloudAccountDialog} from './CloudAccountDialog'
 import {MessageHost} from '../components/MessageHost'
 import {RequestError} from '../lib/http'
 import {removeLegacyPasswords} from './rememberedLogin'
 
-vi.mock('./cloudSessionStorage',()=>({supportsRememberedSession:()=>true}))
+const localPassword = vi.hoisted(() => ({ supported: vi.fn(() => false), read: vi.fn() }))
+vi.mock('./cloudSessionStorage',()=>({
+ supportsRememberedSession:()=>true,
+ supportsLocalPassword:localPassword.supported,
+ readLocalPassword:localPassword.read,
+}))
 
 vi.mock('./CloudServiceConfig',()=>({CloudServiceConfig:()=>null}))
 const api=vi.hoisted(()=>({getOrigin:vi.fn(),codeLogin:vi.fn(),requestCode:vi.fn(),passwordLogin:vi.fn(),register:vi.fn(),registerWithoutCode:vi.fn(),resetPassword:vi.fn(),cancelPendingAuthentication:vi.fn()}))
 vi.mock('./cloudAccount',()=>({cloudAccount:api}))
 beforeEach(()=>{localStorage.clear();Object.values(api).forEach(fn=>fn.mockReset());api.getOrigin.mockReturnValue('https://cloud.test')})
+beforeEach(()=>{localPassword.supported.mockReturnValue(false);localPassword.read.mockReset().mockResolvedValue(null)})
 afterEach(()=>vi.useRealTimers())
 
 function fillLogin(){
  fireEvent.change(screen.getByLabelText('邮箱'),{target:{value:'person@example.com'}})
  fireEvent.change(screen.getByLabelText('密码'),{target:{value:'not-a-real-secret'}})
 }
+
+it('offers optional macOS password storage and sends opt-in on login',async()=>{
+ localPassword.supported.mockReturnValue(true)
+ const close=vi.fn()
+ render(<CloudAccountDialog onClose={close}/>)
+ const checkbox=screen.getByRole('checkbox',{name:'在本机保存密码'})
+ expect(checkbox).not.toBeChecked()
+ fillLogin()
+ fireEvent.click(checkbox)
+ fireEvent.click(screen.getByRole('button',{name:'登录'}))
+ await waitFor(()=>expect(close).toHaveBeenCalledOnce())
+ expect(api.passwordLogin).toHaveBeenCalledWith('person@example.com','not-a-real-secret',true,true)
+ expect(JSON.stringify(localStorage)).not.toContain('not-a-real-secret')
+})
+
+it('fills a saved macOS login and clears the autofilled password when the email changes',async()=>{
+ localPassword.supported.mockReturnValue(true)
+ localPassword.read.mockResolvedValue({email:'person@example.com',password:'fixture-password'})
+ render(<CloudAccountDialog onClose={vi.fn()}/>)
+ await waitFor(()=>expect(screen.getByLabelText('密码')).toHaveValue('fixture-password'))
+ expect(screen.getByLabelText('邮箱')).toHaveValue('person@example.com')
+ fireEvent.change(screen.getByLabelText('邮箱'),{target:{value:'another@example.com'}})
+ expect(screen.getByLabelText('密码')).toHaveValue('')
+ expect(screen.getByRole('checkbox',{name:'在本机保存密码'})).not.toBeChecked()
+})
 
 it('requests session persistence by default and only remembers the email in local storage',async()=>{
  const close=vi.fn()
@@ -40,6 +71,19 @@ it('preserves the opt-out and requests an in-memory login',async()=>{
  fillLogin()
  fireEvent.click(screen.getByRole('button',{name:'登录'}))
  await waitFor(()=>expect(api.passwordLogin).toHaveBeenCalledWith('person@example.com','not-a-real-secret',false))
+})
+
+it('keeps the shared session preference in the footer for every sign-in flow',()=>{
+ render(<CloudAccountDialog onClose={vi.fn()}/>)
+ const footer = within(screen.getByRole('dialog').querySelector('footer')!)
+ const remember = () => footer.getByRole('checkbox',{name:'保持登录'})
+ fireEvent.click(remember())
+ for (const tab of ['验证码登录','注册账户','登录账户']) {
+  fireEvent.click(screen.getByRole('button',{name:tab}))
+  expect(remember()).not.toBeChecked()
+ }
+ fireEvent.click(screen.getByRole('button',{name:'找回密码'}))
+ expect(screen.queryByRole('checkbox',{name:'保持登录'})).not.toBeInTheDocument()
 })
 
 it('migrates legacy credentials without autofilling their password or using another service’s email',()=>{

@@ -4,6 +4,8 @@ import { editorReducer, initialEditorState } from '../state/editor'
 import { encodeProject, decodeProject, projectFingerprint } from './projectFormat'
 import { defaultCurves } from '../adjustments/curves'
 import { defaultLevels } from '../adjustments/levels'
+import { createSelection } from '../canvas/selectionGeometry'
+import { alphaToSelection } from '../masks/refineAsync'
 
 const png = 'data:image/png;base64,iVBORw0KGgo='
 const state = () => ({ ...structuredClone(initialEditorState),
@@ -139,4 +141,14 @@ it('round trips a disabled attached mask without changing its contents',async()=
  const loaded=decodeProject(await encodeProject(disabled,{id:'mask-state',name:'蒙版状态'}))
  expect(loaded.document.layerMasks!.art).toEqual(disabled.layerMasks.art)
  expect(loaded.document.layerMasks!.art.disabled).toBe(true)
+})
+
+it('round trips the baked refinement settings and the soft mask alpha', async () => {
+ const source = createSelection('rectangle', { x: 0, y: 0, width: 100, height: 100 })
+ const selection = alphaToSelection(Uint8Array.of(0, 128, 255), 3, 1, source)
+ const refinement = { smooth: 0, shift: 2, feather: 0, density: 100, contrast: 25, edgeRadius: 3, alphaBaked: true, decontaminate: 0, colorCorrection: true }
+ const edited = editorReducer(state(), { type: 'selection-to-mask', selection, refinement })
+ const restored = decodeProject(await encodeProject(edited, { id: 'refined-mask', name: '精修蒙版' }))
+ expect(restored.document.layerMasks?.photo).toEqual(edited.layerMasks.photo)
+ expect(restored.document.layerMasks?.photo.refinement).toEqual(refinement)
 })

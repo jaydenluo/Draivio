@@ -1,0 +1,74 @@
+{
+  "status": "ready_for_review",
+  "date": "2026-11-18",
+  "gitBase": "8455b704e305be877d363234162a4b3754dd262f",
+  "summary": "紧凑图层面板与 Photoshop 式常用管理交互",
+  "changedFiles": [
+    "src/layers/LayersPanel.tsx",
+    "src/layers/LayerRow.tsx",
+    "src/layers/LayerMenu.tsx",
+    "src/layers/layerPanelModel.ts",
+    "src/layers/layers-panel.css",
+    "src/layers/layerPanelModel.test.ts",
+    "src/layers/LayersPanel.compact.test.tsx",
+    "src/layers/LayersPanel.clipping.test.tsx",
+    "src/layers/LayersPanel.hierarchy.test.tsx",
+    "src/layers/LayersPanel.merge.test.tsx",
+    "src/layers/SmartFilters.tsx",
+    "src/layers/SmartFilters.test.tsx",
+    "src/state/editor.tsx",
+    "src/state/clipping.test.ts",
+    "src/state/layerWorkspace.test.ts",
+    "src/state/documentHistory.test.ts",
+    "src/canvas/CanvasScene.tsx",
+    "src/canvas/documentTypes.ts",
+    "src/components/NumericScrubber.tsx",
+    "src/components/AppContextMenu.tsx",
+    "src/components/AppContextMenu.test.tsx",
+    "src/components/ButtonAudit.test.tsx",
+    "src/document/projectValidation.ts",
+    "src/document/projectFormat.test.ts",
+    "src/ai/conversation/repair.test.ts"
+  ],
+  "tests": [
+    {
+      "command": "npx vitest run src/layers src/state src/ui/dock src/document/projectFormat.test.ts src/document/groupTransforms.test.tsx src/document/clippingMerge.test.tsx src/document/artboards.integration.test.tsx src/canvas/CanvasObjectTools.test.tsx src/canvas/SelectionLifecycle.test.tsx src/components/Inspector.test.tsx src/components/AppContextMenu.test.tsx src/components/NumericScrubber.test.tsx src/components/ButtonAudit.test.tsx src/document/SmartObjectControls.test.tsx src/render/exportImage.test.ts src/ai/conversation/repair.test.ts --reporter=json --outputFile=/tmp/draivio-layers-final.json",
+      "exitCode": 0,
+      "outcome": "passed",
+      "total": 201,
+      "passed": 201,
+      "failed": 0
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "outcome": "passed"
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0,
+      "outcome": "passed"
+    },
+    {
+      "command": "vibeplan check",
+      "exitCode": 0,
+      "outcome": "passed",
+      "note": "未登录，无本轮云任务 ID；本地记录"
+    }
+  ],
+  "browserChecks": [
+    "240/320/520px 无横向溢出",
+    "21 图层滚动时底栏固定，滚动条隐藏",
+    "原位重命名、单层编组、缩略图多选",
+    "拖入分组、蒙版目标切换与停用菜单",
+    "首次智能滤镜入口与收起"
+  ],
+  "screenshot": "docs/verification/2026-11-18-compact-layers.jpg",
+  "limitations": [
+    "多选复制暂禁用，单层与整组复制可用",
+    "未运行完整仓库测试与原生安装包构建",
+    "完整剪贴链与连续同级图层才允许编组"
+  ],
+  "remainingIssues": [],
+  "commit": null
+}

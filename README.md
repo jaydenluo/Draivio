@@ -69,9 +69,9 @@ npm run tauri:dev
 
 按 `Ctrl+C` 停止。高级调试仍可用 `DRAIVIO_DEV_COMMAND` 覆盖启动命令。
 
-同一端口只保留一个开发实例。切换浏览器与 Tauri 模式时，请先在原终端按 `Ctrl+C` 停止，再运行新命令；重新清理端口会结束旧前端，正在编译的 Tauri 也会随之退出。脚本已预先解析完整启动流程，运行期间修改脚本不会导致退出时出现 EOF 引号错误。
+同一端口只保留一个开发实例。Web 默认使用 5173，Tauri desktop 默认使用 5174，因此两个模式可以同时运行。脚本仍会清理各自端口上的旧实例，脚本已预先解析完整启动流程，运行期间修改脚本不会导致退出时出现 EOF 引号错误。
 
-`npm run dev` 的端口清理脚本兼容 macOS、Linux 和 Windows（Windows 使用 PowerShell，macOS/Linux 使用 lsof）。`dev.sh` 适用于 Bash，兼容 macOS 自带版本。可通过 `DRAIVIO_LOG_DIR` 修改日志目录；通过 `DRAIVIO_DEV_PORT` 可同时修改默认浏览器模式清理和启动的端口，例如 `DRAIVIO_DEV_PORT=5174 ./dev.sh web`。桌面模式固定为 5173；传入其他端口会在清理前报错，与桌面配置保持一致。
+`npm run dev` 的端口清理脚本兼容 macOS、Linux 和 Windows（Windows 使用 PowerShell，macOS/Linux 使用 lsof）。`dev.sh` 适用于 Bash，兼容 macOS 自带版本。可通过 `DRAIVIO_LOG_DIR` 修改日志目录；Web 模式默认使用 5173，可通过 `DRAIVIO_DEV_PORT` 修改，例如 `DRAIVIO_DEV_PORT=5175 ./dev.sh web`。桌面模式默认使用 5174，可通过 `DRAIVIO_DESKTOP_PORT` 修改。两种模式因此可以同时运行。
 
 构建桌面安装包：
 

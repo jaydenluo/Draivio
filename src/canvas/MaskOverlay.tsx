@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { strokeSvgPath, type BrushStroke } from './BrushEngine'
 import type { LayerMask } from './documentTypes'
+import type { SelectionRect } from './selectionGeometry'
 import { maskDefinitions } from './SelectionOverlay'
 
 function MaskStroke({ stroke, id, width, height }: { stroke: BrushStroke; id: string; width: number; height: number }) {
@@ -22,7 +23,7 @@ function MaskStroke({ stroke, id, width, height }: { stroke: BrushStroke; id: st
 }
 
 /** White retains pixels. Brush marks and the gradient's end hide them. */
-export function MaskDefinitions(mask: LayerMask, id: string, width = 500, height = 625) {
+export function MaskDefinitions(mask: LayerMask, id: string, width = 500, height = 625, extent: SelectionRect = { x: 0, y: 0, width: 100, height: 100 }) {
   const selectionId = `${id}-selection`
   const selectionPixelsId = `${id}-selection-pixels`
   const rawId = `${id}-raw`
@@ -30,29 +31,30 @@ export function MaskDefinitions(mask: LayerMask, id: string, width = 500, height
   const featherId = `${id}-feather`
   const refineBlurId = `${id}-refine-blur`
   const refineMorphId = `${id}-refine-morph`
-  const refinement = mask.refinement
+  const refinement = mask.refinement?.alphaBaked ? undefined : mask.refinement
   const smoothAmount = refinement?.smooth ?? 0
   const featherAmount = refinement?.feather ?? 0
+  const bounds = { x: extent.x * width / 100, y: extent.y * height / 100, width: extent.width * width / 100, height: extent.height * height / 100 }
   return <>
     {mask.selection ? <>
       {maskDefinitions(mask.selection.path, selectionId)}
-      {(mask.selection.feather || featherAmount) > 0 ? <filter id={featherId} filterUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}><feGaussianBlur stdDeviation={mask.selection.feather + featherAmount} /></filter> : null}
-      {smoothAmount > 0 ? <filter id={refineBlurId} filterUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}><feGaussianBlur stdDeviation={smoothAmount} /></filter> : null}
-      {refinement?.shift ? <filter id={refineMorphId} filterUnits="userSpaceOnUse" x="0" y="0" width={width} height={height}><feMorphology operator={refinement.shift > 0 ? 'dilate' : 'erode'} radius={Math.abs(refinement.shift)} /></filter> : null}
-      <mask id={selectionPixelsId} data-refinement-density={refinement?.density ?? 100} data-refinement-order="smooth-shift-feather-density" maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height} style={{ maskType: 'luminance' }}>
-        <rect width={width} height={height} fill="black" />
-        <g opacity={Math.max(0, Math.min(2, (refinement?.density ?? 100) / 100))} filter={featherAmount || mask.selection.feather ? `url(#${featherId})` : undefined}><g filter={refinement?.shift ? `url(#${refineMorphId})` : undefined} transform={`scale(${width / 100} ${height / 100})`}><g filter={smoothAmount ? `url(#${refineBlurId})` : undefined}><rect width="100" height="100" fill="white" mask={`url(#${selectionId})`} /></g></g></g>
+      {(mask.selection.feather || featherAmount) > 0 ? <filter id={featherId} filterUnits="userSpaceOnUse" {...bounds}><feGaussianBlur stdDeviation={mask.selection.feather + featherAmount} /></filter> : null}
+      {smoothAmount > 0 ? <filter id={refineBlurId} filterUnits="userSpaceOnUse" {...bounds}><feGaussianBlur stdDeviation={smoothAmount} /></filter> : null}
+      {refinement?.shift ? <filter id={refineMorphId} filterUnits="userSpaceOnUse" {...bounds}><feMorphology operator={refinement.shift > 0 ? 'dilate' : 'erode'} radius={Math.abs(refinement.shift)} /></filter> : null}
+      <mask id={selectionPixelsId} data-refinement-density={refinement?.density ?? 100} data-refinement-order="smooth-shift-feather-density" maskUnits="userSpaceOnUse" {...bounds} style={{ maskType: 'luminance' }}>
+        <rect {...bounds} fill="black" />
+        <g opacity={Math.max(0, Math.min(2, (refinement?.density ?? 100) / 100))} filter={featherAmount || mask.selection.feather ? `url(#${featherId})` : undefined}><g filter={refinement?.shift ? `url(#${refineMorphId})` : undefined} transform={`scale(${width / 100} ${height / 100})`}><g filter={smoothAmount ? `url(#${refineBlurId})` : undefined}><rect {...extent} fill="white" mask={`url(#${selectionId})`} /></g></g></g>
       </mask>
     </> : null}
     {mask.gradient ? <linearGradient id={gradientId} gradientUnits="userSpaceOnUse" x1={mask.gradient.from.x * width / 100} y1={mask.gradient.from.y * height / 100} x2={mask.gradient.to.x * width / 100} y2={mask.gradient.to.y * height / 100}><stop stopColor="white" /><stop offset="1" stopColor="black" /></linearGradient> : null}
-    <mask id={rawId} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height} style={{ maskType: 'luminance' }}>
-      <rect width={width} height={height} fill="black" />
-      <rect width={width} height={height} fill={mask.gradient ? `url(#${gradientId})` : 'white'} mask={mask.selection ? `url(#${selectionPixelsId})` : undefined} />
+    <mask id={rawId} maskUnits="userSpaceOnUse" {...bounds} style={{ maskType: 'luminance' }}>
+      <rect {...bounds} fill="black" />
+      <rect {...bounds} fill={mask.gradient ? `url(#${gradientId})` : 'white'} mask={mask.selection ? `url(#${selectionPixelsId})` : undefined} />
       {mask.strokes.map((stroke, index) => <MaskStroke key={stroke.id} stroke={stroke} id={`${id}-stroke-${index}`} width={width} height={height} />)}
     </mask>
-    <mask id={id} data-inverted={mask.inverted} maskUnits="userSpaceOnUse" x="0" y="0" width={width} height={height} style={{ maskType: 'luminance' }}>
-      <rect width={width} height={height} fill={mask.inverted ? 'white' : 'black'} />
-      <rect width={width} height={height} fill={mask.inverted ? 'black' : 'white'} mask={`url(#${rawId})`} />
+    <mask id={id} data-inverted={mask.inverted} maskUnits="userSpaceOnUse" {...bounds} style={{ maskType: 'luminance' }}>
+      <rect {...bounds} fill={mask.inverted ? 'white' : 'black'} />
+      <rect {...bounds} fill={mask.inverted ? 'black' : 'white'} mask={`url(#${rawId})`} />
     </mask>
   </>
 }

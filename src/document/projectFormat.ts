@@ -108,15 +108,16 @@ export function serializableDocument(state: ProjectState): ProjectDocument {
   delete document.canvasOffset
   delete document.undoStack
   delete document.redoStack
+  delete document.floatingSelection
   delete document.apiKey
   assertPrecisionProjectBudget(document)
   return redactProjectCredentials(clone(document)) as ProjectDocument
 }
 
 const RESOURCE_KEYS = new Set(['source', 'thumbnail', 'previewSource', 'dataUrl'])
-async function materializeSources(value: unknown, assets: Record<string, string>, sourceMap: Map<string, string>, fetchAsset: FetchAsset, resourceField = false): Promise<unknown> {
+async function materializeSources(value: unknown, assets: Record<string, string>, sourceMap: Map<string, string>, fetchAsset: FetchAsset, resourceField = false, preserveRasterReferences = false): Promise<unknown> {
   if (Array.isArray(value) && value.every(item => typeof item === 'number')) return value.slice()
-  if (Array.isArray(value)) return Promise.all(value.map((item) => materializeSources(item, assets, sourceMap, fetchAsset, resourceField)))
+  if (Array.isArray(value)) return Promise.all(value.map((item) => materializeSources(item, assets, sourceMap, fetchAsset, resourceField, preserveRasterReferences)))
   if (!value || typeof value !== 'object') {
     if (!resourceField || !isImageSource(value)) return value
     const source = isRemoteSource(value) || /^blob:/i.test(value) ? await fetchAsset(value) : value
@@ -128,7 +129,10 @@ async function materializeSources(value: unknown, assets: Record<string, string>
     return `asset:${id}`
   }
   const output: Record<string, unknown> = {}
-  for (const [key, child] of Object.entries(value)) output[key] = await materializeSources(child, assets, sourceMap, fetchAsset, RESOURCE_KEYS.has(key))
+  for (const [key, child] of Object.entries(value)) {
+    if (preserveRasterReferences && 'rasterRef' in value && value.rasterRef && RESOURCE_KEYS.has(key)) continue
+    output[key] = await materializeSources(child, assets, sourceMap, fetchAsset, RESOURCE_KEYS.has(key), preserveRasterReferences)
+  }
   return output
 }
 
@@ -214,6 +218,14 @@ export function validateProjectDocument(document: ProjectDocument, allowRasterRe
 
 export async function encodeProject(state: ProjectState, metadata: ProjectMetadata, fetchAsset: FetchAsset = defaultFetchAsset): Promise<string> {
   if(collectRasterReferences(state).length)throw new Error('持久原件需要 v4 二进制项目格式；原件保留，不能使用旧 JSON 保存或恢复')
+  return encodeProjectData(state, metadata, fetchAsset, false)
+}
+
+export function encodeNativeRecoveryProject(state: ProjectState, metadata: ProjectMetadata): Promise<string> {
+  return encodeProjectData(state, metadata, defaultFetchAsset, true)
+}
+
+async function encodeProjectData(state: ProjectState, metadata: ProjectMetadata, fetchAsset: FetchAsset, preserveRasterReferences: boolean): Promise<string> {
   const sources = state.smartObjectSources
   if (sources) for (const sourceId of Object.keys(sources)) validateSmartObjectGraph(sources, sourceId)
   const assets: Record<string, string> = {}
@@ -223,7 +235,7 @@ export async function encodeProject(state: ProjectState, metadata: ProjectMetada
     if (!pending) { pending = Promise.resolve().then(() => fetchAsset(url)); downloads.set(url, pending) }
     return pending
   }
-  const document = await materializeSources(serializableDocument(state), assets, new Map(), materialize) as ProjectDocument
+  const document = await materializeSources(serializableDocument(state), assets, new Map(), materialize, false, preserveRasterReferences) as ProjectDocument
   assertPrecisionProjectBudget({ document, assets })
   // Re-encoding resources changes byte identity without changing the artwork.
   // Refresh only candidates whose captured context was valid before saving;
@@ -238,7 +250,7 @@ export async function encodeProject(state: ProjectState, metadata: ProjectMetada
     context.revision = revision
     for (const layer of document.layers) if (layer.aiOperation?.context?.requestId === context.requestId) layer.aiOperation.context.revision = revision
   }
-  validateProjectDocument(document)
+  validateProjectDocument(document, preserveRasterReferences)
   const file: ProjectFile = { format: PROJECT_FORMAT, schemaVersion: PROJECT_SCHEMA_VERSION, metadata: { ...redactProjectCredentials(metadata), updatedAt: metadata.updatedAt ?? new Date().toISOString() }, assets, document }
   return JSON.stringify(file)
 }

@@ -1,17 +1,19 @@
-import { createPortal } from 'react-dom'
+import { SelectField } from '../ui/SelectField'
 import { useMemo, useState } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { CanvasScene } from '../canvas/CanvasScene'
 import { artboardExportTargets } from '../canvas/artboards'
 import { editorReducer, useEditor, type EditorState } from '../state/editor'
 import { exportSvgImage } from '../render/exportImage'
-import { FloatingSurface } from '../ui/FloatingSurface'
+import { ToolWorkspaceContent } from '../components/ToolWorkspace'
+import { NumericScrubber } from '../components/NumericScrubber'
 import { assertRegionRasterCapability } from '../render/regionScene'
 
-export function ArtboardControls() {
+export function ArtboardControls({ onClose }: { onClose?: () => void } = {}) {
   const { state, dispatch } = useEditor()
   const active = state.artboards.find(board => board.id === state.activeArtboardId) ?? state.artboards[0]
   const [open, setOpen] = useState(false)
+  const [editing, setEditing] = useState(false)
   const [width, setWidth] = useState(1080), [height, setHeight] = useState(1080)
   const [format, setFormat] = useState<'png'|'svg'>('png')
   const [exporting, setExporting] = useState(false)
@@ -37,5 +39,43 @@ export function ArtboardControls() {
     dispatch({ type: 'set-notice', message: `已导出 ${boards.length} 个 ${format.toUpperCase()} 画板` })
     } catch (error) { dispatch({ type: 'set-notice', message: `画板导出失败：${error instanceof Error ? error.message : '未知错误'}` }) } finally { setExporting(false) }
   }
-  return <><select aria-label="当前画板" value={state.activeArtboardId ?? ''} onChange={event => dispatch({ type: 'set-active-artboard', id: event.target.value })}>{state.artboards.map(board => <option key={board.id} value={board.id}>{board.name}（{board.width}×{board.height}）</option>)}</select><button className="top-button" onClick={() => dispatch({ type: 'add-artboard', board: { id: crypto.randomUUID(), name: `画板 ${state.artboards.length+1}`, x: (active?.x ?? 0)+(active?.width ?? 500)+32, y: active?.y ?? 0, width: active?.width ?? 500, height: active?.height ?? 625, background: 'transparent', layerIds: [] } })}>新建画板</button><button className="top-button" onClick={() => setOpen(true)}>复制规格</button><details><summary>画板管理</summary>{active ? <form key={active.id + active.name + active.x + active.y} onSubmit={event => { event.preventDefault(); const fields = new FormData(event.currentTarget); dispatch({ type: 'update-artboard', id: active.id, name: String(fields.get('name')), x: Number(fields.get('x')), y: Number(fields.get('y')) }) }}><label>名称<input name="name" aria-label="画板名称" defaultValue={active.name}/></label><label>X<input name="x" type="number" aria-label="画板位置X" defaultValue={active.x}/></label><label>Y<input name="y" type="number" aria-label="画板位置Y" defaultValue={active.y}/></label><button>更新画板</button><button type="button" onClick={() => dispatch({ type: 'reorder-artboard', id: active.id, direction: 'up' })}>画板前移</button><button type="button" onClick={() => dispatch({ type: 'reorder-artboard', id: active.id, direction: 'down' })}>画板后移</button></form> : null}</details><button className="top-button" disabled={state.artboards.length <= 1} onClick={() => active && dispatch({ type: 'remove-artboard', id: active.id })}>删除画板</button><select aria-label="画板导出格式" value={format} onChange={e => setFormat(e.target.value as typeof format)}><option value="png">PNG</option><option value="svg">SVG</option></select><button className="top-button" disabled={exporting} onClick={() => void download(false)}>导出当前画板</button><button className="top-button" disabled={exporting} onClick={() => void download(true)}>导出全部画板</button>{open ? createPortal(<div className="document-close-backdrop"><FloatingSurface className="artboard-copy-dialog" role="dialog" aria-modal="true" aria-label="画板规格复制" title="画板规格复制" onClose={() => setOpen(false)}><label>宽度<input aria-label="复制画板宽度" type="number" value={width} onChange={e => setWidth(Number(e.target.value))}/></label><label>高度<input aria-label="复制画板高度" type="number" value={height} onChange={e => setHeight(Number(e.target.value))}/></label><select aria-label="复制画板模式" value={mode} onChange={e => setMode(e.target.value as typeof mode)}><option value="scale">等比缩放并居中</option><option value="crop">保持对象尺寸并裁切</option></select>{preview ? <div aria-label="画板复制视觉预览" style={{ width: 240, height: 240, overflow: 'hidden', background: '#ddd' }}><CanvasScene state={preview} thumbnail /></div> : <p role="alert">尺寸需为 1–16384 像素整数</p>}<p>复制后独立编辑；超出画板内容仍保留，可撤销。</p><button disabled={!valid || !active} onClick={() => { if (active) dispatch({ type: 'duplicate-artboard', sourceId: active.id, id: crypto.randomUUID(), name: `${active.name} ${width}×${height}`, width, height, mode }); setOpen(false) }}>确认复制</button><button onClick={() => setOpen(false)}>取消</button></FloatingSurface></div>, document.body) : null}</>
+  const closeCopy = () => setOpen(false)
+  return <div className="tool-workspace-row" role="group" aria-label="画板管理" onKeyDown={event=>{
+    if(event.key==='Escape'){event.preventDefault();event.stopPropagation();if(open)closeCopy();else onClose?.()}
+  }}>
+    {onClose ? <button type="button" onClick={onClose}>完成</button> : null}
+    {open ? <>
+      <div className="tool-workspace-row" role="group" aria-label="画板规格复制">
+        <button type="button" onClick={closeCopy}>取消复制</button>
+        <button type="button" className="tool-workspace-apply" disabled={!valid || !active} onClick={() => {
+          if (active) dispatch({ type:'duplicate-artboard',sourceId:active.id,id:crypto.randomUUID(),name:`${active.name} ${width}×${height}`,width,height,mode })
+          closeCopy()
+        }}>确认复制</button>
+        <NumericScrubber label="宽度" ariaLabel="复制画板宽度" value={width} min={1} max={16384} unit="px" onChange={setWidth} />
+        <NumericScrubber label="高度" ariaLabel="复制画板高度" value={height} min={1} max={16384} unit="px" onChange={setHeight} />
+        <label>复制模式<SelectField aria-label="复制画板模式" value={mode} onValueChange={value => setMode(value as typeof mode)}>
+          <option value="scale">等比缩放并居中</option><option value="crop">保持对象尺寸并裁切</option>
+        </SelectField></label>
+      </div>
+      {preview ? <ToolWorkspaceContent target="preview"><div className="artboard-copy-preview" aria-label="画板复制视觉预览"><CanvasScene state={preview} thumbnail /></div></ToolWorkspaceContent> : null}
+    </> : <><SelectField aria-label="当前画板" value={state.activeArtboardId ?? ''} onValueChange={value => dispatch({ type: 'set-active-artboard', id: value })}>{state.artboards.map(board => <option key={board.id} value={board.id}>{board.name}（{board.width}×{board.height}）</option>)}</SelectField><button className="top-button" onClick={() => dispatch({ type: 'add-artboard', board: { id: crypto.randomUUID(), name: `画板 ${state.artboards.length+1}`, x: (active?.x ?? 0)+(active?.width ?? 500)+32, y: active?.y ?? 0, width: active?.width ?? 500, height: active?.height ?? 625, background: 'transparent', layerIds: [] } })}>新建画板</button><button className="top-button" onClick={() => setOpen(true)}>复制规格</button><button type="button" aria-expanded={editing} onClick={()=>setEditing(!editing)}>画板属性</button><button className="top-button" disabled={state.artboards.length <= 1} onClick={() => active && dispatch({ type: 'remove-artboard', id: active.id })}>删除画板</button><SelectField aria-label="画板导出格式" value={format} onValueChange={value => setFormat(value as typeof format)}><option value="png">PNG</option><option value="svg">SVG</option></SelectField><button className="top-button" disabled={exporting} onClick={() => void download(false)}>导出当前画板</button><button className="top-button" disabled={exporting} onClick={() => void download(true)}>导出全部画板</button>{editing && active ? <ArtboardProperties key={`${active.id}:${active.name}:${active.x}:${active.y}`} board={active} /> : null}</>}
+  </div>
+}
+
+function ArtboardProperties({ board }: { board: EditorState['artboards'][number] }) {
+  const { dispatch } = useEditor()
+  const [name, setName] = useState(board.name)
+  const [x, setX] = useState(board.x)
+  const [y, setY] = useState(board.y)
+  return <form className="tool-workspace-row" onSubmit={event => {
+    event.preventDefault()
+    dispatch({ type: 'update-artboard', id: board.id, name, x, y })
+  }}>
+    <label>名称<input aria-label="画板名称" value={name} onChange={event => setName(event.currentTarget.value)} /></label>
+    <NumericScrubber label="X" ariaLabel="画板位置X" value={x} min={-1e9} max={1e9} unit="px" onChange={setX} />
+    <NumericScrubber label="Y" ariaLabel="画板位置Y" value={y} min={-1e9} max={1e9} unit="px" onChange={setY} />
+    <button type="submit">更新画板</button>
+    <button type="button" onClick={() => dispatch({ type: 'reorder-artboard', id: board.id, direction: 'up' })}>画板前移</button>
+    <button type="button" onClick={() => dispatch({ type: 'reorder-artboard', id: board.id, direction: 'down' })}>画板后移</button>
+  </form>
 }

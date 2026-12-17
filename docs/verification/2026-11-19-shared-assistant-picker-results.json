@@ -1,0 +1,58 @@
+{
+  "summary": "复用图片模型选择器，为智能操作与自动理解提供共享助手选择与独立记忆",
+  "status": "ready_for_review",
+  "changedFiles": [
+    "src/creation/AIComposer.tsx",
+    "src/creation/AutoIntentTrial.tsx",
+    "src/creation/ModelSourcePicker.tsx",
+    "src/creation/modelSources.ts",
+    "src/creation/useAssistantModel.ts",
+    "src/creation/ServiceSourceSettings.tsx",
+    "src/creation/ServiceSourceEditor.tsx",
+    "src/creation/AssistantPicker.test.tsx",
+    "src/creation/AutoIntentTrial.test.tsx",
+    "src/creation/AIComposerModes.test.tsx",
+    "src/creation/ModelSourcePicker.test.tsx",
+    "src/creation/ServiceSourceSettings.test.tsx",
+    "src/styles/service-settings.css",
+    "src/test/setup.ts",
+    "docs/superpowers/plans/2026-11-19-shared-assistant-picker.md"
+  ],
+  "tests": [
+    {
+      "command": "npm test -- --run src/creation/AssistantPicker.test.tsx src/creation/ModelSourcePicker.test.tsx src/creation/AutoIntentTrial.test.tsx src/creation/AIComposerModes.test.tsx src/creation/ComposerPreferences.test.tsx src/creation/ServiceSourceSettings.test.tsx src/creation/AIComposer.remote.test.tsx src/creation/AIComposer.conversation.test.tsx src/creation/ComposerPopover.test.tsx src/creation/modelSources.test.ts src/ai/providers/modelCapabilities.test.ts src/account/cloudModels.test.ts src/ai/planning/semanticIntent.test.ts src/ai/planning/remotePlanner.test.ts src/creation/ImageGeneration.test.tsx --maxWorkers=1 --reporter=json --outputFile=/tmp/draivio-assistant-final-tests.json",
+      "exitCode": 0,
+      "passed": 109,
+      "failed": 0,
+      "files": 14,
+      "note": "cloudModels.test.ts 不存在，实际执行其余 14 个文件，官方云端场景由 AssistantPicker.test.tsx 覆盖。"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "note": "既有大包/无效动态导入警告"
+    },
+    {
+      "command": "git diff --check（本次相关已跟踪文件）",
+      "exitCode": 0
+    }
+  ],
+  "browser": {
+    "origin": "http://127.0.0.1:5199",
+    "fixturesOnly": true,
+    "verified": [
+      "shared smart/auto assistant choice",
+      "search filtering",
+      "selected state",
+      "titlebar drag (357,622.5) to (557,474.5)",
+      "body portal",
+      "close after choose"
+    ],
+    "screenshot": "docs/verification/2026-11-19-shared-assistant-picker.png"
+  },
+  "remainingIssues": [
+    "未在原生 macOS/Windows WebView 验证",
+    "未发送真实付费模型请求"
+  ],
+  "publication": "未提交或推送"
+}

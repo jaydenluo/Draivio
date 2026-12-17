@@ -1,3 +1,5 @@
+import {prepareChatImageTask} from '../creation/chatImageParameters'
+import {initialEditorState} from '../state/editor'
 import {afterEach,expect,it,vi} from 'vitest'
 import {cloudAccount,type CloudAccountSnapshot} from './cloudAccount'
 import {getOfficialCloudConnection} from './cloudModels'
@@ -13,16 +15,41 @@ it('lists only actual available image models; logged-out source has no fabricate
  const s=session();expect(getAvailableSources()[0].models).toEqual([{code:'real-image',displayName:'Real Image'}]);expect(isSourceUsable('draivio-cloud','Real Image')).toBe(true);expect(isSourceUsable('draivio-cloud','Image Pro')).toBe(false)
  s.authenticated=false;expect(getAvailableSources()[0].models).toEqual([]);expect(isSourceUsable('draivio-cloud','Real Image')).toBe(false)
 })
+it('resolves a saved cloud model code even when its display name differs', () => {
+ session()
+ expect(isSourceUsable('draivio-cloud','real-image')).toBe(true)
+ const state = {...initialEditorState, composerParameters:{...initialEditorState.composerParameters, model:'real-image'}}
+ expect(prepareChatImageTask(state,'edit','selection',{}).modelCode).toBe('real-image')
+})
+it('includes available official models listed for image editing', () => {
+ const snapshot = session()
+ snapshot.models = [{...image, capabilities:['image-edit']}]
+ expect(isSourceUsable('draivio-cloud','real-image')).toBe(true)
+})
 it('routes real catalog generation through the account transport with idempotency and no token copies',async()=>{
  session();const send=vi.spyOn(cloudAccount,'request').mockResolvedValue({status:200,body:{data:[{b64_json:'aGVsbG8='}]},retryAfter:1000})
  const connection=getOfficialCloudConnection()!;expect(connection.apiKey).toBe('');expect(JSON.stringify(connection)).not.toContain('Token')
  const result=await generateOpenAIImages(connection,{model:'real-image',prompt:'photo',count:1,size:'1024x1024',options:defaultGenerationOptions})
  expect(result).toEqual(['data:image/png;base64,aGVsbG8=']);expect(send).toHaveBeenCalledWith('/api/model-gateway/v1/images/generations',expect.objectContaining({method:'POST',headers:{'Idempotency-Key':expect.any(String)},body:{model:'real-image',prompt:'photo',n:1,size:'1024x1024'}}))
 })
-it('rejects unsupported official edit and wrong-modality generation before any request',async()=>{
- session();const send=vi.spyOn(cloudAccount,'request');const connection=getOfficialCloudConnection()!
- await expect(generateOpenAIImages(connection,{model:'real-image',prompt:'erase',count:1,size:'1024x1024',options:defaultGenerationOptions,intent:'edit',reference:'data:image/png;base64,aGVsbG8='})).rejects.toThrow(/编辑|能力/)
- await expect(generateOpenAIImages(connection,{model:'real-chat',prompt:'draw',count:1,size:'1024x1024',options:defaultGenerationOptions})).rejects.toThrow(/能力|生成/)
+it('sends a masked edit for an available cloud image model without a catalog edit declaration',async()=>{
+ session()
+ const send=vi.spyOn(cloudAccount,'request').mockResolvedValue({status:200,body:{data:[{b64_json:'aGVsbG8='}]},retryAfter:1000})
+ vi.spyOn(cloudAccount,'refreshAccount').mockResolvedValue(cloudAccount.getSnapshot())
+ const image = 'data:image/png;base64,aGVsbG8='
+ await expect(executeGenerativeOperation(getOfficialCloudConnection()!, {
+  operation:'fill', model:'real-image', prompt:'translate', count:1, size:'1024x1024',
+  options:defaultGenerationOptions, reference:image, mask:{source:image,semantics:'transparent-edit'},
+ })).resolves.toEqual([image])
+ expect(send).toHaveBeenCalledExactlyOnceWith('/api/model-gateway/v1/images/edits', expect.objectContaining({
+  method:'POST', headers:{'Idempotency-Key':expect.any(String)},
+  body:{model:'real-image',prompt:'translate',n:1,size:'1024x1024',image,mask:image},
+ }))
+})
+it('rejects wrong-modality generation before any request',async()=>{
+ session()
+ const send=vi.spyOn(cloudAccount,'request')
+ await expect(generateOpenAIImages(getOfficialCloudConnection()!,{model:'real-chat',prompt:'draw',count:1,size:'1024x1024',options:defaultGenerationOptions})).rejects.toThrow(/能力|生成/)
  expect(send).not.toHaveBeenCalled()
 })
 it('routes official chat, preserves tools capability restrictions and rejects undeclared image input',async()=>{

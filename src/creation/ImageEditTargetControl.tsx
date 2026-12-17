@@ -1,3 +1,4 @@
+import { SelectField } from '../ui/SelectField'
 import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useEditor, type EditorState } from '../state/editor'
@@ -48,33 +49,33 @@ export function EditRangeHighlight({ target, enabled, state, documentId }: {
   return createPortal(<img className="composer-range-highlight" src={current.overlay} alt="AI 修改范围" data-export-hidden="true" data-editor-overlay="true" />, canvas)
 }
 
-export function ImageEditTargetControl({ value, onChange, uploadedImage }: {
+export function ImageEditTargetControl({ value, onChange, uploadedImage, automaticTarget = 'auto' }: {
   value: ImageEditTarget
   onChange: (target: ImageEditTarget) => void
   uploadedImage?: string
+  automaticTarget?: ImageEditTarget
 }) {
   const { state, documentId } = useEditor()
-  const target = resolveImageEditTarget(state, value)
+  const target = resolveImageEditTarget(state, value === 'auto' ? automaticTarget : value)
   const [hovered, setHovered] = useState(false)
   const [focused, setFocused] = useState(false)
-  const label = editTargetLabel(state, value)
+  const [expanded, setExpanded] = useState(false)
+  const label = editTargetLabel(state, target)
   const ids = editTargetIds(state)
   const options = [
-    { value: 'auto', label: `自动 · ${editTargetLabel(state, 'auto')}` },
+    { value: 'auto', label: `自动 · ${editTargetLabel(state, automaticTarget)}` },
     { value: 'selection', label: '当前选区', disabled: !state.selectionVisible },
     { value: 'object', label: '选中图层', disabled: !ids.length },
     { value: 'document', label: '整个画布' },
     { value: 'upload', label: '上传原图', disabled: !uploadedImage },
   ] as const
   return <div className="composer-edit-target">
-    <label className="composer-target-chip" title={label} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
-      <span aria-hidden="true">{label}</span>
-      <span aria-hidden="true">⌄</span>
-      <select aria-label={label} value={value} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}
-        onChange={event => onChange(event.target.value as ImageEditTarget)}>
+    <div className="composer-target-chip" title={label} onPointerEnter={() => setHovered(true)} onPointerLeave={() => setHovered(false)}>
+      <SelectField aria-label={label} displayValue={label} value={value} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onExpandedChange={setExpanded}
+        onValueChange={value => onChange(value as ImageEditTarget)}>
         {options.map(option => <option key={option.value} value={option.value} disabled={'disabled' in option && option.disabled}>{option.label}</option>)}
-      </select>
-    </label>
-    <EditRangeHighlight state={state} documentId={documentId} target={target} enabled={hovered || focused} />
+      </SelectField>
+    </div>
+    <EditRangeHighlight state={state} documentId={documentId} target={target} enabled={hovered || focused || expanded} />
   </div>
 }

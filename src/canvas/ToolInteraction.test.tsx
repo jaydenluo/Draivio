@@ -62,11 +62,15 @@ test('selection handles resize an existing rectangle', () => {
   expect(screen.getByLabelText('局部选区')).toHaveStyle({ left: '20%', width: '53%' })
 })
 
-test('history strip collapses and restores its results area', () => {
+test('undo and redo controls follow the current document history', () => {
   render(<EditorProvider><AppShell /></EditorProvider>)
-  fireEvent.click(screen.getByRole('button', { name: '折叠历史' }))
-  expect(screen.queryByRole('button', { name: '原图 · 现在' })).not.toBeInTheDocument()
-  expect(screen.getByRole('button', { name: '展开历史' })).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: '展开历史' }))
-  expect(screen.getByRole('button', { name: '原图 · 现在' })).toBeInTheDocument()
+  const undo = screen.getByRole('button', {name:'撤销'})
+  const redo = screen.getByRole('button', {name:'重做'})
+  expect(redo).toBeDisabled()
+  fireEvent.keyDown(window, {key:'a', ctrlKey:true})
+  expect(undo).toBeEnabled()
+  fireEvent.click(undo)
+  expect(redo).toBeEnabled()
+  fireEvent.click(redo)
+  expect(redo).toBeDisabled()
 })

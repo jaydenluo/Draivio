@@ -19,7 +19,10 @@ export function ToolGroupEntry({ group, active, selectedToolId, expanded = false
   const handlePointerDown = (event: React.PointerEvent) => { longPressRef.current = false; clearLongPress(); if (event.button !== 0 || group.tools.length < 2) return; timerRef.current = setTimeout(() => { longPressRef.current = true; if (mainButtonRef.current) onOpen(group, mainButtonRef.current) }, LONG_PRESS_MS) }
   const handleClick = () => { clearLongPress(); if (longPressRef.current) { longPressRef.current = false; return }; onSelect(selectedDefinition.id) }
   return <div className={`tool-group-entry ${active ? 'active' : ''}`}>
-    <button ref={mainButtonRef} type="button" className={`tool-group-button ${active ? 'active' : ''}`} aria-label={`工具组：${group.label}`} aria-pressed={active} title={`${selectedDefinition.label}：${toolInstructions[selectedDefinition.id]}`} onPointerDown={handlePointerDown} onPointerUp={clearLongPress} onPointerCancel={clearLongPress} onPointerLeave={clearLongPress} onClick={handleClick}><ToolIcon toolId={selectedDefinition.id} /><small>{group.label}</small></button>
+    <button ref={mainButtonRef} type="button" className={`tool-group-button ${active ? 'active' : ''}`} aria-label={`工具组：${group.label}`} aria-pressed={active} title={`${selectedDefinition.label}：${toolInstructions[selectedDefinition.id]}`} onPointerDown={handlePointerDown} onPointerUp={clearLongPress} onPointerCancel={clearLongPress} onPointerLeave={clearLongPress} onClick={handleClick} onDoubleClick={() => {
+      if (selectedDefinition.id === 'pan') window.dispatchEvent(new Event('draivio:fit-canvas'))
+      if (selectedDefinition.id === 'zoom') window.dispatchEvent(new Event('draivio:actual-pixels'))
+    }}><ToolIcon toolId={selectedDefinition.id} /><small>{group.label}</small></button>
     {group.tools.length > 1 ? <button type="button" className={`tool-group-menu-trigger ${expanded ? 'expanded' : ''}`} aria-label={`打开工具组菜单：${group.label}`} aria-haspopup="menu" aria-expanded={expanded} onClick={(event) => { event.stopPropagation(); onOpen(group, event.currentTarget) }}><span aria-hidden="true" /></button> : null}
   </div>
 }

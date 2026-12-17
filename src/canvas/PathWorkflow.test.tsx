@@ -17,10 +17,10 @@ test('freehand lasso closes on release and creates an irregular selection', () =
   fireEvent.pointerMove(target, { pointerId: 1, clientX: 200, clientY: 400, buttons: 1 })
   fireEvent.pointerUp(target, { pointerId: 1, clientX: 50, clientY: 60 })
   expect(screen.getByLabelText('局部选区')).toHaveAttribute('data-selection-kind', 'path')
-  expect(document.querySelector('.selection-geometry mask path')).toHaveAttribute('d', expect.stringContaining('Z'))
+  expect(document.querySelector('.selection-geometry .selection-marching-stroke path')).toHaveAttribute('d', expect.stringContaining('Z'))
 })
 
-test('polygon can be closed with Enter and explicitly converted to a selection', () => {
+test('polygon closes and becomes a selection directly with Enter', () => {
   const target = setup()
   fireEvent.click(screen.getByRole('button', { name: '打开工具组菜单：选区' }))
   fireEvent.click(screen.getByRole('menuitem', { name: /多边形套索/ }))
@@ -29,8 +29,6 @@ test('polygon can be closed with Enter and explicitly converted to a selection',
     fireEvent.pointerUp(target, { pointerId: 2, clientX: x, clientY: y })
   }
   fireEvent.keyDown(window, { key: 'Enter' })
-  expect(screen.getByLabelText('已闭合路径')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: '路径转为选区' }))
   expect(screen.getByLabelText('局部选区')).toHaveAttribute('data-selection-kind', 'path')
   expect(screen.queryByLabelText('已闭合路径')).not.toBeInTheDocument()
 })

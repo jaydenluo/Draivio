@@ -10,8 +10,18 @@ import { cloudAccount } from '../account/cloudAccount'
 import { officialModel } from '../account/cloudModels'
 
 export class ImageRequestError extends Error {
-  constructor(message: string, public uncertain: boolean, public status?: number, public retryAfter = 1000) { super(message) }
+  constructor(message: string, public uncertain: boolean, public status?: number, public retryAfter = 1000,
+    public retryable = status === 429 && !uncertain) { super(message) }
 }
+const quotaCodes = new Set(['insufficient_quota', 'quota_exceeded', 'billing_hard_limit_reached',
+  'INSUFFICIENT_CREDITS', 'MODEL_PROVIDER_QUOTA_EXHAUSTED'])
+
+const rateLimitReasons = new Map([
+  ['MODEL_RATE_LIMITED', '云端网关请求频率达到上限'],
+  ['MODEL_PROVIDER_RATE_LIMITED', '上游图片供应商暂时限流'],
+  ['PROVIDER_RATE_LIMITED', '上游图片供应商暂时限流'],
+  ['rate_limit_exceeded', '图片供应商请求频率达到上限'],
+])
 export type ImageIntent = 'generate' | 'edit' | 'reference'
 export type ImageInput = { expectedCloudSession?:number; signal?:AbortSignal; operation?: GenerativeOperation; model: string; prompt: string; count: number; size: string; options: GenerationOptions; intent?: ImageIntent; reference?: string; additionalReference?: string; mask?: string; parameters?: { quality?: string; steps?: number; guidance?: number; strength?: number }; capabilities?: ImageModelCapabilities }
 export function imagePayload(input: ImageInput) {
@@ -84,11 +94,10 @@ export async function generateOpenAIImages(connection: ServiceConnection, input:
   const requestBody=editing&&route.encoding==='multipart'?imageEditFormData(normalized):jsonPayload
   let response: { status: number; body: unknown; retryAfter?: number }
   if (connection.id === 'draivio-cloud') {
-    if (editing) throw new ImageRequestError('官方目录未声明真实蒙版编辑契约；不会退回整图生成', false)
     if (!officialModel(input.model, 'image')) throw new ImageRequestError('官方模型不可用或未声明图片能力', false)
     if(input.expectedCloudSession!==undefined&&input.expectedCloudSession!==cloudAccount.getSessionVersion())throw new ImageRequestError('云端账号已更改，未提交请求，请重新报价',false)
     try {
-      response = await cloudAccount.request('/api/model-gateway/v1/images/generations', { method:'POST', body:payload, signal:input.signal, timeoutMs:180000, headers:{'Idempotency-Key':crypto.randomUUID()} })
+      response = await cloudAccount.request(`/api/model-gateway/v1/${route.path}`, { method:'POST', body:jsonPayload, signal:input.signal, timeoutMs:180000, headers:{'Idempotency-Key':crypto.randomUUID()} })
     } catch { throw new ImageRequestError('云端请求中断，扣费与结果状态未知；请先查看账号使用记录，不要重复提交', true) }
     finally { void cloudAccount.refreshAccount().catch(()=>message.warning('云端余额刷新失败，请稍后手动刷新',{key:'cloud-balance'})) }
   } else if (isTauri()) {
@@ -99,10 +108,24 @@ export async function generateOpenAIImages(connection: ServiceConnection, input:
       response = await requestProviderJson({ ...connection, path: route.path, method: 'POST', body: requestBody, signal:input.signal, timeoutMs: 180000 })
     } catch { throw new ImageRequestError('网络、跨域或超时导致结果未知，请先检查供应商记录', true) }
   }
-  if (response.status === 429) throw new ImageRequestError('请求受限，已降低并发，请稍后重试失败项', false, 429, response.retryAfter)
-  if ([402,403].includes(response.status)) {
-    const code = typeof (response.body as any)?.code === 'string' ? (response.body as any).code : typeof (response.body as any)?.error?.code === 'string' ? (response.body as any).error.code : ''
-    if (['insufficient_quota', 'quota_exceeded', 'INSUFFICIENT_CREDITS'].includes(code)) throw new ImageRequestError('供应商额度不足，请充值或切换服务来源', false, response.status)
+  const errorBody = response.body as {code?: unknown; error?: {code?: unknown; type?: unknown}} | null
+  const code = errorBody?.code ?? errorBody?.error?.code ?? errorBody?.error?.type
+  if (response.status === 429) {
+    if (code === 'MODEL_DAILY_CREDIT_LIMIT_REACHED') {
+      throw new ImageRequestError('已达到每日积分上限（HTTP 429）', false, 429, response.retryAfter, false)
+    }
+    if (typeof code === 'string' && quotaCodes.has(code)) {
+      const reason = code === 'INSUFFICIENT_CREDITS' ? '云端账号积分不足' : '图片供应商额度不足'
+      throw new ImageRequestError(`${reason}（HTTP 429）`, false, 429, response.retryAfter, false)
+    }
+    const reason = (typeof code === 'string' && rateLimitReasons.get(code)) || '图片接口返回限流，未提供具体原因'
+    throw new ImageRequestError(`${reason}（HTTP 429）`, false, 429, response.retryAfter)
+  }
+  if (connection.id === 'draivio-cloud' && editing && response.status >= 400 && code === 'PROVIDER_CAPABILITY_UNSUPPORTED') {
+    throw new ImageRequestError('云端网关返回当前模型不支持图片编辑', false, response.status)
+  }
+  if ([402,403].includes(response.status) && typeof code === 'string') {
+    if (quotaCodes.has(code)) throw new ImageRequestError(code === 'INSUFFICIENT_CREDITS' ? '云端账号积分不足' : '供应商额度不足，请充值或切换服务来源', false, response.status)
   }
   if ([401, 403].includes(response.status)) throw new ImageRequestError('密钥无效或无生图权限', false, response.status)
   if (response.status < 200 || response.status >= 300) throw new ImageRequestError(`生图请求失败（HTTP ${response.status}）${response.status >= 500 ? '，结果未知，请先检查供应商记录' : '，请核对参数和模型'}`, response.status >= 500 || response.status === 408, response.status)

@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { expect, it } from 'vitest'
 import { EditorProvider, initialEditorState } from '../state/editor'
@@ -6,7 +7,7 @@ it('shows actual pixel dimensions by default and supports percentage display', (
  render(<EditorProvider><PropertiesPanel /></EditorProvider>)
  expect(screen.getByLabelText('宽度')).toHaveValue(500)
  expect(screen.getByLabelText('高度')).toHaveValue(625)
- fireEvent.change(screen.getByLabelText('属性单位'), { target: { value: '%' } })
+ chooseDropdownOption(screen.getByLabelText('属性单位'), '%')
  expect(screen.getByLabelText('宽度')).toHaveValue(100)
 })
 it('disables curve and levels controls inherited from a locked group',()=>{

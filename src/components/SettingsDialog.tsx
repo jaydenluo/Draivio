@@ -1,3 +1,4 @@
+import { isDropdownMenuTarget } from '../ui/dropdownPosition'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import '../styles/service-settings.css'
@@ -17,9 +18,10 @@ export function SettingsDialog({ label, onClose, children, variant = 'modal', in
     element.focus()
     const keydown = (event: KeyboardEvent) => {
       if (dialogStack.at(-1) !== element) return
+      if (isDropdownMenuTarget(event.target)) return
       if (event.key === 'Escape') { event.stopPropagation(); event.preventDefault(); onClose() }
       if (event.key !== 'Tab') return
-      const items = [...(root.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], summary') ?? [])].filter(item => !item.closest('details:not([open])') || item.tagName === 'SUMMARY')
+      const items = [...(root.current?.querySelectorAll<HTMLElement>('button:not(:disabled), input:not(:disabled), select:not(:disabled), a[href], summary, [tabindex="0"]') ?? [])].filter(item => !item.closest('details:not([open])') || item.tagName === 'SUMMARY')
       if (!items.length) return
       const first = items[0], last = items[items.length - 1]
       if (event.shiftKey && (document.activeElement === first || document.activeElement === root.current)) { event.preventDefault(); last.focus() }

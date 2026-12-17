@@ -1,5 +1,5 @@
 import {createPortal} from 'react-dom'
-import {useEffect,useRef,useState} from 'react'
+import {useEffect,useLayoutEffect,useRef,useState} from 'react'
 import {useEditor} from '../state/editor'
 import {useDocumentWorkspace} from '../document/DocumentWorkspaceProvider'
 import {resultAdoption,useResultDelivery} from './ResultDelivery'
@@ -7,13 +7,30 @@ import {resultArchive} from './resultArchive'
 import {copyResultImage,resultSizeLabel} from './resultImage'
 import {message} from '../ui/message'
 import {isTauri} from '@tauri-apps/api/core'
+import {dropdownPosition} from '../ui/dropdownPosition'
 import './resultStage.css'
 
 export function ResultStage(){
  const delivery=useResultDelivery(),{state,dispatch,documentId}=useEditor(),{openResultDocument}=useDocumentWorkspace()
  const {preview,items,storage}=delivery
  const found=items.find(r=>r.id===preview?.activeId),result=found&&preview?.archived?{...found,request:undefined}:found,index=preview?.ids.indexOf(preview.activeId)??0
- const imageRef=useRef<HTMLImageElement>(null),root=useRef<HTMLElement>(null),[fitScale,setFitScale]=useState(1),[scale,setScale]=useState(1),[offset,setOffset]=useState({x:0,y:0}),[more,setMore]=useState<{x:number;y:number}|null>(null),[busy,setBusy]=useState(false)
+ const imageRef=useRef<HTMLImageElement>(null),root=useRef<HTMLElement>(null),[fitScale,setFitScale]=useState(1),[scale,setScale]=useState(1),[offset,setOffset]=useState({x:0,y:0}),[more,setMore]=useState<HTMLButtonElement|null>(null),[busy,setBusy]=useState(false)
+ const moreMenu=useRef<HTMLDivElement>(null)
+ const [morePosition,setMorePosition]=useState<React.CSSProperties>({})
+ useLayoutEffect(()=>{
+  const surface=moreMenu.current
+  if(!more||!surface)return
+  const align=()=>{
+   const {side:_,...placement}=dropdownPosition(more.getBoundingClientRect(),{width:surface.offsetWidth||180,height:surface.scrollHeight+2},{preferAbove:true,alignRight:true,gap:8})
+   setMorePosition(placement)
+  }
+  const dismiss=(event:PointerEvent)=>{if(event.target instanceof Node&&!more.contains(event.target)&&!surface.contains(event.target))setMore(null)}
+  align()
+  surface.querySelector<HTMLElement>('button:not(:disabled)')?.focus({preventScroll:true})
+  document.addEventListener('pointerdown',dismiss,true)
+  window.addEventListener('resize',align)
+  return()=>{document.removeEventListener('pointerdown',dismiss,true);window.removeEventListener('resize',align)}
+ },[more])
  const pinch=useRef<{distance:number;scale:number}|null>(null)
  const drag=useRef<{id:number;x:number;y:number;offset:typeof offset}|null>(null)
  useEffect(()=>{setScale(1);setOffset({x:0,y:0});setMore(null);drag.current=null;pinch.current=null;if(preview)root.current?.focus({preventScroll:true})},[preview?.activeId])
@@ -29,7 +46,7 @@ export function ResultStage(){
  const run=async(fn:()=>Promise<unknown>,success?:string)=>{if(busy)return;setBusy(true);try{const value=await fn();if(success&&value!==false)message.success(success)}catch(error){message.error(error instanceof Error?error.message:'操作失败，请重试')}finally{setBusy(false)}}
  const switchBy=(delta:number)=>delivery.select(preview.ids[(index+delta+preview.ids.length)%preview.ids.length])
  return <section ref={root} className="result-stage" aria-label="生成结果预览" tabIndex={-1} onKeyDown={event=>{
-  if((event.target as Element).closest('input,textarea,select')||event.metaKey||event.ctrlKey||event.altKey||document.querySelector('[aria-modal="true"]'))return
+  if((event.target as Element).closest('input,textarea,[role="combobox"],[role="listbox"]')||event.metaKey||event.ctrlKey||event.altKey||document.querySelector('[aria-modal="true"]'))return
   if(['ArrowLeft','ArrowRight','Escape'].includes(event.key)){event.preventDefault();event.stopPropagation();if(event.key==='Escape'){if(more)setMore(null);else delivery.close()}else switchBy(event.key==='ArrowLeft'?-1:1)}
  }} onPointerDown={event=>event.stopPropagation()} onTouchStart={event=>event.stopPropagation()} onTouchMove={event=>event.stopPropagation()} onTouchEnd={event=>event.stopPropagation()} onContextMenu={event=>{event.preventDefault();event.stopPropagation()}}>
   <header><div><span className="result-stage-dot"/>结果预览 <small>{index+1} / {preview.ids.length}</small></div><button type="button" onClick={delivery.close} aria-label="返回作品">返回作品 <span aria-hidden="true">×</span></button></header>
@@ -42,7 +59,7 @@ export function ResultStage(){
   <footer>
    {preview.ids.length>1?<div className="result-stage-strip" aria-label="本批候选图片"><button aria-label="上一张结果" onClick={()=>switchBy(-1)}>‹</button>{preview.ids.map((id,i)=>{const item=items.find(r=>r.id===id);return item?<button key={id} aria-label={`查看候选图 ${i+1}`} aria-pressed={id===result.id} onClick={()=>delivery.select(id)}><img src={item.thumbnail||item.source} alt=""/></button>:null})}<button aria-label="下一张结果" onClick={()=>switchBy(1)}>›</button></div>:null}
    <div className="result-stage-bottom"><span className={`result-storage-status is-${status}`} role="status">{status==='saved'?'已保存在本地':status==='error'?'本地保存失败，图片仍可使用':'正在保存到本地…'}{status==='error'?<button disabled={busy} onClick={()=>void delivery.saveLocal(result)}>重试保存</button>:null}</span><div className="result-stage-actions">
-    <div className="result-more"><button aria-label="更多结果操作" aria-expanded={!!more} onClick={event=>{const rect=event.currentTarget.getBoundingClientRect();setMore(more?null:{x:Math.max(8,Math.min(rect.right-180,window.innerWidth-188)),y:Math.max(8,rect.top-8)})}}>•••</button>{more?createPortal(<div className="result-stage-menu-root"><button className="result-menu-dismiss" aria-label="收起结果菜单" onClick={()=>setMore(null)}/><div className="result-more-menu" role="menu" aria-label="结果操作" style={{left:more.x,top:more.y,transform:'translateY(-100%)'}} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();setMore(null);root.current?.focus()}}}>
+    <div className="result-more"><button aria-label="更多结果操作" aria-haspopup="menu" aria-expanded={!!more} onClick={event=>setMore(more?null:event.currentTarget)}>•••</button>{more?createPortal(<div className="result-stage-menu-root"><div ref={moreMenu} className="result-more-menu" role="menu" aria-label="结果操作" style={morePosition} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();setMore(null);more.focus({preventScroll:true})}}}>
      <button role="menuitem" disabled={busy} onClick={()=>{setMore(null);void run(()=>copyResultImage(result.source!),'已复制图片')}}>复制图片</button><button role="menuitem" onClick={()=>{setMore(null);if(openResultDocument(result))delivery.close()}}>打开为新文档</button>{!preview.archived&&state.aiResults.some(r=>r.id===result.id)&&!result.request?.outpaint&&decision.action?.type!=='adopt-ai-result-as-layer'&&result.request?.mode!=='generate'?<button role="menuitem" disabled={state.isGenerating} onClick={()=>{setMore(null);delivery.adopt(result,true)}}>添加到当前作品</button>:null}{isTauri()?<button role="menuitem" disabled={status!=='saved'||busy} onClick={()=>{setMore(null);void run(()=>resultArchive.reveal(result.id))}}>打开所在文件夹</button>:null}
      {!preview.archived&&state.aiResults.some(r=>r.id===result.id)?<button role="menuitem" disabled={status!=='saved'||busy} title="仅移除当前作品里的记录，本地原图保留；可撤销" onClick={()=>{setMore(null);dispatch({type:'delete-ai-result',id:result.id});delivery.close();message.info('记录已移除，原图仍在本地作品库')}}>从当前作品移除记录</button>:null}
     </div></div>,document.body):null}</div>

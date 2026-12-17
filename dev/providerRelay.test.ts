@@ -59,3 +59,25 @@ test('relays masked edit JSON to edits rather than silently generating', async (
   expect(result.status).toBe(200)
   expect(fetcher).toHaveBeenCalledWith('https://example.com/v1/images/edits',expect.objectContaining({method:'POST',body:JSON.stringify(payload)}))
 })
+
+test('forwards reasoning POSTs and logs upstream errors without credentials or message content', async () => {
+  const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+  const fetcher = vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(
+    JSON.stringify({ error: { code: 'model_not_found', message: 'private upstream text' } }),
+    { status: 404 },
+  ))
+  const body = { model: 'reasoner', messages: [{ role: 'user', content: 'private prompt' }] }
+  const result = await probe(
+    { 'Sec-Fetch-Site': 'same-origin', Authorization: 'Bearer private-key', Cookie: 'private-cookie' },
+    'baseUrl=https://example.com/v1&protocol=openai_compatible', 'chat/completions', body,
+  )
+  expect(result.status).toBe(404)
+  expect(fetcher).toHaveBeenCalledExactlyOnceWith('https://example.com/v1/chat/completions', expect.objectContaining({
+    method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer private-key' },
+    body: JSON.stringify(body), redirect: 'error',
+  }))
+  expect(warn).toHaveBeenCalledWith('[Draivio 推理转发失败]', expect.objectContaining({
+    endpoint: 'https://example.com/v1/chat/completions', model: 'reasoner', status: 404, code: 'model_not_found',
+  }))
+  expect(JSON.stringify(warn.mock.calls)).not.toContain('private')
+})

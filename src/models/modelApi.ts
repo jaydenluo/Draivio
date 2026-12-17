@@ -1,10 +1,10 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { listen, type UnlistenFn } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
-import { getModel, type ModelId } from './modelCatalog'
-import type { ModelState } from './modelManager'
+import type { ModelId } from './modelCatalog'
+import { initialModelState, type ModelState } from './modelManager'
 
-export type ModelProgress = { modelId: ModelId; downloadedBytes: number; totalBytes: number }
+export type ModelProgress = { modelId: ModelId; status?: 'preparing' | 'downloading'; downloadedBytes: number; totalBytes: number }
 export type ModelApi = {
   getState: () => Promise<ModelState>
   start: (modelId: ModelId) => Promise<void>
@@ -15,13 +15,7 @@ export type ModelApi = {
 }
 const invokeCommand = <T>(command: string, args?: Record<string, unknown>) => invoke<T>(command, args)
 
-const browserState: ModelState = {
-  u2net: { modelId: 'u2net', status: 'uninstalled', downloadedBytes: 0, totalBytes: getModel('u2net').sizeBytes },
-  u2netp: { modelId: 'u2netp', status: 'uninstalled', downloadedBytes: 0, totalBytes: getModel('u2netp').sizeBytes },
-  'rmbg-2.0': { modelId: 'rmbg-2.0', status: 'uninstalled', downloadedBytes: 0, totalBytes: getModel('rmbg-2.0').sizeBytes },
-  'realesrgan-x4plus': { modelId: 'realesrgan-x4plus', status: 'uninstalled', downloadedBytes: 0, totalBytes: getModel('realesrgan-x4plus').sizeBytes },
-  'realesrgan-anime': { modelId: 'realesrgan-anime', status: 'uninstalled', downloadedBytes: 0, totalBytes: getModel('realesrgan-anime').sizeBytes },
-}
+const browserState = initialModelState()
 
 const browserTasks = new Map<ModelId, ReturnType<typeof setInterval>>()
 const progressListeners = new Set<(progress: ModelProgress) => void>()

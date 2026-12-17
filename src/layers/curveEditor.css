@@ -12,7 +12,7 @@
 .curve-editor .curve-reset:hover { color:var(--text); background:var(--ink-800); }
 .curve-toolbar { display:flex; align-items:center; justify-content:space-between; gap:8px; margin:0 0 5px; }
 .properties-panel .curve-editor .curve-toolbar label { display:flex; flex-direction:row; align-items:center; gap:7px; margin:0; font-size:10px; }
-.curve-toolbar select { width:70px; height:23px; padding:0 5px; border:1px solid var(--ink-700); border-radius:4px; background:var(--ink-850); color:var(--text); font-size:11px; }
+.curve-toolbar .select-field-trigger { width:70px; height:23px; padding:0 5px; border:1px solid var(--ink-700); border-radius:4px; background:var(--ink-850); color:var(--text); font-size:11px; }
 .curve-toolbar>button { height:23px; padding:0 6px; border-radius:4px; background:transparent; color:var(--muted); font-size:10px; }
 .curve-toolbar>button:hover { color:var(--text); background:var(--ink-800); }
 .curve-graph { display:block; width:100%; max-width:300px; aspect-ratio:1; margin:0 auto; touch-action:none; user-select:none; cursor:crosshair; --curve-color:var(--sky); }

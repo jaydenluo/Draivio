@@ -1,0 +1,17 @@
+{
+  "date":"2026-11-18",
+  "status":"ready_for_review",
+  "summary":"升级画布选区右键菜单为244px分组菜单，统一图标、快捷键、选区尺寸，提供九个实际操作并复用现有Portal与菜单键盘行为。",
+  "changedFiles":["src/canvas/CanvasSelectionMenu.tsx","src/canvas/canvasSelectionMenu.css","src/canvas/CanvasSelectionMenu.test.tsx","src/canvas/CanvasViewport.tsx","src/layers/LayerMenu.tsx","src/layers/layers-panel.css","src/app/AppShell.tsx","src/components/AppContextMenu.tsx","src/creation/AIComposer.tsx","src/creation/composerEvents.ts","src/commands/editorCommands.ts","src/commands/editorCommands.selection.test.ts","docs/superpowers/plans/2026-11-18-selection-context-menu.md","docs/verification/2026-11-18-selection-context-menu.png","docs/verification/2026-11-18-selection-context-menu-results.json"],
+  "tests":[
+    {"command":"npx vitest run src/canvas/CanvasSelectionMenu.test.tsx src/canvas/ContentFillIntegration.test.tsx src/components/AppContextMenu.test.tsx src/components/AppShell.test.tsx src/canvas/SelectionLifecycle.test.tsx src/layers/LayersPanel.compact.test.tsx src/layers/LayersPanel.hierarchy.test.tsx src/creation/AIComposerModes.test.tsx src/commands/editorCommands.selection.test.ts src/commands/ApplicationMenu.test.tsx --maxWorkers=2 --testTimeout=20000 --reporter=json --outputFile=/tmp/draivio-selection-menu-final.json","outcome":"passed","exitCode":0,"passed":57,"failed":0},
+    {"command":"npm run build","outcome":"passed","exitCode":0},
+    {"command":"vibeplan check","outcome":"passed","exitCode":0},
+    {"command":"git diff --check","outcome":"passed","exitCode":0}
+  ],
+  "redEvidence":["初始菜单回归8项失败，缺少分组/功能/Portal等","选区手柄右键测试先失败再修复","全选从椭圆继承形状的测试先失败再修复"],
+  "browserEvidence":["绘制159×152px选区，菜单显示九个动作、两处分隔线、快捷键与尺寸","选择并遮住打开现有精修工作区","AI局部修改展开并聚焦文本框、切至修改模式，不启动生成","菜单靠近底部时自动上移，bottom712、视口720，留8px边距","Esc关闭菜单保留局部选区"],
+  "screenshot":"docs/verification/2026-11-18-selection-context-menu.png",
+  "remainingIssues":["未进行原生平台打包或真实付费AI请求","已有蒙版需要通过蒙版工具编辑，菜单不会覆盖","保留既有构建chunk与静态/动态导入警告","Vibe未登录，无本轮任务ID，仅记录本地证据"],
+  "commit":null
+}

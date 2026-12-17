@@ -15,15 +15,15 @@ it('actual account UI offers login without fabricated balance or recharge packag
  expect(screen.queryByText('1,280 积分')).not.toBeInTheDocument()
  expect(screen.getByText('登录云端')).toBeInTheDocument()
  fireEvent.click(screen.getByLabelText('账户设置'));fireEvent.click(screen.getByLabelText('云服务充值'))
- expect(screen.getByText(/登录共用云端账号后查询实际余额和可用模型/)).toBeInTheDocument()
+ expect(screen.getByText('Draivio 云端账号')).toBeInTheDocument()
  expect(screen.queryByRole('button',{name:'确认充值'})).not.toBeInTheDocument()
  expect(screen.queryByRole('group',{name:'积分套餐'})).not.toBeInTheDocument()
 })
 
 it('keeps file controls outside overflow tools and allows cancelling a document-size edit',()=>{
  render(<EditorProvider><TopBar/></EditorProvider>)
- expect(screen.getByRole('button',{name:'新建'}).closest('details')).toBeNull()
- expect(screen.getByRole('button',{name:'打开'}).closest('details')).toBeNull()
+ expect(screen.getByTitle(/^新建 /).closest('details')).toBeNull()
+ expect(screen.getByTitle(/^打开 /).closest('details')).toBeNull()
  fireEvent.click(screen.getByRole('menuitem',{name:'图像'}))
  fireEvent.click(screen.getByRole('menuitem',{name:'画布大小'}))
  fireEvent.change(screen.getByLabelText('文档宽度'),{target:{value:'777'}})

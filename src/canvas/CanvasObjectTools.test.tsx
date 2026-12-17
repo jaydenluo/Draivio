@@ -65,6 +65,34 @@ test('crop and layer transforms preview separately; Escape cancels and Enter com
   expect(doc().layers[0].transform.rotation).toBe(35)
 })
 
+test('transforms the actual raster extent beyond the artboard and keeps its opposite edge fixed', () => {
+  function RasterFixture() {
+    const { dispatch } = useEditor()
+    return <button onClick={() => dispatch({
+      type: 'import-image', id: 'wide-raster', name: '超出画板的图片', source: 'data:image/png;base64,test',
+      rasterBounds: { x: -50, y: 100, width: 600, height: 300 },
+    })}>载入变换图片</button>
+  }
+  const view = render(<EditorProvider><AppShell /><Probe /><RasterFixture /></EditorProvider>)
+  const board = view.container.querySelector('.artboard')!
+  vi.spyOn(board, 'getBoundingClientRect').mockReturnValue(new DOMRect(30, 40, 500, 625))
+  fireEvent.click(screen.getByRole('button', { name: '载入变换图片' }))
+  tool('裁剪/变换', /^变换/)
+  const frame = screen.getByLabelText('自由变换边框')
+  expect(frame).toHaveStyle({ left: '-10%', top: '16%', width: '120%', height: '48%' })
+  const handle = screen.getByRole('button', { name: '变换控制点e' })
+  fireEvent.pointerDown(handle, { pointerId: 1, button: 0, clientX: 580, clientY: 290 })
+  fireEvent.pointerMove(handle, { pointerId: 1, clientX: 630, clientY: 290 })
+  fireEvent.pointerUp(handle, { pointerId: 1 })
+  expect(parseFloat(frame.style.left)).toBeCloseTo(-10)
+  expect(parseFloat(frame.style.width)).toBeCloseTo(130)
+  expect(doc().layers[0].transform).toBeUndefined()
+  fireEvent.click(screen.getByRole('button', { name: '确认变换' }))
+  expect(doc().layers[0].transform.rect.width).toBeCloseTo(100 * 650 / 600)
+  fireEvent.click(screen.getByRole('region', { name: '主画布' }).querySelector('[aria-label="撤销"]')!)
+  expect(doc().layers[0].transform).toBeUndefined()
+})
+
 test('move tool updates the real layer content during drag before commit', () => {
   const target = setup(); tool('选择/移动', /^移动/)
   const sceneLayer = document.querySelector('[data-layer-transform="art"]') as SVGGElement
@@ -76,14 +104,14 @@ test('move tool updates the real layer content during drag before commit', () =>
   expect(sceneLayer.getAttribute('transform')).not.toBe(before)
 })
 
-test('selection outline does not intercept object dragging with select or move tools', () => {
+test('selection exposes resize handles only with a selection tool', () => {
   setup(); drawTestSelection(); tool('选择/移动', /^选择 /)
   expect(screen.getByLabelText('局部选区')).toBeInTheDocument()
-  expect(screen.queryByLabelText('移动选区')).toBeNull()
+  expect(screen.queryByLabelText('调整选区nw')).toBeNull()
   tool('选择/移动', /^移动/)
-  expect(screen.queryByLabelText('移动选区')).toBeNull()
+  expect(screen.queryByLabelText('调整选区nw')).toBeNull()
   tool('选区', /^矩形选框/)
-  expect(screen.getByLabelText('移动选区')).toBeInTheDocument()
+  expect(screen.getByLabelText('调整选区nw')).toBeInTheDocument()
 })
 
 test('select tool moves the visible artwork instead of an empty mask layer underneath it', () => {
@@ -103,7 +131,7 @@ test.each(['select', 'move'])('ordinary %s gestures do not offer an unusable tra
   if (toolId === 'move') tool('选择/移动', /^移动/)
   fireEvent.pointerDown(target, {pointerId:7, clientX:50, clientY:60, button:0})
   fireEvent.pointerMove(target, {pointerId:7, clientX:100, clientY:110, buttons:1})
-  expect(screen.queryByRole('toolbar', {name:'变换操作'})).not.toBeInTheDocument()
+  expect(screen.queryByRole('group', {name:'变换操作'})).not.toBeInTheDocument()
   expect(screen.queryByRole('button', {name:'变换控制点se'})).not.toBeInTheDocument()
   fireEvent.pointerUp(target, {pointerId:7, clientX:100, clientY:110, button:0})
   expect(doc().layers.find((layer:{id:string})=>layer.id==='art').transform.rect.x).toBeCloseTo(10)
@@ -117,14 +145,14 @@ test('explicit free transform stays open on release and supports commit, cancel 
   fireEvent.pointerDown(handle, {pointerId:8, clientX:500, clientY:625, button:0})
   fireEvent.pointerMove(handle, {pointerId:8, clientX:400, clientY:500, buttons:1})
   fireEvent.pointerUp(handle, {pointerId:8, clientX:400, clientY:500, button:0})
-  expect(screen.getByRole('toolbar', {name:'变换操作'})).toBeInTheDocument()
+  expect(screen.getByRole('group', {name:'变换操作'})).toBeInTheDocument()
   expect(doc().undoStack).toHaveLength(initial)
   fireEvent.change(screen.getByLabelText('变换旋转角度'), {target:{value:'20'}})
   fireEvent.click(screen.getByRole('button', {name:'水平翻转'}))
   fireEvent.click(screen.getByRole('button', {name:'确认变换'}))
   expect(doc().layers[0].transform).toMatchObject({rotation:20, flipX:true})
   expect(doc().undoStack).toHaveLength(initial + 1)
-  expect(screen.queryByRole('toolbar', {name:'变换操作'})).not.toBeInTheDocument()
+  expect(screen.queryByRole('group', {name:'变换操作'})).not.toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', {name:'自由变换'}))
   fireEvent.change(screen.getByLabelText('变换旋转角度'), {target:{value:'50'}})
   fireEvent.click(screen.getByRole('button', {name:'取消变换'}))

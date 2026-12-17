@@ -3,7 +3,7 @@
   "samples": [
     {
       "size": 128,
-      "elapsedMs": 137.26112500000022,
+      "elapsedMs": 79.63449999999989,
       "parameters": {
         "sharpness": 70,
         "blur": 100
@@ -11,7 +11,7 @@
     },
     {
       "size": 256,
-      "elapsedMs": 220.042375,
+      "elapsedMs": 181.89862500000004,
       "parameters": {
         "sharpness": 70,
         "blur": 100

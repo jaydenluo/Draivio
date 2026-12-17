@@ -60,6 +60,10 @@ export function applyRelight(state: EditorState, layerId: string, settings: Reli
   if (layer.kind === 'text' || layer.kind === 'shape' || layer.kind === 'group' || layer.kind === 'mask') throw new Error('布光只支持图片内容图层，文字和几何保持不变')
   const plan = buildRelightPlan(settings, layer.effects)
   if (!settings.enabled) return editorReducer(state, { type: 'set-layer-effects', id: layerId, effects: { version: 1, items: layer.effects?.items.filter(item => item.kind !== 'shadow') ?? [] } })
-  const adjusted = editorReducer(state, { type: 'set-layer-adjustments', id: layerId, adjustments: { ...layer.adjustments, ...plan.adjustments } })
+  const { temperature, exposureEV, highlights, shadows, saturation } = plan.adjustments
+  const adjusted = editorReducer(state, {
+    type: 'set-layer-adjustments', id: layerId,
+    adjustments: { ...neutralAdjustments, ...layer.adjustments, temperature, exposureEV, highlights, shadows, saturation },
+  })
   return editorReducer(adjusted, { type: 'set-layer-effects', id: layerId, effects: plan.effects })
 }

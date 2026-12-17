@@ -20,5 +20,8 @@ export type LayerMask = {
     density: number
     decontaminate: number
     colorCorrection: boolean
+    contrast?: number
+    edgeRadius?: number
+    alphaBaked?: boolean
   }
 }

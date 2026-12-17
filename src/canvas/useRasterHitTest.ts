@@ -40,7 +40,8 @@ export function useRasterHitTest(state: EditorState) {
     const layer = state.layers.find(l => l.id === layerId)
     const data = layer?.source ? cache.current.get(layer.source) : undefined
     if (!data || !layer) return true
-    const width = layer.contentWidth ?? state.documentWidth, height = layer.contentHeight ?? state.documentHeight
+    const width = layer.rasterBounds?.width ?? layer.contentWidth ?? state.documentWidth
+    const height = layer.rasterBounds?.height ?? layer.contentHeight ?? state.documentHeight
     const fittedWidth = Math.min(width, height * data.aspect), fittedHeight = fittedWidth / data.aspect
     const x = (point.x * width / 100 - (width - fittedWidth) / 2) / fittedWidth
     const y = (point.y * height / 100 - (height - fittedHeight) / 2) / fittedHeight

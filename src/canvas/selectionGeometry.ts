@@ -13,11 +13,29 @@ export type SelectionPath =
   | { type: 'affine'; source: SelectionPath; matrix: [number, number, number, number, number, number] }
 export type Selection = { kind: SelectionKind; mode: SelectionMode; rect: SelectionRect; path: SelectionPath; feather: number; fixedRatio: number | null }
 
+/** A small screen-space hit area follows the contour, including holes and disconnected parts. */
+export function selectionDragHit(selection: Selection, point: SelectionPoint, screenWidth: number, screenHeight: number): 'border' | 'content' | null {
+  const { rect, path } = selection
+  if (rect.width <= 0 || rect.height <= 0 || screenWidth <= 0 || screenHeight <= 0) return null
+  const toleranceX = Math.min(400 / screenWidth, rect.width / 4)
+  const toleranceY = Math.min(400 / screenHeight, rect.height / 4)
+  if (point.x < rect.x - toleranceX || point.x > rect.x + rect.width + toleranceX ||
+      point.y < rect.y - toleranceY || point.y > rect.y + rect.height + toleranceY) return null
+  const selected = selectionContains(path, point)
+  for (let direction = 0; direction < 8; direction++) {
+    const angle = direction * Math.PI / 4
+    if (selectionContains(path, { x: point.x + Math.cos(angle) * toleranceX, y: point.y + Math.sin(angle) * toleranceY }) !== selected) {
+      return 'border'
+    }
+  }
+  return selected ? 'content' : null
+}
+
 const clamp = (value: number, min = 0, max = 100) => Math.min(max, Math.max(min, value))
 const inside = (rect: SelectionRect, point: SelectionPoint) => point.x >= rect.x && point.y >= rect.y && point.x <= rect.x + rect.width && point.y <= rect.y + rect.height
 
 /** Coordinates use artboard percentages; ratios describe physical width / height. */
-export function drawSelectionRect(start: SelectionPoint, end: SelectionPoint, options: { fromCenter?: boolean; ratio?: number | null; artboardRatio?: number } = {}): SelectionRect {
+export function drawSelectionRect(start: SelectionPoint, end: SelectionPoint, options: { fromCenter?: boolean; ratio?: number | null; artboardRatio?: number; bounded?: boolean } = {}): SelectionRect {
   let dx = end.x - start.x
   let dy = end.y - start.y
   if (options.ratio && options.ratio > 0) {
@@ -26,10 +44,12 @@ export function drawSelectionRect(start: SelectionPoint, end: SelectionPoint, op
     dx = (dx < 0 ? -1 : 1) * width
     dy = (dy < 0 ? -1 : 1) * width / ratio
   }
-  const availableX = options.fromCenter ? Math.min(start.x, 100 - start.x) : dx < 0 ? start.x : 100 - start.x
-  const availableY = options.fromCenter ? Math.min(start.y, 100 - start.y) : dy < 0 ? start.y : 100 - start.y
-  const scale = Math.min(1, Math.abs(dx) ? availableX / Math.abs(dx) : 1, Math.abs(dy) ? availableY / Math.abs(dy) : 1)
-  dx *= scale; dy *= scale
+  if (options.bounded !== false) {
+    const availableX = options.fromCenter ? Math.min(start.x, 100 - start.x) : dx < 0 ? start.x : 100 - start.x
+    const availableY = options.fromCenter ? Math.min(start.y, 100 - start.y) : dy < 0 ? start.y : 100 - start.y
+    const scale = Math.max(0, Math.min(1, Math.abs(dx) ? availableX / Math.abs(dx) : 1, Math.abs(dy) ? availableY / Math.abs(dy) : 1))
+    dx *= scale; dy *= scale
+  }
   return options.fromCenter
     ? { x: start.x - Math.abs(dx), y: start.y - Math.abs(dy), width: Math.abs(dx) * 2, height: Math.abs(dy) * 2 }
     : { x: Math.min(start.x, start.x + dx), y: Math.min(start.y, start.y + dy), width: Math.abs(dx), height: Math.abs(dy) }
@@ -40,7 +60,6 @@ export function createSelection(kind: SelectionKind, rect: SelectionRect, option
 }
 
 export function selectionContains(path: SelectionPath, point: SelectionPoint): boolean {
-  if (!inside({ x: 0, y: 0, width: 100, height: 100 }, point)) return false
   if (path.type === 'shape') {
     const r = path.rect
     if (!r.width || !r.height || !inside(r, point)) return false
@@ -54,7 +73,7 @@ export function selectionContains(path: SelectionPath, point: SelectionPoint): b
     }
     return hit
   }
-  if (path.type === 'inverse') return !selectionContains(path.source, point)
+  if (path.type === 'inverse') return inside({ x: 0, y: 0, width: 100, height: 100 }, point) && !selectionContains(path.source, point)
   if (path.type === 'affine') {
     const [a, b, c, d, e, f] = path.matrix
     const determinant = a * d - b * c
@@ -65,6 +84,7 @@ export function selectionContains(path: SelectionPath, point: SelectionPoint): b
   }
   if (path.type === 'transform') return selectionContains(path.source, { x: path.from.x + (point.x - path.to.x) / path.to.width * path.from.width, y: path.from.y + (point.y - path.to.y) / path.to.height * path.from.height })
   if (path.type === 'raster') {
+    if (!inside({ x: 0, y: 0, width: 100, height: 100 }, point)) return false
     const x = Math.min(path.rows[0].length - 1, Math.floor(point.x / 100 * path.rows[0].length))
     const y = Math.min(path.rows.length - 1, Math.floor(point.y / 100 * path.rows.length))
     const i = y * path.rows[0].length + x
@@ -125,20 +145,29 @@ export function morphSelection(selection: Selection, amount: number, documentWid
 
 export function transformSelection(selection: Selection, rect: SelectionRect): Selection {
   if (!selection.rect.width || !selection.rect.height) return selection
+  if (selection.path.type === 'shape' && selection.path.rect === selection.rect) {
+    return { ...selection, rect, path: { ...selection.path, rect } }
+  }
   return { ...selection, rect, path: { type: 'transform', source: selection.path, from: selection.rect, to: rect } }
 }
 
-export function moveSelection(selection: Selection, dx: number, dy: number): Selection {
-  return transformSelection(selection, { ...selection.rect, x: clamp(selection.rect.x + dx, 0, 100 - selection.rect.width), y: clamp(selection.rect.y + dy, 0, 100 - selection.rect.height) })
+export function moveSelection(selection: Selection, dx: number, dy: number, bounded = false): Selection {
+  const rect = selection.rect
+  const x = rect.x + dx, y = rect.y + dy
+  return transformSelection(selection, {
+    ...rect,
+    x: bounded ? clamp(x, 0, 100 - rect.width) : x,
+    y: bounded ? clamp(y, 0, 100 - rect.height) : y,
+  })
 }
 
 export function resizeSelection(selection: Selection, handle: string, delta: SelectionPoint): Selection {
   const r = selection.rect; const min = .2
   let { x, y, width, height } = r
-  if (handle.includes('w')) { x = clamp(r.x + delta.x, 0, r.x + r.width - min); width = r.x + r.width - x }
-  if (handle.includes('e')) width = clamp(r.width + delta.x, min, 100 - r.x)
-  if (handle.includes('n')) { y = clamp(r.y + delta.y, 0, r.y + r.height - min); height = r.y + r.height - y }
-  if (handle.includes('s')) height = clamp(r.height + delta.y, min, 100 - r.y)
+  if (handle.includes('w')) { x = Math.min(r.x + delta.x, r.x + r.width - min); width = r.x + r.width - x }
+  if (handle.includes('e')) width = Math.max(r.width + delta.x, min)
+  if (handle.includes('n')) { y = Math.min(r.y + delta.y, r.y + r.height - min); height = r.y + r.height - y }
+  if (handle.includes('s')) height = Math.max(r.height + delta.y, min)
   return transformSelection(selection, { x, y, width, height })
 }
 

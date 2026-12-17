@@ -118,7 +118,7 @@ export function SmartFilters({ layer, id }: { layer: Layer; id: string }) {
           </li>
         })}
       </ol>
-    {menu && rect ? <LayerMenu x={menu.kind === 'scope' ? rect.left : rect.right - 218} y={rect.bottom + 4} trigger={menu.trigger}
+    {menu && rect ? <LayerMenu x={menu.kind === 'scope' ? rect.left : rect.right - 218} y={rect.bottom + 4} trigger={menu.trigger} anchored
       label={{ add: '添加智能滤镜', filter: '滤镜操作', scope: '作用范围' }[menu.kind]} items={menuItems}
       className={menu.kind === 'scope' ? 'smart-filter-scope-menu' : ''} onClose={() => setMenu(null)} onAction={menuAction}
       showSectionLabels={menu.kind === 'add'} /> : null}

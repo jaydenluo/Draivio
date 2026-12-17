@@ -30,6 +30,7 @@ export function resultAdoption(result:AIResult,state:EditorState,documentId:stri
  if (request.intent === 'reference' && !request.maskedEdit && !request.outpaint) return { label: '打开为新文档', disabled: '' }
  const target = state.layers.find(layer => layer.id === request.sourceLayerId)
  const label = request.outpaint ? '采用扩图' : target ? `应用到「${target.name}」` : '应用修改'
+ if (request.maskedEdit && state.aiResults.some(item => item.id === result.id && item.adopted)) return { label, disabled: '此图片已加入作品' }
  if (state.isGenerating) return { label, disabled: '请等待本批生成结束' }
  if (request.context && (request.context.documentId !== documentId || !contextCanCommit(state, request.context))) {
   return { label, disabled: '原作品已更改，可打开为新文档' }
@@ -86,15 +87,20 @@ export function ResultDeliveryProvider({children}:{children?:ReactNode}){
  },[state.aiResults])
  useEffect(()=>{
   if(!active){loadEpoch.current++;setPreview(null)}
-  const available=new Set(state.aiResults.filter(r=>r.status==='success'&&r.source).map(r=>r.id))
+  const available=new Set(state.aiResults.filter(r=>r.status==='success'&&r.source&&!r.adopted).map(r=>r.id))
   setReadyIds(values=>values.some(id=>!available.has(id))?values.filter(id=>available.has(id)):values)
   if(state.isGenerating&&!wasGenerating.current)pending.current={ids:new Set(state.aiResults.map(r=>r.id)),signature,interrupted:!active}
   if(pending.current&&(!active||pending.current.signature!==signature))pending.current.interrupted=true
-  const fresh=state.aiResults.filter(r=>r.status==='success'&&r.source&&!seen.has(r.id));fresh.forEach(r=>seen.add(r.id))
-  if(fresh.length)setReadyIds(values=>[...new Set([...values,...fresh.map(r=>r.id)])])
+  const fresh=state.aiResults.filter(r=>r.status==='success'&&r.source&&!seen.has(r.id))
+  fresh.forEach(r=>seen.add(r.id))
+  const candidates=fresh.filter(r=>!r.adopted)
+  if(candidates.length)setReadyIds(values=>[...new Set([...values,...candidates.map(r=>r.id)])])
   if(!state.isGenerating&&wasGenerating.current&&pending.current){
    const run=pending.current;pending.current=null
-   const completed=state.aiResults.filter(r=>r.status==='success'&&r.source&&!run.ids.has(r.id)).slice().reverse()
+   const completed=state.aiResults.filter(result =>
+    result.status==='success' && result.source && !result.adopted && !result.error &&
+    !(result.request?.mode==='edit' && result.request.generationJob) && !run.ids.has(result.id)
+   ).slice().reverse()
    if(completed.length&&active&&!run.interrupted){
     const ids=completed.map(r=>r.id);setPreview({ids,activeId:ids[0]});setReadyIds(values=>values.filter(id=>!ids.includes(id)))
    }
@@ -115,7 +121,7 @@ export function ResultDeliveryProvider({children}:{children?:ReactNode}){
    if(basis.isGenerating||!basis.aiResults.some(r=>r.id===result.id)||request?.outpaint){message.warning('此结果暂不可加入当前作品');return}
    if(request?.context&&(request.context.documentId!==documentId||!contextCanCommit(basis,request.context))){message.warning('原作品已更改，请打开为新文档');return}
    if((request?.maskedEdit||request?.restoration)&&!request.context){message.warning('此结果缺少原作品信息，请打开为新文档');return}
-   if(request?.mode==='generate'&&(result.adopted||basis.layers.some(l=>l.id===result.id))){message.warning('此候选已加入当前作品');return}
+   if((request?.mode==='generate'||request?.mode==='edit')&&(result.adopted||basis.layers.some(l=>l.id===result.id))){message.warning('此候选已加入当前作品');return}
    dispatch({type:'adopt-ai-result-as-layer',id:result.id});close();return
   }
   const decision=resultAdoption(result,current.current.state,documentId)

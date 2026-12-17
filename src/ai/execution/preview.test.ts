@@ -41,6 +41,6 @@ describe('preview tool authority and scope',()=>{
  it.each(['delete','group'] as const)('refuses an implicit %s target outside the scope',tool=>{
   const base=structuredClone(initialEditorState)
   expect(()=>createEditPreview(base,'doc',[{id:'one',tool,args:{},dependsOn:[]}],['original'])).toThrow(/目标/)
-  expect(base.layers).toHaveLength(3)
+  expect(base.layers).toEqual(initialEditorState.layers)
  })
 })

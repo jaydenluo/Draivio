@@ -2,6 +2,7 @@ mod batch_files;
 mod cloud_account;
 mod cmyk_backend;
 mod color_management;
+mod editor_clipboard;
 mod image_assets;
 pub mod image_tiles;
 mod image_codecs;
@@ -9,6 +10,7 @@ mod image_commands;
 mod image_protocol;
 mod image_resource_store;
 mod models;
+mod model_runtime;
 mod network;
 mod ocr;
 mod project_container;
@@ -17,6 +19,8 @@ mod raw_decode;
 mod result_library;
 mod result_library_settings;
 mod service_connections;
+mod segmentation_backend;
+mod restoration_backend;
 mod workspace_recovery;
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -28,6 +32,8 @@ pub fn run() {
         .manage(project_files::ProjectFiles::default())
         .manage(batch_files::BatchFiles::default())
         .manage(models::ModelStore::default())
+        .manage(segmentation_backend::SegmentationWorker::default())
+        .manage(restoration_backend::RestorationWorker::default())
         .manage(workspace_recovery::RecoveryState::default())
         .register_asynchronous_uri_scheme_protocol("draivio-image", image_commands::protocol)
         .on_window_event(|window, event| {
@@ -37,35 +43,41 @@ pub fn run() {
                     service.dispose_all();
                 }
             }
-            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {
+            if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, position, .. }) = event {
                 if let Some(files) = window.try_state::<project_files::ProjectFiles>() {
                     let tokens: Vec<_> = paths
                         .iter()
                         .filter(|p| {
                             p.extension()
-                                .is_some_and(|e| e.eq_ignore_ascii_case("draivio"))
+                                .is_some_and(|e| e.eq_ignore_ascii_case("draivio") || e.eq_ignore_ascii_case("psd") || project_files::is_picture(p))
                         })
                         .filter_map(|p| project_files::register(&files, p.clone()).ok())
                         .collect();
                     if !tokens.is_empty() {
-                        let _ = window.emit("project-file-drop", tokens);
+                        let _ = window.emit("project-file-drop", (tokens, position.x, position.y));
                     }
                 }
             }
         })
         .invoke_handler(tauri::generate_handler![
+            editor_clipboard::read_editor_clipboard,
+            editor_clipboard::write_editor_clipboard_png,
             image_commands::image_resource_claim_import,
             image_commands::image_resource_replace_roots,
             image_commands::image_resource_reopen,
             image_commands::image_resource_replace_root,
             image_commands::image_asset_pick,
+            segmentation_backend::image_segment,
+            restoration_backend::restoration_start,
             image_commands::image_asset_snapshot,
+            image_commands::image_asset_read_original_chunk,
             image_commands::image_asset_start,
             image_commands::image_asset_job,
             image_commands::image_asset_cancel,
             image_commands::image_asset_dispose,
             cloud_account::cloud_account_request,
             cloud_account::cloud_session_read,
+            cloud_account::cloud_session_credentials,
             cloud_account::cloud_session_write,
             result_library_settings::result_library_settings,
             result_library_settings::result_library_choose_directory,
@@ -87,7 +99,11 @@ pub fn run() {
             batch_files::batch_read_input,
             batch_files::batch_write_output,
             color_management::transform_rgba_icc,
+            project_files::pick_document_files,
+            project_files::read_picture_file,
             project_files::open_project_file,
+            project_files::read_psd_file,
+            project_files::save_psd_file,
             project_files::open_project_token,
             project_files::save_project_container,
             project_files::release_project_container,

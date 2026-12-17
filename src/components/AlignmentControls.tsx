@@ -1,3 +1,4 @@
+import { SelectField } from '../ui/SelectField'
 import { useState } from 'react'
 import { selectedAlignmentLayers, type AlignmentMode, type AlignmentTarget } from '../document/alignment'
 import { useEditor } from '../state/editor'
@@ -13,9 +14,9 @@ export function AlignmentControls() {
   const selected = selectedAlignmentLayers(state)
   if (state.selectedLayerIds.length < 2) return null
   return <div className="alignment-controls" role="group" aria-label="对齐与分布">
-    <label className="tool-option-field"><span>依据</span><select aria-label="对齐依据" value={target} onChange={(event) => setTarget(event.target.value as AlignmentTarget)}>
+    <label className="tool-option-field"><span>依据</span><SelectField aria-label="对齐依据" value={target} onValueChange={value => setTarget(value as AlignmentTarget)}>
       <option value="canvas">画布</option><option value="selection">所选边界</option><option value="key-object">关键对象 · {state.layers.find((layer) => layer.id === state.selectedLayerId)?.name ?? '当前图层'}</option>
-    </select></label>
+    </SelectField></label>
     {actions.map(({mode,label}) => <button key={mode} type="button" onClick={() => dispatch({type:'align-layers',mode,target})}>{label}</button>)}
     <button type="button" disabled={selected.length < 3} title="至少选择三个对象；按对象外边界等距分布" onClick={() => dispatch({type:'distribute-layers',axis:'horizontal'})}>水平等距</button>
     <button type="button" disabled={selected.length < 3} title="至少选择三个对象；按对象外边界等距分布" onClick={() => dispatch({type:'distribute-layers',axis:'vertical'})}>垂直等距</button>

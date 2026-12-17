@@ -1,3 +1,6 @@
+import { historyLimit } from '../state/editor'
+import { NumericScrubber } from './NumericScrubber'
+import { SelectField } from '../ui/SelectField'
 import { isTauri } from '@tauri-apps/api/core'
 import { useEffect, useRef, useState, type RefObject } from 'react'
 import { invokeCommand } from '../lib/native'
@@ -17,6 +20,7 @@ export function SoftwareSettings({ anchor, onClose, onOpenShortcuts, onOpenServi
   anchor: RefObject<HTMLElement | null>; onClose: () => void
   onOpenShortcuts?: () => void; onOpenServices?: () => void
 }) {
+  const [steps,setSteps] = useState(historyLimit)
   const [category, setCategory] = useState<typeof categories[number]['id']>('storage')
   const [preferences, setPreferences] = useState(readFilePreferences)
   const [saveFeedback, setSaveFeedback] = useState<'saved' | 'error' | null>(null)
@@ -68,6 +72,9 @@ export function SoftwareSettings({ anchor, onClose, onOpenShortcuts, onOpenServi
       </nav>
       <div className="software-settings-content">
     {category === 'storage' && <section aria-label="图片保存设置">
+      <NumericScrubber label="历史记录步数" value={steps} min={1} max={500} commitOnBlur onChange={n=>{
+        try { localStorage.setItem('draivio.historyLimit', String(n)); setSteps(n) } catch { setSteps(historyLimit()) }
+      }}/>
       <h3>生成图片</h3>
       {desktop ? <label htmlFor="generated-images-directory">自动保存目录</label> : <p className="software-settings-label">自动保存目录</p>}
       {desktop ? <input id="generated-images-directory" readOnly value={settings?.directory ?? ''} placeholder={busy ? '正在读取目录…' : '目录读取失败，请重新打开设置'} title={settings?.directory} /> : <p className="software-settings-path">浏览器本地存储（当前网站）</p>}
@@ -86,27 +93,21 @@ export function SoftwareSettings({ anchor, onClose, onOpenShortcuts, onOpenServi
     {category === 'files' && <form aria-label="导入与导出默认值" onSubmit={persistPreferences}>
       <section aria-label="导入默认值">
         <h3>导入默认值</h3>
-        <label className="software-settings-row">默认导入尺寸
-          <select value={preferences.importSizing} onChange={event => editPreferences({ importSizing: event.currentTarget.value === 'canvas' ? 'canvas' : 'auto' })}>
-            <option value="auto">跟随原图尺寸</option><option value="canvas">保持当前画布</option>
-          </select>
-        </label>
         <label className="software-settings-row">默认导入色彩策略
-          <select value={preferences.importProfile} onChange={event => editPreferences({ importProfile: event.currentTarget.value === 'assign' ? 'assign' : 'preserve' })}>
+          <SelectField value={preferences.importProfile} onValueChange={value => editPreferences({ importProfile: value === 'assign' ? 'assign' : 'preserve' })}>
             <option value="preserve">保留嵌入 ICC · 缺失按 sRGB</option><option value="assign">指定文档 ICC · 保留通道数值</option>
-          </select>
+          </SelectField>
         </label>
       </section>
       <section aria-label="导出默认值">
         <h3>导出默认值</h3>
         <label className="software-settings-row">默认导出格式
-          <select value={preferences.exportFormat ?? ''} onChange={event => {
-            const value = event.currentTarget.value
+          <SelectField value={preferences.exportFormat ?? ''} onValueChange={value => {
             editPreferences({ exportFormat: exportFormats.find(format => format === value) })
           }}>
             <option value="">沿用上次设置</option>
             {exportFormats.map(format => <option key={format} value={format}>{format.toUpperCase()}</option>)}
-          </select>
+          </SelectField>
         </label>
         <label className="software-settings-row">默认压缩质量
           <input type="number" min={1} max={100} step={1} placeholder="沿用上次设置" value={preferences.exportQuality ?? ''} onChange={event => {

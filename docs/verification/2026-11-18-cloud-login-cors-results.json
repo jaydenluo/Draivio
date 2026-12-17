@@ -1,0 +1,32 @@
+[
+  {
+    "origin": "http://localhost:5173",
+    "status": 204,
+    "allowOrigin": "http://localhost:5173",
+    "allowHeaders": "content-type,x-moviviz-client",
+    "credentials": "true"
+  },
+  {
+    "origin": "http://127.0.0.1:5173",
+    "status": 204,
+    "allowOrigin": "http://127.0.0.1:5173",
+    "allowHeaders": "content-type,x-moviviz-client",
+    "credentials": "true"
+  },
+  {
+    "origin": "tauri://localhost",
+    "status": 204,
+    "allowOrigin": "tauri://localhost",
+    "allowHeaders": "content-type,x-moviviz-client",
+    "credentials": "true"
+  },
+  {
+    "method": "POST",
+    "probe": "empty body; no user credentials",
+    "status": 401,
+    "allowOrigin": "http://localhost:5173",
+    "response": {
+      "code": "INVALID_CREDENTIALS"
+    }
+  }
+]

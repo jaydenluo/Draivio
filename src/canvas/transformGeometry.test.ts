@@ -1,6 +1,10 @@
 import { expect, test } from 'vitest'
 import { resizeTransformRect } from './transformGeometry'
 import type { SelectionRect } from './selectionGeometry'
+import type { Layer } from '../state/editor'
+import { multiplyPoint, type AffineMatrix } from './layerCoordinates'
+import { layerWorldPixelMatrix } from './layerWorldMatrix'
+import { inverseFrameRect, rasterFrameCanvasBounds, rasterFrameOuterMatrix, rasterFrameRect, rebaseTransformRect } from './rasterTransformFrame'
 
 const rect = { x: 20, y: 20, width: 40, height: 50 }
 const handles = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w']
@@ -52,4 +56,29 @@ test('rotation uses the supplied artboard proportions', () => {
   expect(next.width).toBeCloseTo(45)
   expect(next.x).toBeCloseTo(17.5)
   expect(next.y).toBeCloseTo(25)
+})
+
+test('a fitted raster with an offset follows the full transform of its rotated and flipped parent', () => {
+  const width = 500, height = 625
+  const transform = { kind: 'transform' as const, rect, rotation: 25, flipX: true, flipY: false,
+    affine: [1, .15, -.2, 1, 4, -8] as AffineMatrix }
+  const base = { name: '测试图层', className: 'layer-art', opacity: 100, visible: true, blendMode: '正常' }
+  const layer: Layer = { ...base, id: 'image', groupId: 'group', transform,
+    contentWidth: 400, contentHeight: 480, rasterBounds: { x: -20, y: 80, width: 440, height: 320 }, sourceOffset: { x: 10, y: -5 } }
+  const parent: Layer = { ...base, id: 'group', children: [layer.id],
+    transform: { kind: 'transform', rect: { x: 6, y: -12, width: 85, height: 73 }, rotation: 45, flipX: false, flipY: true } }
+  const layers = [parent, layer]
+  const source = rasterFrameRect(layer, width, height, 2)
+  // The 440 × 220 raster is vertically centered in its 440 × 320 SVG image box.
+  const sourceCorners = [{ x: 20, y: 106 }, { x: 460, y: 106 }, { x: 20, y: 326 }, { x: 460, y: 326 }]
+  const frame = rebaseTransformRect(transform, source, width, height)
+  const bounds = rasterFrameCanvasBounds(frame, width, height, rasterFrameOuterMatrix(layers, layer.id, transform.affine, width, height))
+  const world = layerWorldPixelMatrix(layers, layer.id, width, height)
+  const corners = sourceCorners.map(point => multiplyPoint(world, point))
+  expect(bounds.x).toBeCloseTo(Math.min(...corners.map(point => point.x)))
+  expect(bounds.y).toBeCloseTo(Math.min(...corners.map(point => point.y)))
+  expect(bounds.x + bounds.width).toBeCloseTo(Math.max(...corners.map(point => point.x)))
+  expect(bounds.y + bounds.height).toBeCloseTo(Math.max(...corners.map(point => point.y)))
+  const roundTrip = rebaseTransformRect(frame, inverseFrameRect(source), width, height)
+  for (const key of ['x', 'y', 'width', 'height'] as const) expect(roundTrip.rect[key]).toBeCloseTo(transform.rect[key])
 })

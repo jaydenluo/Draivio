@@ -16,6 +16,7 @@
 }
 .active-document-panel{display:grid;min-width:0;min-height:0}
 .document-close-backdrop{position:fixed;inset:0;z-index:120;display:grid;place-items:center;background:#0009}
+.document-close-backdrop.window-close-backdrop{z-index:1010}
 .document-close-dialog{width:min(420px,calc(100vw - 40px));padding:22px;border:1px solid var(--ink-700);border-radius:12px;background:var(--ink-900);box-shadow:0 16px 70px #0009}
 .document-close-dialog h2{margin:0 0 12px;font-size:16px;overflow-wrap:anywhere}
 .document-close-dialog p{color:var(--muted);font-size:12px;line-height:1.8}

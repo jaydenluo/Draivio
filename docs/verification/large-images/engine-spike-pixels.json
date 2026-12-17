@@ -1,0 +1,541 @@
+{
+  "oracle": "Pillow 11.3.0",
+  "checks": [
+    {
+      "id": "job-2",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        257,
+        129
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-4",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        1
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-6",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        257,
+        129
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-8",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        257,
+        129
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-10",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        512
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-12",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        512
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-14",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        1024
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-16",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        341
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-18",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        683
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-20",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        512
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-22",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        1024,
+        512
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-24",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        512,
+        1024
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-26",
+      "check": "thumbnail dimensions/orientation",
+      "size": [
+        512,
+        1024
+      ],
+      "iccExactBytes": true
+    },
+    {
+      "id": "job-35",
+      "assetId": "baseline-icc-exif-256",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-36",
+      "assetId": "baseline-icc-exif-256",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-39",
+      "assetId": "baseline-icc-exif-512",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-40",
+      "assetId": "baseline-icc-exif-512",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-43",
+      "assetId": "baseline-icc-exif-1024",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-44",
+      "assetId": "baseline-icc-exif-1024",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-47",
+      "assetId": "progressive-256",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-48",
+      "assetId": "progressive-256",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-51",
+      "assetId": "progressive-512",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-52",
+      "assetId": "progressive-512",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-55",
+      "assetId": "progressive-1024",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-56",
+      "assetId": "progressive-1024",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4,
+      "cacheExactNativeDecodedPixels": true
+    },
+    {
+      "id": "job-59",
+      "assetId": "8mp-alpha-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "43327630995250bd42e800fedafb1911e44206ce33277f27bb89f1789c1672f0"
+    },
+    {
+      "id": "job-60",
+      "assetId": "8mp-alpha-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "17ce306044a14a286ab38c4d4c8783d9ccd45cb5d873bce053990dbf7d5e6864"
+    },
+    {
+      "id": "job-63",
+      "assetId": "8mp-alpha-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "43327630995250bd42e800fedafb1911e44206ce33277f27bb89f1789c1672f0"
+    },
+    {
+      "id": "job-64",
+      "assetId": "8mp-alpha-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "17ce306044a14a286ab38c4d4c8783d9ccd45cb5d873bce053990dbf7d5e6864"
+    },
+    {
+      "id": "job-67",
+      "assetId": "8mp-alpha-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "43327630995250bd42e800fedafb1911e44206ce33277f27bb89f1789c1672f0"
+    },
+    {
+      "id": "job-68",
+      "assetId": "8mp-alpha-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "17ce306044a14a286ab38c4d4c8783d9ccd45cb5d873bce053990dbf7d5e6864"
+    },
+    {
+      "id": "job-71",
+      "assetId": "32mp-rgb-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "950051c966c26dc8577077089b27e90c83eac75c29be4b3eefc58f4fe28189c6"
+    },
+    {
+      "id": "job-72",
+      "assetId": "32mp-rgb-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "eb23438e6f747b51a268a92942e7f21dc45bf81b07445640f1ae2ab112394eb1"
+    },
+    {
+      "id": "job-75",
+      "assetId": "32mp-rgb-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "950051c966c26dc8577077089b27e90c83eac75c29be4b3eefc58f4fe28189c6"
+    },
+    {
+      "id": "job-76",
+      "assetId": "32mp-rgb-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "eb23438e6f747b51a268a92942e7f21dc45bf81b07445640f1ae2ab112394eb1"
+    },
+    {
+      "id": "job-79",
+      "assetId": "32mp-rgb-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "950051c966c26dc8577077089b27e90c83eac75c29be4b3eefc58f4fe28189c6"
+    },
+    {
+      "id": "job-80",
+      "assetId": "32mp-rgb-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "eb23438e6f747b51a268a92942e7f21dc45bf81b07445640f1ae2ab112394eb1"
+    },
+    {
+      "id": "job-83",
+      "assetId": "100mp-gray-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+    },
+    {
+      "id": "job-84",
+      "assetId": "100mp-gray-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "e4d09a8418c25ab768491db256c00567ad911efeac2ff7085cf8a43a1408a0f1"
+    },
+    {
+      "id": "job-87",
+      "assetId": "100mp-gray-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+    },
+    {
+      "id": "job-88",
+      "assetId": "100mp-gray-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "e4d09a8418c25ab768491db256c00567ad911efeac2ff7085cf8a43a1408a0f1"
+    },
+    {
+      "id": "job-91",
+      "assetId": "100mp-gray-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+    },
+    {
+      "id": "job-92",
+      "assetId": "100mp-gray-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "e4d09a8418c25ab768491db256c00567ad911efeac2ff7085cf8a43a1408a0f1"
+    },
+    {
+      "id": "job-95",
+      "assetId": "200mb-gray-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+    },
+    {
+      "id": "job-96",
+      "assetId": "200mb-gray-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "c0677fefccb4c9e638332c89a4ded7a646a4c5987c8fefac2543d77f4dda6798"
+    },
+    {
+      "id": "job-99",
+      "assetId": "200mb-gray-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+    },
+    {
+      "id": "job-100",
+      "assetId": "200mb-gray-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "c0677fefccb4c9e638332c89a4ded7a646a4c5987c8fefac2543d77f4dda6798"
+    },
+    {
+      "id": "job-103",
+      "assetId": "200mb-gray-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "7daca2095d0438260fa849183dfc67faa459fdf4936e1bc91eec6b281b27e4c2"
+    },
+    {
+      "id": "job-104",
+      "assetId": "200mb-gray-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "c0677fefccb4c9e638332c89a4ded7a646a4c5987c8fefac2543d77f4dda6798"
+    },
+    {
+      "id": "job-107",
+      "assetId": "300mp-alpha-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "43327630995250bd42e800fedafb1911e44206ce33277f27bb89f1789c1672f0"
+    },
+    {
+      "id": "job-108",
+      "assetId": "300mp-alpha-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "d895293ddb68e43fce26b84af476756f59dec9a1de95adbf43dd84993afbe3d5"
+    },
+    {
+      "id": "job-111",
+      "assetId": "300mp-alpha-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "43327630995250bd42e800fedafb1911e44206ce33277f27bb89f1789c1672f0"
+    },
+    {
+      "id": "job-112",
+      "assetId": "300mp-alpha-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "d895293ddb68e43fce26b84af476756f59dec9a1de95adbf43dd84993afbe3d5"
+    },
+    {
+      "id": "job-115",
+      "assetId": "300mp-alpha-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "43327630995250bd42e800fedafb1911e44206ce33277f27bb89f1789c1672f0"
+    },
+    {
+      "id": "job-116",
+      "assetId": "300mp-alpha-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "d895293ddb68e43fce26b84af476756f59dec9a1de95adbf43dd84993afbe3d5"
+    },
+    {
+      "id": "job-119",
+      "assetId": "600mp-rgb-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "950051c966c26dc8577077089b27e90c83eac75c29be4b3eefc58f4fe28189c6"
+    },
+    {
+      "id": "job-120",
+      "assetId": "600mp-rgb-256",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "0c929a00bfb6eb253f1a31e8e2a15fb53f9f264c6c87616c0ab33e2484453e7b"
+    },
+    {
+      "id": "job-123",
+      "assetId": "600mp-rgb-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "950051c966c26dc8577077089b27e90c83eac75c29be4b3eefc58f4fe28189c6"
+    },
+    {
+      "id": "job-124",
+      "assetId": "600mp-rgb-512",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "0c929a00bfb6eb253f1a31e8e2a15fb53f9f264c6c87616c0ab33e2484453e7b"
+    },
+    {
+      "id": "job-127",
+      "assetId": "600mp-rgb-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "950051c966c26dc8577077089b27e90c83eac75c29be4b3eefc58f4fe28189c6"
+    },
+    {
+      "id": "job-128",
+      "assetId": "600mp-rgb-1024",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "0c929a00bfb6eb253f1a31e8e2a15fb53f9f264c6c87616c0ab33e2484453e7b"
+    },
+    {
+      "id": "job-129",
+      "assetId": "odd-alpha",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "1b76c21ac643a0564bc975279d56d44876a29be2c771f07171ad78a4cb718efa"
+    },
+    {
+      "id": "job-130",
+      "assetId": "odd-alpha",
+      "op": "export",
+      "exactPixelBytes": true,
+      "sha256": "ff18c577751a9a43e61ca239c42227bf585236731530af9f5f68afb275cbfd8d"
+    },
+    {
+      "id": "job-131",
+      "assetId": "gray16",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "894aeef7ef9069e52579b59e0b60b071aeefd33b2c122bb04e82ff97f51a749c"
+    },
+    {
+      "id": "job-132",
+      "assetId": "gray16",
+      "op": "export",
+      "exactPixelBytes": true,
+      "sha256": "bee40180ec0685a95b01a7d6242bfc6cfc6022cf5e00171e3358326c8d029ab0"
+    },
+    {
+      "id": "job-133",
+      "assetId": "striped-small",
+      "op": "region",
+      "exactPixelBytes": true,
+      "sha256": "220688835ebc0364249f1afb4050e25ef1369e38e0d859ea98f24aad0384b7e0"
+    },
+    {
+      "id": "job-134",
+      "assetId": "striped-small",
+      "op": "export",
+      "exactPixelBytes": true,
+      "sha256": "481f0545c51e3cbc80dff83556be052beadd2fefbd5c218276f9368e0a24053b"
+    },
+    {
+      "id": "job-135",
+      "assetId": "baseline-icc-exif",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4
+    },
+    {
+      "id": "job-136",
+      "assetId": "baseline-icc-exif",
+      "op": "export",
+      "maxChannelError": 0,
+      "tolerance": 4
+    },
+    {
+      "id": "job-137",
+      "assetId": "progressive",
+      "op": "region",
+      "maxChannelError": 0,
+      "tolerance": 4
+    },
+    {
+      "id": "job-138",
+      "assetId": "progressive",
+      "op": "export",
+      "maxChannelError": 0,
+      "tolerance": 4
+    }
+  ],
+  "sourceHashesUnchanged": true
+}

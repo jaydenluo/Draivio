@@ -1,8 +1,9 @@
+import type { Selection } from './selectionGeometry'
 import type { PathPoint } from './pathGeometry'
 
 export type BrushSettings = { size: number; hardness: number; opacity: number; flow: number; smoothing: number; color: string; endColor?: string }
 export type BrushPoint = PathPoint & { pressure?: number; tiltX?: number; tiltY?: number }
-export type BrushStroke = BrushSettings & { id: string; mode: 'paint' | 'erase' | 'mask'; layerId: string; points: BrushPoint[] }
+export type BrushStroke = BrushSettings & { selection?: Selection; id: string; mode: 'paint' | 'erase' | 'mask'; layerId: string; points: BrushPoint[] }
 
 export function createBrushStroke(id: string, mode: BrushStroke['mode'], layerId: string, point: BrushPoint, settings: BrushSettings): BrushStroke {
   return { ...settings, id, mode, layerId, points: [{ ...point }] }

@@ -25,12 +25,25 @@ function pointIndex(image: Pick<PixelImage, 'width' | 'height'>, point: Selectio
 /** Four-connected flood, comparing each RGBA channel with the original seed.
  * Tolerance is an absolute channel difference from 0 through 255.
  */
-export function floodPixels(image: PixelImage, point: SelectionPoint, tolerance: number): Uint8Array {
+export function floodPixels(image: PixelImage, point: SelectionPoint, tolerance: number, contiguous = true): Uint8Array {
   validateImage(image)
   if (!Number.isFinite(tolerance) || tolerance < 0 || tolerance > 255) throw new Error('颜色容差必须在 0–255 之间')
   const seed = pointIndex(image, point)
   const count = image.width * image.height
   const mask = new Uint8Array(count)
+  const seedOffset = seed * 4
+  const matches = (index: number) => {
+    const offset = index * 4
+    if (image.data[offset + 3] === 0 && image.data[seedOffset + 3] === 0) return true
+    for (let channel = 0; channel < 4; channel++) {
+      if (Math.abs(image.data[offset + channel] - image.data[seedOffset + channel]) > tolerance) return false
+    }
+    return true
+  }
+  if (!contiguous) {
+    for (let index = 0; index < count; index++) mask[index] = Number(matches(index))
+    return mask
+  }
   const visited = new Uint8Array(count)
   const queue = new Int32Array(count)
   let head = 0; let tail = 1
@@ -40,9 +53,7 @@ export function floodPixels(image: PixelImage, point: SelectionPoint, tolerance:
   }
   while (head < tail) {
     const index = queue[head++]
-    const offset = index * 4
-    const transparent = image.data[offset + 3] === 0 && image.data[seed * 4 + 3] === 0
-    if (!transparent && [0, 1, 2, 3].some((channel) => Math.abs(image.data[offset + channel] - image.data[seed * 4 + channel]) > tolerance)) continue
+    if (!matches(index)) continue
     mask[index] = 1
     const x = index % image.width
     if (x > 0) enqueue(index - 1)
@@ -165,14 +176,32 @@ export function imageToPng(image: PixelImage): string {
   return encodePng(canvas, image)
 }
 
+export async function imageToPngAsync(image: PixelImage): Promise<string> {
+  if (typeof OffscreenCanvas === 'undefined' || !OffscreenCanvas.prototype.convertToBlob) return imageToPng(image)
+  validateImage(image)
+  const canvas = new OffscreenCanvas(image.width, image.height)
+  const context = canvas.getContext('2d')
+  if (!context) return imageToPng(image)
+  const pixels = context.createImageData(image.width, image.height)
+  pixels.data.set(image.data)
+  context.putImageData(pixels, 0, 0)
+  const blob = await canvas.convertToBlob({ type: 'image/png' })
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader()
+    reader.onload = () => resolve(String(reader.result))
+    reader.onerror = () => reject(reader.error ?? new Error('无法编码选区 PNG'))
+    reader.readAsDataURL(blob)
+  })
+}
+
 export async function sampleCanvasColor(svg: SVGElement, xPct: number, yPct: number): Promise<string> {
   validatePoint({ x: xPct, y: yPct })
   return samplePixelColor(readCanvasPixels(await rasterizeSvg(svg)), xPct, yPct)
 }
 
-export async function contiguousMagicSelection(svg: SVGElement, point: SelectionPoint, tolerance: number): Promise<Selection> {
-  const image = readCanvasPixels(await rasterizeSvg(svg))
-  return maskToSelection(floodPixels(image, point, tolerance), image.width, image.height)
+export async function contiguousMagicSelection(svg: SVGElement, point: SelectionPoint, tolerance: number, contiguous = true, signal?: AbortSignal): Promise<Selection> {
+  const image = readCanvasPixels(await rasterizeSvg(svg, signal))
+  return maskToSelection(floodPixels(image, point, tolerance, contiguous), image.width, image.height)
 }
 
 export async function eraseBackground(svg: SVGElement, point: SelectionPoint, tolerance: number): Promise<string> {

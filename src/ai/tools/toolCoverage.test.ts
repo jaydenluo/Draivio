@@ -13,7 +13,8 @@ it('planner and executor share one catalog and manual-only adapters are explicit
 import { plannerPrompt } from '../planning/prompts'
 it('never advertises manual-only or unknown caller capabilities to the model',()=>{
  const prompt=plannerPrompt(['brush','shape','unknown','move'])
- expect(prompt).not.toContain('当前可用能力：brush');expect(prompt.split('当前可用能力：')[1]).toBe('move。能力缺失时给出 warnings 和可行替代方案。')
+ const advertised = JSON.parse(prompt.split('当前可用工具：')[1])
+ expect(advertised.map((tool: {name:string}) => tool.name)).toEqual(['move'])
 })
 
 test('registers typed generation operations and exposes one guard for manual production entrances',()=>{

@@ -13,7 +13,10 @@ export function layerEffectBounds(state:EditorState,id:string,visited=new Set<st
  if(!layer||visited.has(id))return {x:0,y:0,width:w,height:h}
  const cw=layer.contentWidth??w,ch=layer.contentHeight??h,rects:EffectBounds[]=[]
  const local=(r:EffectBounds)=>({x:r.x*cw/100,y:r.y*ch/100,width:r.width*cw/100,height:r.height*ch/100})
- if(layer.source||layer.smartObject)rects.push(local({x:layer.sourceOffset?.x??0,y:layer.sourceOffset?.y??0,width:100,height:100}))
+ if(layer.source||layer.smartObject){
+  const raster = layer.rasterBounds ?? {x:0,y:0,width:cw,height:ch}
+  rects.push({...raster,x:raster.x+(layer.sourceOffset?.x??0)*cw/100,y:raster.y+(layer.sourceOffset?.y??0)*ch/100})
+ }
  for(const s of state.canvasShapes.filter(s=>s.layerId===id&&!s.hidden))rects.push(local(s.rect))
  for(const t of state.canvasTexts.filter(t=>t.layerId===id)){
   const measured=Math.max(1,...t.text.split('\n').map(paragraphMeasurer(t.fontSize,t.letterSpacing??0,t)))

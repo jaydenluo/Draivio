@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, test, vi } from 'vitest'
 import { AppShell } from '../app/AppShell'
 import { EditorProvider, useEditor } from '../state/editor'
@@ -83,6 +83,29 @@ test('clicking the text tool starts a blank draft and only creates point text af
   fireEvent.pointerUp(existing, { pointerId: 30, clientX: 110, clientY: 125, button: 0 })
   fireEvent.click(existing)
   expect(screen.getByRole('textbox', { name: '编辑画布文字' })).toHaveValue('新标题')
+})
+
+test('updates rendered text from the selected text toolbar', () => {
+  const target = setup()
+  fireEvent.pointerDown(target, { pointerId: 1, clientX: 100, clientY: 120, button: 0 })
+  fireEvent.pointerUp(target, { pointerId: 1, clientX: 100, clientY: 120 })
+  const editor = screen.getByRole('textbox', { name: '编辑画布文字' })
+  fireEvent.change(editor, { target: { value: '文字排版' } })
+  fireEvent.keyDown(editor, { key: 'Enter' })
+  const tools = within(screen.getByRole('group', { name: '选中对象快捷属性' }))
+  fireEvent.click(tools.getByRole('button', { name: /^字体：/ }))
+  const menu = screen.getByRole('menu', { name: '选择字体' })
+  expect(menu.parentElement).toBe(document.body)
+  fireEvent.click(within(menu).getByRole('menuitemradio', { name: '系统等宽' }))
+  fireEvent.change(tools.getByRole('spinbutton', { name: '对象快捷字号' }), { target: { value: '64' } })
+  const align = tools.getByRole('button', { name: '右对齐' })
+  fireEvent.click(align)
+  expect(align).toHaveAttribute('aria-pressed', 'true')
+  const rendered = document.querySelector('.canvas-art text[data-text]')
+  expect(rendered).toHaveAttribute('font-family', 'monospace, sans-serif')
+  expect(rendered).toHaveAttribute('font-size', '64')
+  expect(rendered).toHaveAttribute('text-anchor', 'end')
+  expect(state().texts).toHaveLength(1)
 })
 
 test('dragging the text tool creates a paragraph text box instead of a point text layer', () => {

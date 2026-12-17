@@ -1,7 +1,9 @@
+import { SelectField } from '../ui/SelectField'
 import { useEffect, useRef, useState } from 'react'
 import type { PixelImage } from '../canvas/rasterTools'
 import { imageToPng } from '../canvas/rasterTools'
-import { FloatingSurface } from '../ui/FloatingSurface'
+import { ToolWorkspaceContent } from '../components/ToolWorkspace'
+import { NumericScrubber } from '../components/NumericScrubber'
 import { brushMask, contentFill, type FillMetadata } from './contentFill'
 export const CONTENT_FILL_EVENT = 'draivio:content-fill'
 export type FillResult = { image: PixelImage; metadata: FillMetadata; sampling: 'automatic' | 'manual' }
@@ -21,17 +23,22 @@ export function ContentFillWorkspace({ image, source, initialTarget, onConfirm, 
  const run=async()=>{invalidate();const controller=new AbortController();abort.current=controller;const token=revision.current;setBusy(true);setProgress(0);try{const value=await contentFill(image,{target,donors:donors??undefined,protect,signal:controller.signal,onProgress:setProgress});if(controller.signal.aborted||token!==revision.current)return;const url=imageToPng(value.image);setResult({...value,sampling:donors?'manual':'automatic'});setPreview(url)}catch(e){if(token===revision.current)setError(e instanceof Error?e.message:'本地补洞失败')}finally{if(token===revision.current)setBusy(false)}}
  const effectiveTarget=target.filter((v,i)=>v&&!protect[i]).length
  const donorMask=Uint8Array.from(target,(_,i)=>(donors?donors[i]>0:!target[i])&&!target[i]&&!protect[i]&&image.data[i*4+3]>0?255:0)
- return <FloatingSurface role="dialog" title="内容识别填充 · 本地" aria-label="内容识别填充工作区" onClose={()=>{cancelRun();onCancel()}} className="content-fill-workspace">
-  <p>本地邻域纹理补洞，不使用生成式模型。红色待填、绿色采样、蓝色保护。拖动画笔或输入矩形范围；确认前原图不变。</p>
-  <label>绘制区域<select aria-label="补洞绘制区域" value={paint} onChange={e=>setPaint(e.target.value as typeof paint)}><option value="target">待填区域</option><option value="donors">手动采样区域</option><option value="protect">保护区域</option></select></label>
-  <label>画笔直径<input aria-label="补洞画笔直径" type="number" min={1} max={500} value={size} onChange={e=>setSize(Math.max(1,Math.min(500,Number(e.target.value)||1)))}/></label>
+ return <><ToolWorkspaceContent><div role="group" aria-label="内容识别填充工作区" className="tool-workspace-row">
+  <button type="button" onClick={()=>{cancelRun();onCancel()}}>取消补洞</button>
+  <button type="button" className="tool-workspace-apply" disabled={!result||busy} onClick={()=>{if(result)onConfirm(result)}}>确认补洞</button>
+  <span className="tool-options-status" title="红色待填、绿色采样、蓝色保护。可在预览上涂抹。">本地补洞</span>
+  <label>绘制区域<SelectField aria-label="补洞绘制区域" value={paint} onValueChange={value => setPaint(value as typeof paint)}><option value="target">待填区域</option><option value="donors">手动采样区域</option><option value="protect">保护区域</option></SelectField></label>
+  <NumericScrubber label="画笔直径" ariaLabel="补洞画笔直径" value={size} min={1} max={500} unit="px" onChange={setSize} />
   <button onClick={()=>{invalidate();setDonors(null)}}>自动采样</button><button onClick={()=>change(new Uint8Array(target.length))}>清空当前覆盖</button>
-  <fieldset><legend>矩形覆盖（百分比）</legend>{(['x','y','width','height'] as const).map(k=><label key={k}>{k}<input aria-label={`补洞矩形 ${k}`} type="number" min={0} max={100} value={rect[k]} onChange={e=>setRect({...rect,[k]:Math.max(0,Math.min(100,Number(e.target.value)||0))})}/></label>)}<button onClick={()=>{const m=current().slice();for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if((x+.5)/image.width*100>=rect.x&&(x+.5)/image.width*100<rect.x+rect.width&&(y+.5)/image.height*100>=rect.y&&(y+.5)/image.height*100<rect.y+rect.height)m[y*image.width+x]=255;change(m)}}>添加矩形覆盖</button></fieldset>
-  <svg aria-label="补洞区域预览" viewBox={`0 0 ${image.width} ${image.height}`} style={{display:'block',width:'100%',maxWidth:640,maxHeight:400,touchAction:'none',background:'#333'}} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture?.(e.pointerId);stroke.current=[point(e)];applyStroke(stroke.current)}} onPointerMove={e=>{if(stroke.current){stroke.current.push(point(e));applyStroke(stroke.current)}}} onPointerUp={()=>{stroke.current=null}} onPointerCancel={()=>{stroke.current=null}}><image href={preview&&!compare?preview:source} width={image.width} height={image.height}/>{!result||compare?<g opacity={.35}><path data-fill-overlay="sample" d={maskPath(donorMask,image.width,image.height)} fill="#2cf080"/><path data-fill-overlay="target" d={maskPath(target,image.width,image.height)} fill="#ff4858"/><path data-fill-overlay="protect" d={maskPath(protect,image.width,image.height)} fill="#468cff"/></g>:null}</svg>
+  <div className="tool-workspace-row" role="group" aria-label="矩形覆盖">{(['x','y','width','height'] as const).map((key, index) =>
+    <NumericScrubber key={key} label={['X','Y','宽','高'][index]} ariaLabel={`补洞矩形 ${key}`} value={rect[key]} unit="%" onChange={value=>setRect({...rect,[key]:value})} />
+  )}<button onClick={()=>{const m=current().slice();for(let y=0;y<image.height;y++)for(let x=0;x<image.width;x++)if((x+.5)/image.width*100>=rect.x&&(x+.5)/image.width*100<rect.x+rect.width&&(y+.5)/image.height*100>=rect.y&&(y+.5)/image.height*100<rect.y+rect.height)m[y*image.width+x]=255;change(m)}}>添加矩形覆盖</button></div>
   <output aria-label="补洞覆盖统计">待填 {effectiveTarget} · 可采样 {donorMask.filter(Boolean).length} · 保护 {protect.filter(Boolean).length}</output>
   {error?<p role="alert">{error}</p>:null}{busy?<p role="status">正在本地补洞 {Math.round(progress*100)}%</p>:null}
   <button onClick={()=>void run()} disabled={busy||!effectiveTarget}>预览补洞</button>{busy?<button onClick={()=>{cancelRun();setError('补洞已取消，未写入文档')}}>停止计算</button>:null}
   <button disabled={!result} aria-pressed={compare} onClick={()=>setCompare(!compare)}>比较原图</button>
-  <button disabled={!result||busy} onClick={()=>{if(result)onConfirm(result)}}>确认补洞</button><button onClick={()=>{cancelRun();onCancel()}}>取消补洞</button>
- </FloatingSurface>
+ </div></ToolWorkspaceContent>
+ <ToolWorkspaceContent target="preview">
+  <svg aria-label="补洞区域预览" viewBox={`0 0 ${image.width} ${image.height}`} className="tool-workspace-preview-image" width={image.width} height={image.height} onPointerDown={e=>{e.preventDefault();e.currentTarget.setPointerCapture?.(e.pointerId);stroke.current=[point(e)];applyStroke(stroke.current)}} onPointerMove={e=>{if(stroke.current){stroke.current.push(point(e));applyStroke(stroke.current)}}} onPointerUp={()=>{stroke.current=null}} onPointerCancel={()=>{stroke.current=null}}><image href={preview&&!compare?preview:source} width={image.width} height={image.height}/>{!result||compare?<g opacity={.35}><path data-fill-overlay="sample" d={maskPath(donorMask,image.width,image.height)} fill="#2cf080"/><path data-fill-overlay="target" d={maskPath(target,image.width,image.height)} fill="#ff4858"/><path data-fill-overlay="protect" d={maskPath(protect,image.width,image.height)} fill="#468cff"/></g>:null}</svg>
+ </ToolWorkspaceContent></>
 }

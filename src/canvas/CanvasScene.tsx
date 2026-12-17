@@ -2,6 +2,8 @@ import {imageAssetStore} from '../assets/imageAssetStore'
 import {useSyncExternalStore} from 'react'
 import { createPortal } from 'react-dom'
 import { shapeTransform } from './objectProperties'
+import type { SelectionPath } from './selectionGeometry'
+import type { RasterBounds } from './selectionPixelMove'
 import { roundedRectangle } from '../vector/pathGeometry'
 import { layerEffectBounds } from '../render/layerEffectBounds'
 import { SmartFilterGraph } from '../render/SmartFilterGraph'
@@ -11,7 +13,7 @@ import { adjustmentPipeline } from '../imaging/layerAdjustments'
 import { resolveBlendMode } from '../render/blendModes'
 import { clippingSiblings } from '../state/clipping'
 import { layerWorldPixelMatrix, isPixelAlignedUnitMatrix } from './layerWorldMatrix'
-import { invertMatrix, layerMatrix, type AffineMatrix } from './layerCoordinates'
+import { invertMatrix, layerMatrix, multiplyMatrices, type AffineMatrix } from './layerCoordinates'
 import { effectiveLayerState, layerParentId, layerSubtreeIds } from '../state/layerHierarchy'
 import { memo, useId, useEffect, useRef, useState, useMemo, type ReactNode } from 'react'
 import { materializeColorAdjustments, exportSvgImage, hasNonSeparableAdjustments } from '../render/exportImage'
@@ -38,6 +40,7 @@ export function stripSoftProofOverlay(source: string): string {
 }
 
 export type CanvasSceneProps = {
+  pixelMovePreview?: { layerId: string; remaining: string; lifted: string; bounds: RasterBounds; liftedBounds: RasterBounds; x: number; y: number; returnSource?: string }
   filterPreview?: boolean
   renderStatusTarget?: { current: HTMLElement | null }
   serializationOnly?: boolean
@@ -66,9 +69,30 @@ export function layerTransformValue(transform?: TransformDraft, width = 500, hei
   return `translate(${cx} ${cy}) rotate(${rotation}) scale(${rect.width / 100 * width / contentWidth * (flipX ? -1 : 1)} ${rect.height / 100 * height / contentHeight * (flipY ? -1 : 1)}) translate(${-contentWidth / 2} ${-contentHeight / 2})`
 }
 
+function hardRectangle(path: SelectionPath): { rect: { x: number; y: number; width: number; height: number }; matrix: AffineMatrix } | undefined {
+  if (path.type === 'shape' && path.kind === 'rectangle') {
+    return { rect: path.rect, matrix: [1, 0, 0, 1, 0, 0] }
+  }
+  if (path.type !== 'affine' && path.type !== 'transform') return
+  const source = hardRectangle(path.source)
+  if (!source) return
+  const { x, y, width, height } = source.rect
+  const [a, b, c, d, e, f] = source.matrix
+  // Nested selection masks clip at each coordinate space boundary.
+  if (b || c || Math.min(x * a + e, (x + width) * a + e, y * d + f, (y + height) * d + f) < 0 ||
+    Math.max(x * a + e, (x + width) * a + e, y * d + f, (y + height) * d + f) > 100) return
+  if (path.type === 'affine') return { ...source, matrix: multiplyMatrices(path.matrix, source.matrix) }
+  const sx = path.to.width / path.from.width, sy = path.to.height / path.from.height
+  return { ...source, matrix: multiplyMatrices([sx, 0, 0, sy, path.to.x - path.from.x * sx, path.to.y - path.from.y * sy], source.matrix) }
+}
+
 function Shape({ shape, width: canvasWidth, height: canvasHeight }: { shape: CanvasShape; width: number; height: number }) {
   const id = `shape-${useId().replaceAll(':', '')}`
-  const { rect } = shape
+  const selection = shape.selection
+  const fillBounds = selection && (shape.kind === 'fill' || shape.kind === 'gradient') &&
+    (selection.rect.x < 0 || selection.rect.y < 0 || selection.rect.x + selection.rect.width > 100 || selection.rect.y + selection.rect.height > 100)
+    ? selection.rect : undefined
+  const rect = fillBounds ?? shape.rect
   const x = rect.x * canvasWidth / 100, y = rect.y * canvasHeight / 100, width = rect.width * canvasWidth / 100, height = rect.height * canvasHeight / 100
   const from = shape.from ?? { x: rect.x, y: rect.y }
   const to = shape.to ?? { x: rect.x + rect.width, y: rect.y + rect.height }
@@ -95,10 +119,25 @@ function Shape({ shape, width: canvasWidth, height: canvasHeight }: { shape: Can
   }
   else if(shape.kind==='rectangle'&&shape.cornerRadii?.some(r=>r>0)) geometry=<path {...paint} d={pathToSvg(roundedRectangle(x,y,width,height,shape.cornerRadii))}/>
   else geometry = <rect x={x} y={y} width={width} height={height} {...(shape.kind==='rectangle'?paint:{})} fill={shape.kind === 'gradient' ? `url(#${id}-gradient)` : shape.fillEnabled===false?'none':shape.color} />
-  return <g data-shape={shape.id} transform={shape.rotation||shape.flipX||shape.flipY?shapeTransform(shape,canvasWidth,canvasHeight):undefined} opacity={(shape.opacity ?? 100) / 100} mask={shape.selection ? `url(#${id}-selection)` : undefined}>
+  const rectangle = shape.kind === 'fill' && selection && !selection.feather ? hardRectangle(selection.path) : undefined
+  const hardFill = rectangle && !rectangle.matrix[1] && !rectangle.matrix[2]
+  if (hardFill && rectangle) {
+    const { rect, matrix: [scaleX, , , scaleY, offsetX, offsetY] } = rectangle
+    const x0 = (rect.x * scaleX + offsetX) * canvasWidth / 100
+    const x1 = ((rect.x + rect.width) * scaleX + offsetX) * canvasWidth / 100
+    const y0 = (rect.y * scaleY + offsetY) * canvasHeight / 100
+    const y1 = ((rect.y + rect.height) * scaleY + offsetY) * canvasHeight / 100
+    const left = Math.max(x, Math.min(x0, x1)), top = Math.max(y, Math.min(y0, y1))
+    const right = Math.min(x + width, Math.max(x0, x1))
+    const bottom = Math.min(y + height, Math.max(y0, y1))
+    geometry = <rect x={left} y={top} width={Math.max(0, right - left)} height={Math.max(0, bottom - top)}
+      shapeRendering="crispEdges" fill={shape.fillEnabled === false ? 'none' : shape.color} />
+  }
+  const maskId = `${id}-selection`
+  return <g data-shape={shape.id} transform={shape.rotation||shape.flipX||shape.flipY?shapeTransform(shape,canvasWidth,canvasHeight):undefined} opacity={(shape.opacity ?? 100) / 100} mask={selection && !hardFill ? `url(#${maskId})` : undefined}>
     {geometry}
     <defs>
-      {shape.selection ? MaskDefinitions({ selection: shape.selection, strokes: [], inverted: false, applied: true }, `${id}-selection`, canvasWidth, canvasHeight) : null}
+      {selection && !hardFill ? MaskDefinitions({ selection, strokes: [], inverted: false, applied: true }, maskId, canvasWidth, canvasHeight, fillBounds) : null}
       {shape.kind === 'gradient' ? <linearGradient id={`${id}-gradient`} gradientUnits="userSpaceOnUse" x1={x1} y1={y1} x2={x2} y2={y2}><stop stopColor={shape.color} /><stop offset="1" stopColor={shape.endColor ?? '#ffffff'} /></linearGradient> : null}
     </defs>
   </g>
@@ -136,7 +175,7 @@ function repairMaskMatrix(state: EditorState, layer: Layer, cancelParents = fals
 
 function repairMaskTransform(state: EditorState, layer: Layer, cancelParents = false): string { return `matrix(${repairMaskMatrix(state,layer,cancelParents).join(' ')})` }
 
-function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview, transformPreview, maskPreview, editingTextId, textObjectPreview, children, maskOnly, suppressBlend, opaqueSource }: CanvasSceneProps & { layer: Layer; children?: ReactNode; maskOnly?: boolean; suppressBlend?: boolean; opaqueSource?: boolean }) {
+function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview, transformPreview, maskPreview, editingTextId, textObjectPreview, pixelMovePreview, children, maskOnly, suppressBlend, opaqueSource }: CanvasSceneProps & { layer: Layer; children?: ReactNode; maskOnly?: boolean; suppressBlend?: boolean; opaqueSource?: boolean }) {
   const id = `layer-mask-${useId().replaceAll(':', '')}`
   const width = layer.contentWidth ?? state.documentWidth, height = layer.contentHeight ?? state.documentHeight
   const transform = transformPreview?.layerId === layer.id ? transformPreview.draft : layer.transform
@@ -157,15 +196,49 @@ function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview,
   // A mask ending at the source edge applies its antialias coverage a second time.
   const maskMatrix = repairs.length ? repairMaskMatrix(state, layer) : [1,0,0,1,0,0]
   const corners = [[0,0],[state.documentWidth,0],[0,state.documentHeight],[state.documentWidth,state.documentHeight]].map(([x,y])=>({x:maskMatrix[0]*x+maskMatrix[2]*y+maskMatrix[4],y:maskMatrix[1]*x+maskMatrix[3]*y+maskMatrix[5]}))
-  const maskX=Math.min(0,...corners.map(p=>p.x))-2, maskY=Math.min(0,...corners.map(p=>p.y))-2
-  const maskWidth=Math.max(width,...corners.map(p=>p.x))-maskX+2, maskHeight=Math.max(height,...corners.map(p=>p.y))-maskY+2
   useSyncExternalStore(imageAssetStore.subscribe,imageAssetStore.getVersion,imageAssetStore.getVersion)
-  const rasterSource=imageAssetStore.source(layer)
+  const move = pixelMovePreview?.layerId === layer.id ? pixelMovePreview : undefined
+  const rasterSource = move?.returnSource ?? imageAssetStore.source(layer)
   // Tile coverage is display-only metadata; rasterRef and layer dimensions
   // remain the source of truth for editing and hit testing.
   const tileCoverage = layer.rasterRef ? computeTileRequest({ assetId: layer.rasterRef.assetId, revision: layer.rasterRef.revision, documentWidth: width, documentHeight: height, viewport: { width: state.documentWidth, height: state.documentHeight, zoom: 1, dpr: 1 }, tileSize: 512, overscan: 1 }) : null
-  const base = layer.smartObject ? smartValid && smartSource ? <svg width={width} height={height} viewBox={`0 0 ${smartSource.width} ${smartSource.height}`} data-smart-source={smartSource.id} data-smart-revision={smartSource.revision}><CanvasScene thumbnail state={smartObjectState(state, smartSource)} /></svg> : <text fill="#ff5d5d" fontSize="14">智能对象源内容缺失</text> : rasterSource === 'fixture' ? <g transform={`scale(${width / 500} ${height / 625})`}><CanvasFixtureContent /></g> : rasterSource ? <image filter={opaqueSource ? `url(#${id}-opaque-source)` : undefined} imageRendering={layer.sourceInterpolation==='nearest' || layer.documentSpace || layer.mergeBatchId && isPixelAlignedUnitMatrix(layerWorldPixelMatrix(transformPreview ? state.layers.map(item => item.id === transformPreview.layerId ? {...item,transform:transformPreview.draft} : item) : state.layers,layer.id,state.documentWidth,state.documentHeight)) ? 'optimizeSpeed' : undefined} href={rasterSource} width={width} height={height} preserveAspectRatio="xMidYMid meet" /> : null
-  const imageBase = layer.sourceOffset ? <g data-source-offset={layer.id} transform={`translate(${layer.sourceOffset.x * width / 100} ${layer.sourceOffset.y * height / 100})`}>{base}</g> : base
+  const rasterBounds = (move?.returnSource ? move.bounds : layer.rasterBounds) ?? { x: 0, y: 0, width, height }
+  // Masks must cover the layer's local artwork even when it extends past the document.
+  const offsetX = (layer.sourceOffset?.x ?? 0) * width / 100
+  const offsetY = (layer.sourceOffset?.y ?? 0) * height / 100
+  const coverage = { x: 0, y: 0, width, height }
+  if (mask?.applied || repairs.length || strokes.some(stroke => stroke.mode === 'erase')) {
+    let left = Math.min(0, rasterBounds.x + offsetX), top = Math.min(0, rasterBounds.y + offsetY)
+    let right = Math.max(width, rasterBounds.x + rasterBounds.width + offsetX)
+    let bottom = Math.max(height, rasterBounds.y + rasterBounds.height + offsetY)
+    const include = (x: number, y: number, padding: number) => {
+      left = Math.min(left, x - padding); top = Math.min(top, y - padding)
+      right = Math.max(right, x + padding); bottom = Math.max(bottom, y + padding)
+    }
+    for (const shape of shapes) {
+      const { x, y, width: w, height: h } = shape.rect
+      include(x * width / 100, y * height / 100, shape.strokeWidth / 2)
+      include((x + w) * width / 100, (y + h) * height / 100, shape.strokeWidth / 2)
+    }
+    for (const stroke of strokes) if (stroke.mode === 'paint') {
+      const padding = stroke.size * (0.5 + 0.6 * (1 - stroke.hardness / 100))
+      for (const point of stroke.points) include(point.x * width / 100, point.y * height / 100, padding)
+    }
+    Object.assign(coverage, { x: left, y: top, width: right - left, height: bottom - top })
+  }
+  const maskExtent = { x: coverage.x * 100 / width, y: coverage.y * 100 / height, width: coverage.width * 100 / width, height: coverage.height * 100 / height }
+  const maskX = Math.min(coverage.x, ...corners.map(p => p.x)) - 2
+  const maskY = Math.min(coverage.y, ...corners.map(p => p.y)) - 2
+  const maskWidth = Math.max(coverage.x + coverage.width, ...corners.map(p => p.x)) - maskX + 2
+  const maskHeight = Math.max(coverage.y + coverage.height, ...corners.map(p => p.y)) - maskY + 2
+
+
+  const base = layer.smartObject ? smartValid && smartSource ? <svg width={width} height={height} viewBox={`0 0 ${smartSource.width} ${smartSource.height}`} data-smart-source={smartSource.id} data-smart-revision={smartSource.revision}><CanvasScene thumbnail state={smartObjectState(state, smartSource)} /></svg> : <text fill="#ff5d5d" fontSize="14">智能对象源内容缺失</text> : rasterSource === 'fixture' ? <g transform={`scale(${width / 500} ${height / 625})`}><CanvasFixtureContent /></g> : rasterSource ? <image filter={opaqueSource ? `url(#${id}-opaque-source)` : undefined} imageRendering={layer.sourceInterpolation==='nearest' || layer.documentSpace || layer.mergeBatchId && isPixelAlignedUnitMatrix(layerWorldPixelMatrix(transformPreview ? state.layers.map(item => item.id === transformPreview.layerId ? {...item,transform:transformPreview.draft} : item) : state.layers,layer.id,state.documentWidth,state.documentHeight)) ? 'optimizeSpeed' : undefined} href={rasterSource} {...rasterBounds} preserveAspectRatio="xMidYMid meet" /> : null
+  const rasterBase = move && !move.returnSource ? <>
+    <image href={move.remaining} {...move.bounds} />
+    <image href={move.lifted} {...move.liftedBounds} x={move.liftedBounds.x + move.x} y={move.liftedBounds.y + move.y} />
+  </> : base
+  const imageBase = <g data-layer-raster={layer.id} data-source-offset={layer.sourceOffset ? layer.id : undefined} transform={layer.sourceOffset ? `translate(${layer.sourceOffset.x * width / 100} ${layer.sourceOffset.y * height / 100})` : undefined}>{rasterBase}</g>
   const order = [...state.sceneOrder, ...(strokePreview ? [strokePreview.id] : []), ...(shapePreview ? [shapePreview.id] : [])]
   const adjustments = layer.adjustments
   const filterId = adjustments && adjustmentPipeline(adjustments) ? `${id}-adjustments` : undefined
@@ -174,7 +247,7 @@ function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview,
     {layer.contentFill ? <metadata data-content-fill={layer.id}>{JSON.stringify(layer.contentFill)}</metadata> : null}
     {filterId ? <defs><AdjustmentFilter exportAdjustments={curveDraftBase?.layerId === layer.id ? curveDraftBase.adjustments : undefined} compareOriginal={state.curvePreviewOffLayerId===layer.id} id={filterId!} adjustments={adjustments} width={width} height={height} /></defs> : null}
     <g data-layer-transform={layer.id} transform={layer.documentSpace ? repairMaskTransform(state, layer, true) : layerTransformValue(transform, state.documentWidth, state.documentHeight, width, height)}>
-      <defs>{opaqueSource ? <filter id={`${id}-opaque-source`} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="0" intercept="1" /></feComponentTransfer></filter> : null}{mask?.applied ? MaskDefinitions(mask, id, width, height) : null}</defs>
+      <defs>{opaqueSource ? <filter id={`${id}-opaque-source`} x="0" y="0" width="1" height="1" colorInterpolationFilters="sRGB"><feComponentTransfer><feFuncA type="linear" slope="0" intercept="1" /></feComponentTransfer></filter> : null}{mask?.applied ? MaskDefinitions(mask, id, width, height, maskExtent) : null}</defs>
       <g data-layer-mask={layer.id} mask={mask?.applied ? `url(#${id})` : undefined}>
         {repairs.length ? <defs><mask id={replacementMaskId} maskUnits="userSpaceOnUse" x={maskX} y={maskY} width={maskWidth} height={maskHeight} style={{ maskType: 'luminance' }}><rect x={maskX} y={maskY} width={maskWidth} height={maskHeight} fill="white" />{repairs.map(repair => {
           // Only suppress source pixels where the replacement's own mask retains them.
@@ -183,7 +256,7 @@ function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview,
           const repairMaskId = `${replacementMaskId}-${repair.id}-coverage`
           return <g key={repair.id} data-repair-id={repair.id} transform={repairMaskTransform(state, layer)}>{repairMask?.applied ? <defs>{MaskDefinitions(repairMask, repairMaskId, state.documentWidth, state.documentHeight)}</defs> : null}<path d={repair.repairCoverage} fill="black" opacity={repair.opacity / 100} mask={repairMask?.applied ? `url(#${repairMaskId})` : undefined} /></g>
         })}</mask></defs> : null}
-        <SmartFilterGraph chain={layer.smartFilters} width={width} height={height}><g mask={repairs.length ? `url(#${replacementMaskId})` : undefined}><BrushScene strokes={strokes} baseByLayer={{ [layer.id]: imageBase }} objectsByLayer={{ [layer.id]: objects }} order={order} width={width} height={height} /></g>{children}</SmartFilterGraph>
+        <SmartFilterGraph chain={layer.smartFilters} width={width} height={height}><g mask={repairs.length ? `url(#${replacementMaskId})` : undefined}><BrushScene strokes={strokes} baseByLayer={{ [layer.id]: imageBase }} objectsByLayer={{ [layer.id]: objects }} order={order} width={width} height={height} coverage={coverage} /></g>{children}</SmartFilterGraph>
       </g>
     </g>
   </g></g>
@@ -194,6 +267,7 @@ function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview,
  * Groups and repair layers stay conservative because their descendants/masks share geometry.
  */
 const MemoSceneLayer = memo(SceneLayer, (a, b) => {
+  if ((a.pixelMovePreview?.layerId === a.layer.id || b.pixelMovePreview?.layerId === b.layer.id) && a.pixelMovePreview !== b.pixelMovePreview) return false
   if (a.suppressBlend !== b.suppressBlend || a.maskOnly !== b.maskOnly || a.children || b.children || a.layer.mergeBatchId || a.layer.repairCoverage || a.state.layers.some(layer => layer.repairCoverage)) return false
   return a.curveDraftBase === b.curveDraftBase && a.state === b.state && a.layer === b.layer && a.thumbnail === b.thumbnail && a.editingTextId === b.editingTextId && a.textObjectPreview === b.textObjectPreview && a.strokePreview === b.strokePreview && a.shapePreview === b.shapePreview && a.maskPreview === b.maskPreview && (a.transformPreview?.layerId === a.layer.id ? a.transformPreview.draft : undefined) === (b.transformPreview?.layerId === b.layer.id ? b.transformPreview.draft : undefined)
 })
@@ -201,7 +275,9 @@ const MemoSceneLayer = memo(SceneLayer, (a, b) => {
 /** Serialization boundary: one SVG root, without editor messages or overlays. */
 export function CanvasScene(props: CanvasSceneProps) { return <SceneRenderer {...props} editorUi={false} /> }
 /** Interactive canvas: shares rendering, and keeps messages/mask previews outside the SVG. */
-export function CanvasSceneView(props: CanvasSceneProps) { return <SceneRenderer {...props} editorUi={!props.thumbnail && !props.serializationOnly} /> }
+export const CanvasSceneView = memo(function CanvasSceneView(props: CanvasSceneProps) {
+  return <SceneRenderer {...props} editorUi={!props.thumbnail && !props.serializationOnly} />
+})
 function SceneRenderer(props: CanvasSceneProps & { editorUi: boolean }) {
   const originalState=props.state
   const hiddenSources=new Set<string>()

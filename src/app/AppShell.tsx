@@ -1,4 +1,5 @@
-import { TransformToolbarProvider } from '../canvas/TransformToolbar'
+import { isDropdownMenuTarget } from '../ui/dropdownPosition'
+import { ToolWorkspaceSlot } from '../components/ToolWorkspace'
 import { executeEditorCommand, INSPECTOR_ACTIVATE_EVENT } from '../commands/editorCommands'
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { CanvasViewport } from '../canvas/CanvasViewport'
@@ -14,15 +15,15 @@ import type { Selection } from '../canvas/selectionGeometry'
 import { SelectionRefinePanel, initialRefineParameters, type SelectionRefineBrushMode, type SelectionRefineOutput, type SelectionRefinePreviewMode, type SelectionRefineParameters } from '../components/SelectionRefinePanel'
 import { useToolShortcuts } from '../tools/useToolShortcuts'
 import { DocumentTabs } from '../document/DocumentTabs'
+import { clipboardImageAction } from '../canvas/canvasClipboard'
 import { useDocumentWorkspace } from '../document/DocumentWorkspaceProvider'
 import { message } from '../ui/message'
 import { ModelManagerDialog } from '../models/ModelManagerDialog'
-import { EnhancementPanel } from '../components/EnhancementPanel'
+import type { CanvasEnhancement } from '../imaging/enhancement'
 import { alphaToSelection, cancelRefinementJob, createRefinementJob, runFullResolution, selectionToAlpha } from '../masks/refineAsync'
 import { renderRefinePreview, rasterizeRefineLayer, selectionRefineParameters, type RefinePreview } from '../masks/selectionRefinePreview'
 import { contentRevision } from '../ai/context/editorContext'
 import { AppContextMenu } from '../components/AppContextMenu'
-import { UpdateManager } from '../update/UpdateManager'
 import {readBrowserProjectFile} from '../document/projectStorage'
 import {isTauri} from '@tauri-apps/api/core'
 import { assertRegionRasterCapability } from '../render/regionScene'
@@ -54,7 +55,7 @@ export function layerOnlySvg(svg: SVGSVGElement, targetLayerId: string): SVGSVGE
 
 export function AppShell() {
   const { state, dispatch, documentId } = useEditor()
-  const { openPickedProject } = useDocumentWorkspace()
+  const { openPickedProject, dispatchWorkspace } = useDocumentWorkspace()
   useToolShortcuts()
   const [windowWidth, setWindowWidth] = useState(() => window.innerWidth)
   const [preferredInspectorWidth, setInspectorWidth] = useState(320)
@@ -84,7 +85,10 @@ export function AppShell() {
     if (state.composerPlacement === 'right') setOverlayOpen(true)
   }, [state.composerPlacement])
   const [modelKind, setModelKind] = useState<'cutout' | 'upscale' | null>(null)
-  const [enhancementRequest, setEnhancementRequest] = useState<{ kind: 'cutout' | 'upscale'; nonce: number }>()
+  const [enhancementRequest, setEnhancementRequest] = useState<CanvasEnhancement>()
+  const finishEnhancement = useCallback((request: CanvasEnhancement) => {
+    setEnhancementRequest(current => current === request ? undefined : current)
+  }, [])
   const [selectionRefine, setSelectionRefine] = useState<{
     selection: Selection
     previewMode: SelectionRefinePreviewMode
@@ -96,7 +100,6 @@ export function AppShell() {
   } | null>(null)
   const [refinePreview, setRefinePreview] = useState<{ draft: Selection; params: SelectionRefineParameters; revision: string; value: RefinePreview } | null>(null)
   const refineJob = useRef<ReturnType<typeof createRefinementJob> | null>(null)
-  const refineAnchor = useRef<HTMLElement | null>(null)
   const revision = selectionRefine ? contentRevision(state) : ''
   const revisionRef = useRef(revision)
   revisionRef.current = revision
@@ -140,7 +143,7 @@ export function AppShell() {
         }
         if (!job.cancelled && !sourceWarning) {
           sourceWarning = true
-          message.warning('暂时无法预览去杂边，仍可查看选区边缘', { key: 'refine-preview' })
+          message.warning('暂时无法读取图层颜色，预览仅显示蒙版调整', { key: 'refine-preview' })
         }
       }
     }
@@ -182,6 +185,7 @@ export function AppShell() {
   useEffect(() => {
     if (!refining) return
     const closeOnEscape = (event: KeyboardEvent) => {
+      if (isDropdownMenuTarget(event.target)) return
       if (event.key !== 'Escape' || event.defaultPrevented || document.querySelector('[aria-modal="true"]')) return
       event.preventDefault()
       cancelSelectionRefine()
@@ -197,7 +201,6 @@ export function AppShell() {
   }
   const openSelectionRefine = () => {
     if (selectionRefine || !state.selectionVisible || state.selection.rect.width <= 0 || state.selection.rect.height <= 0) return
-    refineAnchor.current = document.querySelector('.inspector') ?? document.querySelector('.tool-options-controls')
     setSelectionRefine({ selection: state.selection, previewMode: 'overlay', brushMode: 'add', brushSize: 80,
       parameters: initialRefineParameters, layerId: state.selectedLayerId })
   }
@@ -222,14 +225,21 @@ export function AppShell() {
       // Let the window display its progress state before rasterizing the full selection.
       await new Promise<void>(resolve => setTimeout(resolve, 0))
       if (job.cancelled) return
+      let source: Uint8ClampedArray | undefined
+      if (parameters.edgeRadius) {
+        const svg = document.querySelector<SVGSVGElement>('.canvas-art')
+        if (!svg || !targetLayer) throw new Error('边缘检测需要可读取的目标图层')
+        source = (await rasterizeRefineLayer(layerOnlySvg(svg, targetLayerId), imageWidth, imageHeight, job.controller.signal)).data
+      }
+      if (job.cancelled) return
       const result = await runFullResolution(selectionToAlpha(selection, imageWidth, imageHeight), imageWidth, imageHeight,
-        selectionRefineParameters(selection, parameters), job)
+        selectionRefineParameters(selection, parameters), job, source)
       if (job.cancelled || refineJob.current !== job) return
       if (revisionRef.current !== job.revision) throw new Error('作品已更改，请重新应用选区精修')
       if (!result) throw new Error('高清选区计算失败，请重试')
       const refinedSelection = alphaToSelection(result, imageWidth, imageHeight, { ...selection, feather: 0 })
       dispatch(output === 'mask'
-        ? { type: 'selection-to-mask', selection: refinedSelection, refinement: parameters, layerId: targetLayerId }
+        ? { type: 'selection-to-mask', selection: refinedSelection, refinement: { ...parameters, alphaBaked: true }, layerId: targetLayerId }
         : { type: 'commit-selection', selection: refinedSelection })
       setRefinePreview(null)
       setSelectionRefine(null)
@@ -241,21 +251,33 @@ export function AppShell() {
       if (refineJob.current === job) refineJob.current = null
     }
   }
-  return <TransformToolbarProvider><div className={`app-shell ${resizing ? 'is-resizing' : ''}`} style={style} onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault() }} onDrop={async event => {
-    const files = Array.from(event.dataTransfer.files).filter(file => file.name.toLowerCase().endsWith('.draivio'))
+  return <div className={`app-shell ${resizing ? 'is-resizing' : ''}`} style={style} onDragOver={event => { if (event.dataTransfer.types.includes('Files')) event.preventDefault() }} onDrop={async event => {
+    const files = Array.from(event.dataTransfer.files)
+    const target = event.target as Element
+    const tabs = target.closest('.document-tabs-bar')
+    const place = target.closest('.canvas-area')
+    // Single image placement keeps the profile and preview dialog.
+    if (!tabs && files.length === 1 && !/\.(draivio|psd)$/i.test(files[0].name)) return
     if (!files.length) return
     event.preventDefault()
-    if(isTauri())return // Native OS drop grants opaque file tokens; no JS File path or full-buffer read.
+    event.stopPropagation()
+    if (isTauri()) return
     for (const file of files) {
-      try { await openPickedProject(await readBrowserProjectFile(file)) }
-      catch (error) { message.error(error instanceof Error ? error.message : '项目无法读取') }
+      try {
+        if (!/\.(draivio|psd|png|jpe?g|webp)$/i.test(file.name)) throw new Error('不支持的文件格式')
+        const picked = await readBrowserProjectFile(file)
+        if (place && picked.picture) {
+          const action=await clipboardImageAction(file,state,new AbortController().signal)
+          if (action.type==='import-image') dispatchWorkspace({type:'edit',id:documentId,action:{...action,name:file.name,clearSelection:false}})
+        } else await openPickedProject(picked)
+      } catch (error) { message.error(file.name+' · '+(error instanceof Error ? error.message : '文件无法读取')) }
     }
-  }}><AppContextMenu /><MessageHost /><UpdateManager /><TopBar compact={compactWindow} /><div className="workspace" data-compact={compactWindow} data-inspector-open={overlayVisible}><ToolRail /><div className="canvas-workspace"><DocumentTabs />{state.activeTool === 'cutout' || state.activeTool === 'upscale' ? <EnhancementPanel kind={state.activeTool} onManage={setModelKind} onRun={(kind) => setEnhancementRequest({ kind, nonce: Date.now() })} /> : null}<div className="canvas-document-host"><ToolOptionsBar onOpenModelManager={setModelKind} onRunEnhancement={(kind) => setEnhancementRequest({ kind, nonce: Date.now() })} onOpenSelectionRefine={openSelectionRefine} /><div id="active-document-panel" role="tabpanel" className="active-document-panel"><CanvasViewport onOpenSelectionRefine={openSelectionRefine} enhancementRequest={enhancementRequest} refineSelection={selectionRefine?.selection} refinePreviewMode={selectionRefine?.previewMode} refinePreviewAlpha={pixelPreview} refineBrushMode={selectionRefine?.brushMode} refineBrushSize={selectionRefine?.brushSize} onRefineSelectionChange={(selection) => setSelectionRefine((current) => current ? { ...current, selection } : current)} /></div></div>{selectionRefine ? <SelectionRefinePanel anchor={refineAnchor} onParametersChange={parameters => setSelectionRefine(current => current && { ...current, parameters })} selection={selectionRefine.selection} previewMode={selectionRefine.previewMode} brushMode={selectionRefine.brushMode} brushSize={selectionRefine.brushSize} processing={selectionRefine.processing} onSelectionChange={(selection) => setSelectionRefine((current) => current ? { ...current, selection } : current)} onPreviewModeChange={(previewMode) => setSelectionRefine((current) => current ? { ...current, previewMode } : current)} onBrushModeChange={(brushMode) => setSelectionRefine((current) => current ? { ...current, brushMode } : current)} onBrushSizeChange={(brushSize) => setSelectionRefine((current) => current ? { ...current, brushSize } : current)} onApply={applySelectionRefine} onCancel={cancelSelectionRefine} /> : null}</div>{compactWindow ? <nav ref={inspectorRail} className="inspector-compact-rail" aria-label="面板快捷入口">
+  }}><AppContextMenu /><MessageHost /><TopBar compact={compactWindow} /><div className="workspace" data-compact={compactWindow} data-inspector-open={overlayVisible}><ToolRail /><div className="canvas-workspace"><DocumentTabs /><div className="canvas-document-host"><ToolOptionsBar onOpenModelManager={setModelKind} onRunEnhancement={setEnhancementRequest} enhancementBusy={Boolean(enhancementRequest)} onOpenSelectionRefine={openSelectionRefine} workspaceOptions={selectionRefine ? <SelectionRefinePanel onParametersChange={parameters => setSelectionRefine(current => current && { ...current, parameters })} selection={selectionRefine.selection} previewMode={selectionRefine.previewMode} brushMode={selectionRefine.brushMode} brushSize={selectionRefine.brushSize} processing={selectionRefine.processing} onSelectionChange={(selection) => setSelectionRefine((current) => current ? { ...current, selection } : current)} onPreviewModeChange={(previewMode) => setSelectionRefine((current) => current ? { ...current, previewMode } : current)} onBrushModeChange={(brushMode) => setSelectionRefine((current) => current ? { ...current, brushMode } : current)} onBrushSizeChange={(brushSize) => setSelectionRefine((current) => current ? { ...current, brushSize } : current)} onApply={applySelectionRefine} onCancel={cancelSelectionRefine} /> : null} /><div id="active-document-panel" role="tabpanel" className="active-document-panel"><CanvasViewport onOpenSelectionRefine={openSelectionRefine} enhancementRequest={enhancementRequest} onEnhancementFinished={finishEnhancement} refineSelection={selectionRefine?.selection} refinePreviewMode={selectionRefine?.previewMode} refinePreviewAlpha={pixelPreview} refineBrushMode={selectionRefine?.processing ? undefined : selectionRefine?.brushMode} refineBrushSize={selectionRefine?.brushSize} onRefineSelectionChange={(selection) => setSelectionRefine((current) => current ? { ...current, selection } : current)} /><ToolWorkspaceSlot target="preview" /></div></div></div>{compactWindow ? <nav ref={inspectorRail} className="inspector-compact-rail" aria-label="面板快捷入口">
       {inspectorEntries.map(({ command, tab, label }) => <button key={command} type="button" aria-controls="workspace-inspector"
         aria-expanded={overlayVisible && state.inspectorTab === tab}
         onClick={() => overlayVisible && state.inspectorTab === tab ? closeInspector() : executeEditorCommand(command, state, dispatch)}>{label}</button>)}
     </nav> : null}
     <Inspector inspectorWidth={inspectorWidth} maxWidth={maxInspectorWidth} overlay={compactWindow}
       hidden={compactWindow && !overlayVisible} onClose={closeInspector} onResizeStart={() => setResizing(true)}
-      onResizeBy={delta => setInspectorWidth(Math.min(maxInspectorWidth, Math.max(MIN_INSPECTOR_WIDTH, inspectorWidth + delta)))} /></div><StatusBar /><ImageImportControl /><ModelManagerDialog open={modelKind !== null} initialKind={modelKind ?? 'cutout'} onClose={() => setModelKind(null)} /></div></TransformToolbarProvider>
+      onResizeBy={delta => setInspectorWidth(Math.min(maxInspectorWidth, Math.max(MIN_INSPECTOR_WIDTH, inspectorWidth + delta)))} /></div><StatusBar /><ImageImportControl /><ModelManagerDialog open={modelKind !== null} initialKind={modelKind ?? 'cutout'} onClose={() => setModelKind(null)} /></div>
 }

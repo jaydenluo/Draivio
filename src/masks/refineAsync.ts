@@ -53,7 +53,7 @@ export async function refineAsync(input: Uint8Array, width: number, height: numb
   return { preview, previewWidth, previewHeight, previewRgba, result: result ?? undefined, cancelled: !result }
 }
 
-export async function runFullResolution(input: Uint8Array, width: number, height: number, params: RefineMaskParameters, job: RefinementJob): Promise<Uint8Array | null> {
+export async function runFullResolution(input: Uint8Array, width: number, height: number, params: RefineMaskParameters, job: RefinementJob, source?: Uint8ClampedArray): Promise<Uint8Array | null> {
   if (job.controller.signal.aborted) return null
   if (typeof Worker !== 'undefined') {
     return new Promise(resolve => {
@@ -62,10 +62,10 @@ export async function runFullResolution(input: Uint8Array, width: number, height
       job.controller.signal.addEventListener('abort', stop, { once: true })
       worker.onmessage = event => { job.controller.signal.removeEventListener('abort', stop); worker.terminate(); resolve(new Uint8Array(event.data)) }
       worker.onerror = () => { job.controller.signal.removeEventListener('abort', stop); worker.terminate(); resolve(null) }
-      worker.postMessage({ input, width, height, params }, [input.buffer])
+      worker.postMessage({ input, width, height, params, source }, [input.buffer])
     })
   }
   await new Promise<void>(resolve => setTimeout(resolve, 0))
   if (job.controller.signal.aborted) return null
-  return refineMaskAlpha(input, width, height, params)
+  return refineMaskAlpha(input, width, height, params, source)
 }

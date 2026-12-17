@@ -36,7 +36,7 @@ test('unknown outcomes require explicit retry and never automatically repeat a p
  await batch.retry(true)
  expect(request).toHaveBeenCalledTimes(2)
 })
-test('rate limiting reduces concurrency and delays queued tasks without repeating rejected calls', async () => {
+test('rate limiting reduces concurrency and retries the rejected slot before queued slots', async () => {
  vi.useFakeTimers()
  const first=deferred<string[]>(), second=deferred<string[]>()
  const request=vi.fn().mockReturnValueOnce(first.promise).mockReturnValueOnce(second.promise).mockResolvedValue(['later'])
@@ -44,10 +44,22 @@ test('rate limiting reduces concurrency and delays queued tasks without repeatin
  const done=batch.run()
  first.reject(new ImageRequestError('限流',false,429,2000)); second.resolve(['two']); await tick()
  expect(request).toHaveBeenCalledTimes(2)
+ expect(batch.getSnapshot().items[0]).toMatchObject({ status: 'queued', retryNumber: 1, message: '限流' })
  await vi.advanceTimersByTimeAsync(1999); expect(request).toHaveBeenCalledTimes(2)
  await vi.advanceTimersByTimeAsync(1); await done
- expect(request).toHaveBeenCalledTimes(4)
- expect(batch.getSnapshot().items[0].status).toBe('failed')
+ expect(request).toHaveBeenCalledTimes(5)
+ expect(batch.getSnapshot().items[0]).toMatchObject({ status: 'succeeded', retryNumber: undefined, message: undefined })
+})
+
+test('stops after five automatic retries and keeps the final reason', async () => {
+ vi.useFakeTimers()
+ const request = vi.fn().mockRejectedValue(new ImageRequestError('云端网关请求频率达到上限', false, 429, 1000))
+ const batch = new ImageBatch(1, 'split', 1, request, () => {})
+ const done = batch.run()
+ await vi.runAllTimersAsync()
+ await done
+ expect(request).toHaveBeenCalledTimes(6)
+ expect(batch.getSnapshot().items[0]).toMatchObject({ status: 'failed', message: '云端网关请求频率达到上限' })
 })
 
 test('cancelling a rate-limited queue completes immediately without waiting for cooldown', async () => {
@@ -57,7 +69,7 @@ test('cancelling a rate-limited queue completes immediately without waiting for 
  batch.cancel()
  await done
  expect(batch.getSnapshot().running).toBe(false)
- expect(batch.getSnapshot().items.filter(item=>item.status==='cancelled')).toHaveLength(2)
+ expect(batch.getSnapshot().items.filter(item=>item.status==='cancelled')).toHaveLength(3)
 })
 
 test('retains valid results while malformed entries remain unknown rather than retryable missing slots', async () => {

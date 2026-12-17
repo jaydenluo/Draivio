@@ -1,26 +1,52 @@
 import { useEffect,useRef,useState } from 'react'
 import { useEditor } from '../../state/editor'
 import { contentRevision } from '../context/editorContext'
-import { requestRestorationTile,restorationWarning } from './restorationTools'
-import { EnhancementWindow } from '../../components/EnhancementWindow'
+import { requestRestorationTile, restorePixels, type RestorationInference } from './restorationTools'
 import { message } from '../../ui/message'
-import { aiManualToolCoverage } from './toolCoverage'
-export function RestorationPanel(){
+import { upscaleDocument } from './documentRestoration'
+import { UpscaleSizeControls, type UpscaleSize } from '../../components/UpscaleSizeControls'
+import { startRestorationService } from './restorationService'
+import type { InstallableUpscaleModel } from '../../models/modelCatalog'
+type RestorationModel = 'espcn' | InstallableUpscaleModel
+const ESPCN_FACTORS = [2, 4] as const
+const FIXED_4X_FACTORS = [4] as const
+
+export function RestorationPanel({ model = 'espcn' }: { model?: RestorationModel } = {}){
  const {state,dispatch,documentId}=useEditor(),latest=useRef({state,documentId});latest.current={state,documentId}
- const [endpoint,setEndpoint]=useState('http://127.0.0.1:8767/restore'),[scale,setScale]=useState<2|4>(2),[busy,setBusy]=useState(false),[progress,setProgress]=useState('')
+ const espcn = model === 'espcn'
+ const [busy,setBusy]=useState(false),[progress,setProgress]=useState('')
+ const {documentWidth: width, documentHeight: height} = state
  const controller=useRef<AbortController|null>(null)
  const cancel=()=>{controller.current?.abort();controller.current=null;setBusy(false);setProgress('')}
  useEffect(()=>()=>controller.current?.abort(),[])
- useEffect(()=>{cancel()},[documentId,state.selectedLayerId])
- const run=async()=>{
+ useEffect(()=>{cancel()},[documentId])
+ const run=async(size: UpscaleSize<2 | 4>)=>{
   cancel();const c=new AbortController();controller.current=c;setBusy(true);const basis=latest.current,revision=contentRevision(basis.state)
   try{
-   const result=await aiManualToolCoverage.restoration.execute(basis.state,basis.documentId,{scale,mode:'size',backend:'ESPCN'},(image,_tile,signal)=>requestRestorationTile({endpoint,model:'espcn',mode:'size',scale,image,signal}),{signal:c.signal,onProgress:(n,total)=>setProgress(`${n}/${total}`)})
-   if(c.signal.aborted)return
-   if(latest.current.documentId!==basis.documentId||contentRevision(latest.current.state)!==revision||latest.current.state.selectedLayerId!==basis.state.selectedLayerId)throw new Error('文档或目标已更改，增强结果已放弃')
-   dispatch({type:'add-ai-result',result});dispatch({type:'select-tab',tab:'results'});message.success('增强候选已生成，原图保留；请检查后新增图层')
+   const target = size.mode === 'target' ? size : { width: width * size.scale, height: height * size.scale }
+   const scale = size.mode === 'scale' ? size.scale : espcn && target.width <= width * 2 && target.height <= height * 2 ? 2 : 4
+   let connection: Awaited<ReturnType<typeof startRestorationService>> | undefined
+   const infer: RestorationInference = async (image, _tile, signal, nativeScale) => {
+    connection ??= await startRestorationService(c.signal, !espcn)
+    c.signal.throwIfAborted()
+    return requestRestorationTile({ ...connection, model, mode: 'size', scale: nativeScale, image, signal })
+   }
+   const document = await upscaleDocument(basis.state, target, (image, width, height) =>
+    restorePixels(image, scale, infer, { signal: c.signal }, { width, height }),
+   { signal: c.signal, onLayerProgress: (done, total) => setProgress(`正在超分图层 ${Math.min(done + 1, total)}/${total}`) })
+   if (c.signal.aborted) return
+   const current = latest.current
+   if (current.documentId !== basis.documentId || current.state.activeArtboardId !== basis.state.activeArtboardId ||
+       contentRevision(current.state) !== revision || current.state.guideSettings !== basis.state.guideSettings) {
+    throw new Error('文档已更改，超分结果已放弃')
+   }
+   dispatch({ type: 'apply-document-upscale', document, revision, expectedGuides: basis.state.guideSettings, artboardId: basis.state.activeArtboardId })
   }catch(e){if(!c.signal.aborted)message.error(e instanceof Error?e.message:'增强失败，原图未改变')}
   finally{if(controller.current===c){controller.current=null;setBusy(false)}}
  }
- return <EnhancementWindow title="超分" onClose={()=>{cancel();dispatch({type:'select-tool',tool:'select'})}}><section className="enhancement-panel" aria-label="超分工具面板"><p>当前图层 · {state.layers.find(l=>l.id===state.selectedLayerId)?.name??'未选择'}</p><p>本机 ESPCN 学习型尺寸增强 · CPU · 保留原图并生成独立候选。</p><label className="enhancement-field">放大倍数<select aria-label="放大倍数" disabled={busy} value={scale} onChange={e=>setScale(Number(e.target.value) as 2|4)}><option value={2}>2x</option><option value={4}>4x</option></select></label><label className="enhancement-field">本机增强服务<input aria-label="本机增强服务" disabled={busy} value={endpoint} onChange={e=>setEndpoint(e.target.value)}/></label><small>需先启动 scripts/restoration/gateway.py。ESPCN 不提供去模糊或生成式细节补全。</small><p>{restorationWarning('size')} 小字、人脸和重复纹理仍需对照原图检查；不代表还原真实信息。</p><div className="enhancement-actions"><button disabled={busy} onClick={()=>void run()}>开始超分 {scale}x</button>{busy?<button onClick={cancel}>取消增强</button>:null}<small aria-live="polite">{busy?`处理中 ${progress}`:''}</small></div></section></EnhancementWindow>
+ return <>
+   <UpscaleSizeControls<2 | 4> key={`${model}-${documentId}-${state.activeArtboardId}`} factors={espcn ? ESPCN_FACTORS : FIXED_4X_FACTORS} width={width} height={height} disabled={busy} executeLabel="执行超分" onExecute={size => void run(size)} />
+   {busy && <button type="button" onClick={cancel}>取消增强</button>}
+   {busy && <span className="tool-options-status" role="status">{progress || '处理中…'}</span>}
+ </>
 }

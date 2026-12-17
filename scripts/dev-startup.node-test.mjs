@@ -49,6 +49,34 @@ test('shared cleaner releases a real occupied port and can run again', async t =
   assert.match(second.stdout, /没有占用/)
 })
 
+test('desktop console filters the input method diagnostic and the log retains it', { skip: process.platform !== 'darwin' }, async t => {
+  const port = await occupyPort(t)
+  const fixture = await mkdtemp(join(tmpdir(), 'draivio-dev-test-'))
+  t.after(() => rm(fixture, { recursive: true, force: true }))
+  const logs = join(fixture, 'logs')
+  const diagnostic = '2026-12-15 11:21:59.825 draivio[15269:16020199] error messaging the mach port for IMKCFRunLoopWakeUpReliable'
+  const commandPath = join(fixture, 'command.sh')
+  await writeFile(commandPath, `echo '${diagnostic}' >&2\necho 'error: compilation failed' >&2\nexit 7\n`)
+  const result = await run('/bin/bash', [join(root, 'dev.sh'), 'desktop'], {
+    cwd: root,
+    env: {
+      ...process.env,
+      DRAIVIO_DESKTOP_PORT: String(port),
+      DRAIVIO_LOG_DIR: logs,
+      DRAIVIO_DEV_COMMAND: 'bash "$DRAIVIO_TEST_COMMAND_PATH"',
+      DRAIVIO_TEST_COMMAND_PATH: commandPath,
+    },
+    timeout: 15000,
+  }).catch(error => error)
+  assert.equal(result.code, 7)
+  assert.ok(!result.stdout.includes(diagnostic))
+  assert.match(result.stdout, /error: compilation failed/)
+  const [log] = await readdir(logs)
+  const output = await readFile(join(logs, log), 'utf8')
+  assert.ok(output.includes(diagnostic))
+  assert.match(output, /error: compilation failed/)
+})
+
 test('dev.sh preserves the development command exit status', { skip: process.platform === 'win32' }, async t => {
   const port = await occupyPort(t)
   const logs = await mkdtemp(join(tmpdir(), 'draivio-dev-test-'))

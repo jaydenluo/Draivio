@@ -1,12 +1,16 @@
+import { createSelection } from '../canvas/selectionGeometry'
 import { describe, expect, it } from 'vitest'
 import { editorReducer, initialEditorState } from '../state/editor'
 
 describe('document geometry', () => {
-  it('imports natural dimensions and keeps output size independent from display zoom', () => {
-    const imported = editorReducer(initialEditorState, { type: 'import-image', id: 'natural', name: '1200x800', source: 'data:image/png;base64,x', width: 1200, height: 800, autoSize: true })
-    expect([imported.documentWidth, imported.documentHeight]).toEqual([1200, 800])
-    expect(editorReducer(imported, { type: 'set-zoom', zoom: 50 }).documentWidth).toBe(1200)
-    expect(editorReducer(imported, { type: 'undo' }).documentWidth).toBe(500)
+  it('keeps document and artboard dimensions when importing a new image layer', () => {
+    const imported = editorReducer(initialEditorState, { type: 'import-image', id: 'natural', name: '1200x800', source: 'data:image/png;base64,x', width: 1200, height: 800 })
+    expect([imported.documentWidth, imported.documentHeight]).toEqual([500, 625])
+    expect(imported.artboards[0]).toMatchObject({ width: 500, height: 625 })
+    expect(imported.layers[0].id).toBe('natural')
+    expect(imported.layers.slice(1)).toEqual(initialEditorState.layers)
+    expect(editorReducer(imported, { type: 'set-zoom', zoom: 50 }).documentWidth).toBe(500)
+    expect(editorReducer(imported, { type: 'undo' }).layers).toEqual(initialEditorState.layers)
   })
   it('expands a centered canvas without scaling layer content and restores it with undo', () => {
     const next = editorReducer(initialEditorState, { type: 'resize-document', width: 1000, height: 1000, mode: 'canvas', anchor: 'center', background: 'transparent' })
@@ -48,10 +52,12 @@ it('rejects image rescaling that would distort rotated objects', () => {
  expect(next.notice).toMatch(/比例/)
 })
 it('maps a document selection into resized layer-local mask coordinates', () => {
- const expanded = editorReducer(initialEditorState, { type: 'resize-document', width: 1000, height: 1000, mode: 'canvas' })
+ const selection = createSelection('rectangle', {x:27,y:26,width:46,height:48})
+ const selected = {...initialEditorState, selection, selectionRect: selection.rect, selectionVisible:true}
+ const expanded = editorReducer(selected, { type: 'resize-document', width: 1000, height: 1000, mode: 'canvas' })
  const masked = editorReducer(expanded, { type: 'selection-to-mask' })
- expect(masked.layerMasks.art.selection?.rect.x).toBeCloseTo(initialEditorState.selection.rect.x)
- expect(masked.layerMasks.art.selection?.rect.y).toBeCloseTo(initialEditorState.selection.rect.y)
+ expect(masked.layerMasks.art.selection?.rect.x).toBeCloseTo(selected.selection.rect.x)
+ expect(masked.layerMasks.art.selection?.rect.y).toBeCloseTo(selected.selection.rect.y)
 })
 it('keeps text, shapes, brush strokes and applied masks in the same pixel space when cropping a centered canvas', () => {
  const stroke = { id: 'stroke', layerId: 'art', mode: 'paint' as const, points: [{ x: 50, y: 50 }], size: 20, hardness: 100, opacity: 100, flow: 100, smoothing: 0, color: '#000' }
@@ -76,7 +82,9 @@ it('converts masks using document aspect ratio after a nonuniform canvas expansi
  expect(rect.x).toBeCloseTo(30); expect(rect.y).toBeCloseTo(50); expect(rect.width).toBeCloseTo(20); expect(rect.height).toBeCloseTo(16)
 })
 it('preserves document-pixel feather when creating a mask after image scaling', () => {
- const scaled = editorReducer(initialEditorState, { type: 'resize-document', width: 1000, height: 1250, mode: 'image' })
+ const selection = createSelection('rectangle', {x:27,y:26,width:46,height:48})
+ const selected = {...initialEditorState, selection, selectionRect: selection.rect, selectionVisible:true}
+ const scaled = editorReducer(selected, { type: 'resize-document', width: 1000, height: 1250, mode: 'image' })
  const masked = editorReducer({ ...scaled, selection: { ...scaled.selection, feather: 10 } }, { type: 'selection-to-mask' })
  expect(masked.layerMasks.art.selection?.feather).toBe(5)
 })

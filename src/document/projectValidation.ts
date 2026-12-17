@@ -58,6 +58,7 @@ function operation(value: unknown, path: string) {
 function parameters(value: unknown, path: string) { const v = object(value, path); for (const key of ['model', 'size', 'ratio', 'count', 'strength']) string(v[key], `${path}.${key}`) }
 function stroke(value: unknown, path: string, layerIds: Set<string>) {
   const v = object(value, path); string(v.id, path, true); if (!layerIds.has(v.layerId as string)) fail(`${path}.layerId`)
+  if (v.selection !== undefined) selection(v.selection, path + ".selection")
   if (v.endColor !== undefined && (typeof v.endColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(v.endColor))) fail(`${path}.endColor`)
   choice(v.mode, ['paint', 'erase', 'mask'], path); string(v.color, path); number(v.size, path, 0)
   for (const key of ['hardness', 'opacity', 'flow', 'smoothing']) number(v[key], `${path}.${key}`, 0, 100)
@@ -81,6 +82,14 @@ function validateLayer(value: unknown, path: string) {
   for (const key of ['source', 'thumbnail', 'repairCoverage']) if (layer[key] !== undefined) string(layer[key], `layer.${key}`, true)
   for (const key of ['contentWidth', 'contentHeight']) if (layer[key] !== undefined) number(layer[key], `layer.${key}`, Number.MIN_VALUE, 16384)
   if (layer.sourceOffset !== undefined) point(layer.sourceOffset, 'layer.sourceOffset')
+  if (layer.rasterBounds !== undefined) {
+    const bounds = object(layer.rasterBounds, 'layer.rasterBounds')
+    point(bounds, 'layer.rasterBounds')
+    number(bounds.width, 'layer.rasterBounds.width', 1, 16_777_216)
+    number(bounds.height, 'layer.rasterBounds.height', 1, 16_777_216)
+    if (!Number.isInteger(bounds.width) || !Number.isInteger(bounds.height) ||
+        (bounds.width as number) * (bounds.height as number) > 16_777_216) fail('layer.rasterBounds')
+  }
   if (layer.transform !== undefined) { const t = object(layer.transform, 'transform'); choice(t.kind, ['crop', 'transform'], 'transform.kind'); rect(t.rect, 'transform.rect'); number(t.rotation, 'transform.rotation'); bool(t.flipX, 'flipX'); bool(t.flipY, 'flipY'); if(t.affine!==undefined){const m=array(t.affine,'transform.affine');if(m.length!==6)fail('transform.affine');m.forEach(n=>number(n,'transform.affine'));if(Math.abs((m[0] as number)*(m[3] as number)-(m[1] as number)*(m[2] as number))<1e-8)fail('transform.affine不可逆')}  }
   if (layer.adjustmentsEnabled !== undefined) bool(layer.adjustmentsEnabled, 'layer.adjustmentsEnabled')
   if (layer.adjustments !== undefined) { const a = object(layer.adjustments, 'adjustments'); for (const key of ['brightness', 'contrast', 'saturation', 'temperature', 'sharpness', 'blur', 'shadows', 'highlights']) number(a[key], `adjustments.${key}`); if (a.tint !== undefined) number(a.tint, 'adjustments.tint', -100, 100); if (a.exposureEV !== undefined) number(a.exposureEV, 'adjustments.exposureEV', -24, 24); if (a.whiteBalance !== undefined) { const wb = object(a.whiteBalance, 'adjustments.whiteBalance'); for (const key of ['r','g','b']) number(wb[key], `adjustments.whiteBalance.${key}`, 0.01, 100) } if (a.curves !== undefined) validateCurves(a.curves); if (a.levels !== undefined) validateLevels(a.levels) }
@@ -173,7 +182,7 @@ export function validateDocument(value: unknown) {
     if(key==='canvasTexts')validateCanvasText(o)
     if(key==='canvasShapes')validateCanvasShape(o)
   })
-  for (const [id, mask] of Object.entries(object(v.layerMasks, 'layerMasks'))) { if (!ids.has(id)) fail('layerMasks.layerId'); const m = object(mask, 'mask'); bool(m.inverted, 'mask.inverted'); bool(m.applied, 'mask.applied'); if (m.disabled !== undefined) bool(m.disabled, 'mask.disabled'); array(m.strokes, 'mask.strokes').forEach(s => stroke(s, 'mask.stroke', ids)); if (m.selection !== undefined) selection(m.selection, 'mask.selection'); if (m.gradient !== undefined) { const g = object(m.gradient, 'mask.gradient'); point(g.from, 'from'); point(g.to, 'to') } if (m.refinement !== undefined) { const r = object(m.refinement, 'mask.refinement'); for (const key of ['smooth', 'shift', 'feather']) number(r[key], `mask.refinement.${key}`, -100, 100); number(r.density, 'mask.refinement.density', 0, 200); number(r.decontaminate, 'mask.refinement.decontaminate', 0, 100); bool(r.colorCorrection, 'mask.refinement.colorCorrection') } }
+  for (const [id, mask] of Object.entries(object(v.layerMasks, 'layerMasks'))) { if (!ids.has(id)) fail('layerMasks.layerId'); const m = object(mask, 'mask'); bool(m.inverted, 'mask.inverted'); bool(m.applied, 'mask.applied'); if (m.disabled !== undefined) bool(m.disabled, 'mask.disabled'); array(m.strokes, 'mask.strokes').forEach(s => stroke(s, 'mask.stroke', ids)); if (m.selection !== undefined) selection(m.selection, 'mask.selection'); if (m.gradient !== undefined) { const g = object(m.gradient, 'mask.gradient'); point(g.from, 'from'); point(g.to, 'to') } if (m.refinement !== undefined) { const r = object(m.refinement, 'mask.refinement'); for (const key of ['smooth', 'shift', 'feather']) number(r[key], `mask.refinement.${key}`, -100, 100); number(r.density, 'mask.refinement.density', 0, 200); number(r.decontaminate, 'mask.refinement.decontaminate', 0, 100); bool(r.colorCorrection, 'mask.refinement.colorCorrection'); if (r.contrast !== undefined) number(r.contrast, 'mask.refinement.contrast', 0, 100); if (r.edgeRadius !== undefined) number(r.edgeRadius, 'mask.refinement.edgeRadius', 0, 16); if (r.alphaBaked !== undefined) bool(r.alphaBaked, 'mask.refinement.alphaBaked') } }
   array(v.aiResults, 'aiResults').forEach(result => { const r = object(result, 'aiResult'); for (const key of ['id', 'prompt', 'model', 'provider', 'size', 'createdAt']) string(r[key], `aiResult.${key}`); choice(r.status, ['loading', 'success', 'partial-failure', 'error'], 'aiResult.status'); bool(r.favorite, 'favorite'); bool(r.adopted, 'adopted'); for (const key of ['source', 'thumbnail', 'error']) if (r[key] !== undefined) string(r[key], key); if (r.request !== undefined) operation(r.request, 'request')
     if (r.batchId !== undefined) string(r.batchId, 'aiResult.batchId', true)
     if (r.adoptions !== undefined) array(r.adoptions, 'aiResult.adoptions').forEach(value => {

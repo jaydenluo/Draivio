@@ -42,7 +42,7 @@ export function Inspector({ inspectorWidth, maxWidth = 520, overlay = false, hid
         event.preventDefault()
         onResizeBy(event.key === 'ArrowLeft' ? 16 : -16)
       }} />}
-    {state.composerPlacement === 'right' ? <AIComposer /> : null}
+    {state.composerPlacement === 'right' ? <AIComposer generateOnCanvas /> : null}
     <DockWorkspace panels={inspectorPanels} storageKey="draivio-inspector-layout-v1" selectedPanel={state.inspectorTab} activationKey={activationKey} onSelect={id => { if (id === 'layers' || id === 'edit' || id === 'results') dispatch({type:'select-tab',tab:id}) }} />
   </aside>
 }

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { useEditor } from '../state/editor'
 import type { GuideSettings } from '../document/guides'
 import { ViewSettingsWindow } from './ViewSettingsWindow'
+import { dropdownPosition } from '../ui/dropdownPosition'
 import './guideControls.css'
 
 /** Compact view commands; coordinate editing lives in a separate draggable window. */
@@ -10,7 +11,7 @@ export function GuideControls({ disabled = false }: { disabled?: boolean }) {
   const { state, dispatch } = useEditor()
   const [open, setOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
-  const [position, setPosition] = useState({ left: 8, top: 8 })
+  const [position, setPosition] = useState<React.CSSProperties>({})
   const trigger = useRef<HTMLButtonElement>(null)
   const menu = useRef<HTMLDivElement>(null)
   const focusLast = useRef(false)
@@ -28,14 +29,11 @@ export function GuideControls({ disabled = false }: { disabled?: boolean }) {
     const surface = menu.current
     if (!rect || !surface) return
     const width = surface.offsetWidth || 224
-    const height = surface.offsetHeight || 252
-    const top = rect.top - height - 6
-    setPosition({
-      left: Math.max(8, Math.min(rect.right - width, window.innerWidth - width - 8)),
-      top: Math.max(8, Math.min(top >= 8 ? top : rect.bottom + 6, window.innerHeight - height - 8)),
-    })
+    const height = surface.scrollHeight ? surface.scrollHeight + 2 : 252
+    const { side: _, ...placement } = dropdownPosition(rect, { width, height }, { preferAbove: true, alignRight: true, gap: 6 })
+    setPosition(placement)
     const items = surface.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')
-    items[focusLast.current ? items.length - 1 : 0]?.focus()
+    items[focusLast.current ? items.length - 1 : 0]?.focus({ preventScroll: true })
   }, [open])
   useEffect(() => {
     if (!open) return
@@ -76,6 +74,6 @@ export function GuideControls({ disabled = false }: { disabled?: boolean }) {
       <div role="separator" />
       <button type="button" role="menuitem" onClick={() => { close(); setSettingsOpen(true) }}><span className="canvas-view-menu-mark" aria-hidden="true" />参考线与网格设置…</button>
     </div>, document.body) : null}
-    {settingsOpen && !disabled ? <ViewSettingsWindow anchor={trigger} onClose={() => setSettingsOpen(false)} /> : null}
+    {settingsOpen && !disabled ? <ViewSettingsWindow onClose={() => { setSettingsOpen(false); trigger.current?.focus() }} /> : null}
   </>
 }

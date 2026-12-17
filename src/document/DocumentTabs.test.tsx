@@ -25,7 +25,7 @@ function Harness() {
   const { workspace, openSerialized } = useDocumentWorkspace()
   const generation = useImageGeneration()
   openFile = openSerialized
-  return <><ProjectFileControl /><DocumentTabs /><output data-testid="probe">{JSON.stringify({ width: state.documentWidth, zoom: state.zoom, layers: state.layers.length, aiResults: state.aiResults.length, prompt: state.prompt, undo: state.undoStack.length, generating: state.isGenerating, ids: workspace.documents.map(document => document.id) })}</output><button onClick={() => dispatch({ type: 'set-zoom', zoom: 150 })}>缩放150</button><button onClick={() => dispatch({ type: 'add-layer' })}>添加图层</button><button onClick={() => dispatch({ type: 'undo' })}>撤销编辑</button><button onClick={() => { lateEdit = () => dispatch({ type: 'add-layer' }) }}>启动异步编辑</button><button onClick={() => { dispatch({ type: 'set-composer-source', sourceId: 'proxy' }); dispatch({ type: 'set-composer-parameter', parameter: 'model', value: 'gpt-image-2.5' }) }}>准备生成</button><button onClick={() => generation.start('generate')}>启动生成</button></>
+  return <><ProjectFileControl /><DocumentTabs /><output data-testid="probe">{JSON.stringify({ width: state.documentWidth, zoom: state.zoom, layers: state.layers.length, aiResults: state.aiResults.length, prompt: state.prompt, undo: state.undoStack.length, generating: state.isGenerating, ids: workspace.documents.map(document => document.id) })}</output><button onClick={() => dispatch({ type: 'set-zoom', zoom: 150 })}>缩放150</button><button onClick={() => dispatch({ type: 'add-layer' })}>添加图层</button><button onClick={() => dispatch({ type: 'undo' })}>撤销编辑</button><button onClick={() => { lateEdit = () => dispatch({ type: 'add-layer' }) }}>启动异步编辑</button><button onClick={() => { dispatch({type:'set-prompt', prompt:'蓝色天空'}); dispatch({ type: 'set-composer-source', sourceId: 'proxy' }); dispatch({ type: 'set-composer-parameter', parameter: 'model', value: 'gpt-image-2.5' }) }}>准备生成</button><button onClick={() => generation.start('generate')}>启动生成</button></>
 }
 const probe = () => JSON.parse(screen.getByTestId('probe').textContent!)
 const setup = () => render(<EditorProvider><Harness /></EditorProvider>)
@@ -214,7 +214,6 @@ test('discard stays discarded across idle, view updates, and another launch', as
  const view=setup()
  await screen.findByRole('dialog',{name:'恢复编辑'})
  fireEvent.click(screen.getByRole('button',{name:'丢弃'}))
- fireEvent.click(screen.getByRole('button',{name:'确认丢弃'}))
  vi.useFakeTimers()
  try{
   fireEvent.click(screen.getByText('缩放150'))
@@ -236,7 +235,7 @@ test.each(['before','after'])('preserves a real edit made %s discard and recover
  vi.useFakeTimers()
  try{
   if(timing==='before')fireEvent.click(screen.getByText('添加图层'))
-  fireEvent.click(screen.getByRole('button',{name:'丢弃'}));await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'确认丢弃'}))})
+  await act(async()=>{fireEvent.click(screen.getByRole('button',{name:'丢弃'}))})
   if(timing==='after')fireEvent.click(screen.getByText('添加图层'))
   const count=probe().layers
   await act(async()=>{await vi.advanceTimersByTimeAsync(2000)})
@@ -264,4 +263,33 @@ test('does not autosave untouched startup content or retain an edit undone back 
   await act(async()=>{await vi.advanceTimersByTimeAsync(2000)})
   expect(localStorage.getItem(WORKSPACE_RECOVERY_KEY)).toBeNull()
  }finally{vi.useRealTimers()}
+})
+
+test('saving a restored document removes its recovery record before the next autosave', async () => {
+  const previous = createDocumentSession('恢复的海报')
+  localStorage.setItem(WORKSPACE_RECOVERY_KEY, await encodeWorkspace({ documents: [previous], activeId: previous.id }))
+  setup()
+  await screen.findByRole('dialog', { name: '恢复编辑' })
+  fireEvent.click(screen.getByRole('button', { name: '恢复副本' }))
+  save.mockResolvedValueOnce({ name: 'poster.draivio' })
+  fireEvent.click(screen.getByRole('button', { name: '保存' }))
+  await screen.findByLabelText('已保存')
+  expect(localStorage.getItem(WORKSPACE_RECOVERY_KEY)).toBeNull()
+})
+
+test('closing the last recovered document does not autosave the automatic blank replacement', async () => {
+  const previous = createDocumentSession('待关闭的海报')
+  localStorage.setItem(WORKSPACE_RECOVERY_KEY, await encodeWorkspace({ documents: [previous], activeId: previous.id }))
+  setup()
+  await screen.findByRole('dialog', { name: '恢复编辑' })
+  vi.useFakeTimers()
+  try {
+    fireEvent.click(screen.getByRole('button', { name: '恢复副本' }))
+    fireEvent.click(screen.getByRole('button', { name: '关闭文档：待关闭的海报' }))
+    fireEvent.click(screen.getByRole('button', { name: '不保存' }))
+    await act(async () => { await vi.advanceTimersByTimeAsync(1000) })
+    expect(localStorage.getItem(WORKSPACE_RECOVERY_KEY)).toBeNull()
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -56,7 +56,7 @@ export function layerWriteIsLocked(state: EditorState, action: EditorAction): bo
     case 'delete-layer': case 'reorder-layer': case 'move-layer': case 'set-layer-adjustment':
     case 'set-layer-curves': case 'set-layer-levels':
     case 'set-layer-effects': case 'set-layer-adjustments': case 'set-layer-hsl': case 'set-layer-color-balance': case 'set-layer-preserve-luminosity':
-    case 'reset-layer-adjustments': case 'rasterize-layer': case 'set-layer-source':
+    case 'reset-layer-adjustments': case 'rasterize-layer': case 'set-layer-source': case 'move-selection-pixels': case 'delete-selection-pixels':
     case 'convert-to-smart-object': case 'rasterize-smart-object': return subtreeLocked(action.id)
     case 'replace-smart-object': { const sourceId = state.layers.find(layer => layer.id === action.id)?.smartObject?.sourceId; return subtreeLocked(action.id) || !!sourceId && state.layers.some(layer => layer.smartObject?.sourceId === sourceId && locked(layer.id)) }
     case 'update-smart-object-source': return state.layers.some(layer => layer.smartObject?.sourceId === action.sourceId && locked(layer.id))
@@ -80,8 +80,7 @@ export function layerWriteIsLocked(state: EditorState, action: EditorAction): bo
     }
     case 'add-canvas-text': case 'selection-to-mask': case 'commit-mask': case 'invert-mask':
     case 'clear-mask': case 'apply-mask': return subtreeLocked(state.selectedLayerId)
-    case 'resize-document': case 'commit-crop': return state.layers.some((layer) => locked(layer.id))
-    case 'import-image': return !!action.autoSize && state.layers.some((layer) => locked(layer.id))
+    case 'apply-document-upscale': case 'resize-document': case 'commit-crop': return state.layers.some((layer) => locked(layer.id))
     default: return false
   }
 }

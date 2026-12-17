@@ -596,6 +596,7 @@ impl ResourceStore {
         tx.commit().map_err(|_| error("storage_unavailable"))?;
         Ok(asset)
     }
+    #[cfg(test)]
     pub fn resolve(&self, reference: &RasterReference) -> Result<StoredAsset> {
         let connection = self.connection.lock().unwrap();
         let json: Option<String> = connection
@@ -808,6 +809,7 @@ impl ResourceStore {
     /// Explicit GC only. Persistent roots survive crashes and store reopening.
     /// Files are retained as orphans if interrupted after index commit; startup
     /// never deletes committed files merely because a process lease expired.
+    #[cfg(test)]
     pub fn collect_unrooted(&self) -> Result<usize> {
         let mut connection = self.connection.lock().unwrap();
         let tx = connection

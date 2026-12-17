@@ -15,7 +15,8 @@ function Harness() {
     <button onClick={() => dispatch({ type: 'undo' })}>撤销文档</button>
     <button onClick={() => dispatch({ type: 'select-layer', id: 'original' })}>切换图层</button>
     <button onClick={() => {
-      dispatch({ type: 'import-image', id: 'pixels', name: 'pixels', source: 'data:image/png;base64,test', width: 4, height: 4, autoSize: true })
+      dispatch({ type: 'resize-document', width: 4, height: 4, mode: 'canvas', anchor: 'top-left' })
+      dispatch({ type: 'import-image', id: 'pixels', name: 'pixels', source: 'data:image/png;base64,test', width: 4, height: 4 })
       dispatch({ type: 'commit-selection', selection: combineSelection(region, createSelection('rectangle', { x: 80, y: 80, width: 10, height: 10 }), 'intersect') })
       dispatch({ type: 'select-tool', tool: 'fill' })
     }}>空交集填充</button>
@@ -79,7 +80,10 @@ test('an empty intersection constrains pixel fill instead of filling the whole i
   render(<EditorProvider><Harness /></EditorProvider>)
   fireEvent.click(screen.getByText('空交集填充'))
   expect(doc().selection.rect.width).toBe(0)
+  const before = doc()
   await act(async () => { fireEvent.pointerDown(screen.getByLabelText('画布交互层'), { button: 0, pointerId: 1, clientX: 1, clientY: 1 }) })
-  expect(encode).toHaveBeenCalled()
-  expect(encode.mock.calls[0][0].data).toEqual(image.data)
+  expect(encode).not.toHaveBeenCalled()
+  expect(doc().canvasShapes).toEqual(before.canvasShapes)
+  expect(doc().layers).toEqual(before.layers)
+  expect(doc().undoStack).toEqual(before.undoStack)
 })

@@ -61,6 +61,22 @@ function objectId(state:EditorState,value:unknown){
 }
 export function textAction(state:EditorState,object:Omit<CanvasTextObject,'id'> & {id?:string}):EditorAction { layer(state,object.layerId);validateFiniteToolGeometry(object);textGeometry(object);const id=objectId(state,object.id);return {type:'create-text-layer',object:{...object,id,layout:object.layout??'point'}} }
 export function applyText(state:EditorState,object:Omit<CanvasTextObject,'id'> & {id?:string}){return editorReducer(state,textAction(state,object))}
+export function createTextLayerAction(state: EditorState, {text, x, y, fontSize}: {
+ text: string; x?: number; y?: number; fontSize?: number
+}): EditorAction {
+ const object: CanvasTextObject = {
+  id: objectId(state, undefined), layerId: objectId(state, undefined), text,
+  x: x === undefined ? 10 : finite(x, '文字 x 坐标') / state.documentWidth * 100,
+  y: y === undefined ? 10 : finite(y, '文字 y 坐标') / state.documentHeight * 100,
+  fontSize: fontSize ?? Math.max(1, Math.min(48, Math.round(state.documentHeight * 0.05))),
+  fontFamily: 'sans-serif', fontWeight: '400', color: state.brushColor, align: 'left', layout: 'point',
+ }
+ textGeometry(object)
+ if (object.x < 0 || object.y < 0 || object.x >= 100 || object.y >= 100) {
+  throw new Error('文字位置超出画布范围')
+ }
+ return {type: 'create-text-layer', object}
+}
 export function shapeAction(state:EditorState,shape:Omit<CanvasShape,'id'> & {id?:string}):EditorAction {
  layer(state,shape.layerId); validateFiniteToolGeometry(shape); shapeGeometry(shape)
  if(!shape.rect||shape.rect.width<=0||shape.rect.height<=0)throw new Error('形状尺寸无效')

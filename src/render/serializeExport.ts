@@ -22,7 +22,7 @@ export function serializeExport(svg: SVGSVGElement, options: { range: ExportRang
   }
   if (options.range === 'selection') {
     const { width, height } = svg.viewBox.baseVal
-    const markup = renderToStaticMarkup(MaskDefinitions({ selection: options.selection, strokes: [], inverted: false, applied: true }, 'export-selection', width, height))
+    const markup = renderToStaticMarkup(MaskDefinitions({ selection: options.selection, strokes: [], inverted: false, applied: true }, 'export-selection', width, height, options.selection!.rect))
     const defsDoc = new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg"><defs>${markup}</defs></svg>`, 'image/svg+xml')
     const content = doc.createElementNS('http://www.w3.org/2000/svg', 'g')
     content.setAttribute('mask', 'url(#export-selection)')

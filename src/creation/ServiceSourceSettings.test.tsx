@@ -1,3 +1,6 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
+import { installComposerIntentFixture } from '../test/composerIntentFixture'
+vi.mock('../ai/planning/semanticIntent', async () => ({understandIntent:(await import('../test/composerIntentFixture')).fixtureUnderstandIntent}))
 import { useAssistantModel } from './useAssistantModel'
 vi.mock('../ai/context/editorPreview', async importOriginal => {
  const original = await importOriginal<typeof import('../ai/context/editorPreview')>()
@@ -53,6 +56,7 @@ test('does not overwrite corrupt stored settings', async () => {
 })
 
 test('preserves the source ID in submitted operations without retaining credentials', async () => {
+  installComposerIntentFixture()
   vi.spyOn(globalThis, 'fetch').mockImplementation(async () => new Response(JSON.stringify({ data: [{ b64_json: 'aGVsbG8=' }] })))
   let state: EditorState | undefined
   function Observe() { state = useEditor().state; return null }
@@ -61,14 +65,17 @@ test('preserves the source ID in submitted operations without retaining credenti
   await screen.findByRole('button', { name: '编辑 OpenAI · 工作' })
   fireEvent.click(screen.getByRole('button', { name: '选择模型' }))
   fireEvent.click(screen.getByRole('button', { name: 'my-image-model · OpenAI · 工作' }))
-  fireEvent.click(screen.getByRole('button', { name: '生成图片' }))
+  fireEvent.change(screen.getByRole('textbox', { name: 'AI 操作' }), { target: { value: '生成一张春日海报' } })
   expect(screen.getByText('供应商计费')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('button', { name: '执行 AI 操作' }))
   await waitFor(() => expect(state?.aiResults[0]?.request?.modelCode).toBe('my-image-model'), { timeout: 2000 })
   expect(state?.aiResults[0]?.request?.sourceId).toMatch(/^custom-/)
   expect(JSON.stringify(state)).not.toContain('test-secret')
   fireEvent.click(screen.getByLabelText('启用 OpenAI · 工作'))
-  await waitFor(() => expect(screen.getByRole('button', { name: '执行 AI 操作' })).toBeDisabled())
+  fireEvent.change(screen.getByRole('textbox', { name: 'AI 操作' }), { target: { value: '生成一张春日海报' } })
+  fireEvent.click(screen.getByRole('button', { name: '执行 AI 操作' }))
+  expect(await screen.findByText('请先登录云端，或配置可用的图片模型')).toBeInTheDocument()
+  expect(vi.mocked(fetch)).toHaveBeenCalledOnce()
 })
 test('supports masking, disable and delete without retaining the key in selector labels', async () => {
   render(<ServiceSourceSettings onClose={() => {}} />)
@@ -90,11 +97,11 @@ test('supports masking, disable and delete without retaining the key in selector
 test('selects protocol presets, preserves proxy URLs and reopens saved protocol', async () => {
   render(<ServiceSourceSettings onClose={() => {}} />)
   fireEvent.click(screen.getByRole('button', { name: '添加来源' }))
-  fireEvent.change(screen.getByLabelText('平台'), { target: { value: 'Google' } })
-  expect(screen.getByLabelText('协议')).toHaveValue('gemini')
+  chooseDropdownOption(screen.getByLabelText('平台'), 'Google')
+  expect(screen.getByLabelText('协议')).toHaveProperty('value', 'gemini')
   expect(screen.getByLabelText('地址')).toHaveValue('https://generativelanguage.googleapis.com/v1beta')
   fireEvent.change(screen.getByLabelText('地址'), { target: { value: 'https://proxy.example/api' } })
-  fireEvent.change(screen.getByLabelText('协议'), { target: { value: 'bfl' } })
+  chooseDropdownOption(screen.getByLabelText('协议'), 'bfl')
   expect(screen.getByLabelText('地址')).toHaveValue('https://proxy.example/api')
   expect(screen.getByRole('button', { name: '测试' })).toBeDisabled()
   fireEvent.change(screen.getByLabelText('名称'), { target: { value: '代理账号' } })
@@ -102,7 +109,7 @@ test('selects protocol presets, preserves proxy URLs and reopens saved protocol'
   fireEvent.change(screen.getByLabelText('模型'), { target: { value: 'my-flux-model' } })
   fireEvent.click(screen.getByRole('button', { name: '保存' }))
   fireEvent.click(await screen.findByRole('button', { name: '编辑 Google · 代理账号' }))
-  expect(screen.getByLabelText('协议')).toHaveValue('bfl')
+  expect(screen.getByLabelText('协议')).toHaveProperty('value', 'bfl')
   expect(screen.getByLabelText('模型')).toHaveValue('my-flux-model')
   expect(screen.getByLabelText('地址')).toHaveValue('https://proxy.example/api')
 })

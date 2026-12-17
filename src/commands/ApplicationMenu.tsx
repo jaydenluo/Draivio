@@ -1,12 +1,13 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { dropdownPosition } from '../ui/dropdownPosition'
 import { commands, formatShortcut, shortcutFor, useShortcutVersion } from './shortcuts'
 export const menuGroups:Record<string,string[]>={
  文件:['new','open','importImage','save','saveAs','close','export'],
- 编辑:['undo','redo','transform','fillForeground','fillBackground','shortcuts'],
+ 编辑:['undo','redo','cut','copy','copyMerged','paste','pasteInPlace','transform','fillForeground','fillBackground','shortcuts'],
  图像:['size','canvasSize','cmyk','raw'],
- 图层:['addLayer','duplicate','deleteLayer','group','ungroup'],
- 选择:['all','deselect','invert'],
+ 图层:['addLayer','duplicate','cutLayer','deleteLayer','group','ungroup'],
+ 选择:['all','deselect','reselect','invert'],
  视图:['zoomIn','zoomOut','fit','actual','proof','layers','properties','results'],
  工具:['creative','batch','artboards','precision','sources'],
 }
@@ -14,7 +15,7 @@ export function ApplicationMenu({onCommand,disabled,compact=false}:{onCommand:(i
  useShortcutVersion()
  const names=Object.keys(menuGroups)
  const [open,setOpen]=useState<string|null>(null)
- const [position,setPosition]=useState({left:0,top:0})
+ const [position,setPosition]=useState<React.CSSProperties>({})
  const root=useRef<HTMLElement>(null),menu=useRef<HTMLDivElement>(null)
  const compactTrigger=useRef<HTMLButtonElement>(null)
  const triggers=useRef<Record<string,HTMLButtonElement|null>>({})
@@ -22,8 +23,11 @@ export function ApplicationMenu({onCommand,disabled,compact=false}:{onCommand:(i
  useLayoutEffect(()=>{
   if(!open)return
   const rect=(compact?compactTrigger.current:triggers.current[open])?.getBoundingClientRect()
-  if(rect)setPosition({left:Math.max(8,Math.min(rect.left,window.innerWidth-264)),top:Math.min(rect.bottom+4,Math.max(8,window.innerHeight-(menu.current?.offsetHeight||300)-8))})
-  menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus()
+  if(rect&&menu.current){
+   const {side:_,...placement}=dropdownPosition(rect,{width:menu.current.offsetWidth||256,height:menu.current.scrollHeight+2||300})
+   setPosition(placement)
+  }
+  menu.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus({preventScroll:true})
  },[open,compact])
  useEffect(()=>{
   if(!open)return

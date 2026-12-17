@@ -3,6 +3,7 @@ import { layerCanvasBounds } from '../document/alignment'
 import { effectiveLayerState, layerSubtreeIds, layerParentId } from '../state/layerHierarchy'
 import { createSnapIndex, snapBounds, type SnapHits, type SnapIndex } from '../document/snapping'
 import type { TransformDraft } from './TransformOverlay'
+import type { SelectionRect } from './selectionGeometry'
 import { resizeTransformRect } from './transformGeometry'
 export function editorSnapIndex(state: EditorState, id: string): SnapIndex {
  const candidate = state.artboards.length > 1 ? state.artboards.find(board => board.id === state.activeArtboardId) : undefined
@@ -16,15 +17,15 @@ export function editorSnapIndex(state: EditorState, id: string): SnapIndex {
  * Local resize keeps its opposite handle fixed; a numerical Jacobian maps world AABB
  * edges through parent rotations/affines without writing an AABB as a local rect.
  */
-export function snapLayerTransform(state:EditorState,id:string,draft:TransformDraft,index:SnapIndex,handle:string,altKey:boolean,previous?:SnapHits):{draft:TransformDraft;hits:SnapHits} {
- const bounds=(d:TransformDraft)=>layerCanvasBounds({...state,layers:state.layers.map(l=>l.id===id?{...l,transform:d}:l)},id)
+export function snapLayerTransform(state:EditorState,id:string,draft:TransformDraft,index:SnapIndex,handle:string,altKey:boolean,previous?:SnapHits,frameBounds?:(draft:TransformDraft)=>SelectionRect):{draft:TransformDraft;hits:SnapHits} {
+ const bounds=frameBounds??((d:TransformDraft)=>layerCanvasBounds({...state,layers:state.layers.map(l=>l.id===id?{...l,transform:d}:l)},id))
  const original=bounds(draft)
  const result=snapBounds(index,original,{zoomPercent:state.zoom,mode:handle==='move'?'move':'resize',handle,altKey,enabled:state.guideSettings.snapEnabled,previous})
  const axes=(['x','y'] as const).filter(a=>result.hits[a])
  if(!axes.length)return {draft,hits:result.hits}
  const metric=(b:typeof original,a:'x'|'y')=>b[a]+(handle==='move'?0:result.hits[a]?.anchor==='end'?(a==='x'?b.width:b.height):0)
  const target=axes.map(a=>metric(result.rect,a))
- const change=(d:TransformDraft,dx:number,dy:number):TransformDraft=>({...d,rect:handle==='move'?{...d.rect,x:d.rect.x+dx,y:d.rect.y+dy}:resizeTransformRect(d.rect,handle,{x:dx,y:dy},d.rotation,false,state.documentWidth/state.documentHeight)})
+ const change=(d:TransformDraft,dx:number,dy:number):TransformDraft=>({...d,rect:handle==='move'?{...d.rect,x:d.rect.x+dx,y:d.rect.y+dy}:resizeTransformRect(d.rect,handle,{x:dx,y:dy},d.rotation,false,state.documentWidth/state.documentHeight,false)})
  let current=draft
  for(let iteration=0;iteration<4;iteration++){
   const b=bounds(current),error=axes.map((a,i)=>target[i]-metric(b,a));if(Math.max(...error.map(Math.abs))<1e-5)break

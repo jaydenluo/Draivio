@@ -1,7 +1,18 @@
 import { describe, expect, it } from 'vitest'
-import { alphaToSelection, cancelRefinementJob, createRefinementJob, refineAsync, selectionToAlpha } from './refineAsync'
+import { alphaToSelection, cancelRefinementJob, createRefinementJob, refineAsync, runFullResolution, selectionToAlpha } from './refineAsync'
+import { renderRefinePreview, selectionRefineParameters } from './selectionRefinePreview'
 import { createSelection, selectionContains } from '../canvas/selectionGeometry'
 describe('refineAsync', () => {
+  it('applies source-guided coverage in both the preview and final alpha', async () => {
+    const width = 8, height = 1
+    const selection = createSelection('rectangle', { x: 50, y: 0, width: 50, height: 100 })
+    const data = new Uint8ClampedArray([0, 0, 0, 128, 220, 255, 255, 255].flatMap(value => [value, value, value, 255]))
+    const parameters = { edgeRadius: 1 }
+    const preview = await renderRefinePreview(selection, width, height, parameters, 256, createRefinementJob('doc', '1'), async () => ({ width, height, data }))
+    const alpha = await runFullResolution(selectionToAlpha(selection, width, height), width, height, selectionRefineParameters(selection, parameters), createRefinementJob('doc', '1'), data)
+    expect(preview?.alpha).toEqual(Uint8Array.of(0, 0, 0, 128, 220, 255, 255, 255))
+    expect(alpha).toEqual(preview?.alpha)
+  })
   it('cancels when document revision changes', async () => {
     const job = createRefinementJob('d', '1'); const result = await refineAsync(new Uint8Array([255]), 1, 1, {}, job, () => ({ documentId: 'd', revision: '2' }))
     expect(result.cancelled).toBe(true); expect(result.result).toBeUndefined()

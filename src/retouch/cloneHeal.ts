@@ -25,7 +25,7 @@ export function repairDeltaPixels(before: PixelImage, after: PixelImage): PixelI
 }
 
 /** Binary coverage in document pixels, including changes to transparent pixels. */
-export function repairCoveragePath(before: PixelImage, after: PixelImage): string {
+export function repairCoveragePath(before: PixelImage, after: PixelImage, origin: SelectionPoint = { x: 0, y: 0 }): string {
   valid(before); valid(after)
   if (before.width !== after.width || before.height !== after.height) throw new Error('修复结果尺寸与采样图不一致')
   const parts: string[] = []
@@ -35,7 +35,7 @@ export function repairCoveragePath(before: PixelImage, after: PixelImage): strin
       const i = (y * before.width + x) * 4
       const changed = x < before.width && (before.data[i] !== after.data[i] || before.data[i + 1] !== after.data[i + 1] || before.data[i + 2] !== after.data[i + 2] || before.data[i + 3] !== after.data[i + 3])
       if (changed && start < 0) start = x
-      if (!changed && start >= 0) { parts.push(`M${start} ${y}h${x - start}v1H${start}Z`); start = -1 }
+      if (!changed && start >= 0) { parts.push(`M${start + origin.x} ${y + origin.y}h${x - start}v1H${start + origin.x}Z`); start = -1 }
     }
   }
   return parts.join('')

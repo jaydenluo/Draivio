@@ -1,3 +1,4 @@
+import { SelectField } from '../../ui/SelectField'
 import { Checkbox } from '../../ui/Checkbox'
 import {useEffect,useRef,useState} from 'react'
 import {useEditor,type EditorState,type Layer} from '../../state/editor'
@@ -64,9 +65,9 @@ export function PosterRecipeWorkspace(){
   <label>宽度<input type="number" aria-label="海报宽度" value={width} onChange={event=>{cancel();setWidth(Number(event.target.value))}}/></label>
   <label>高度<input type="number" aria-label="海报高度" value={height} onChange={event=>{cancel();setHeight(Number(event.target.value))}}/></label>
   <label>安全边距<input type="number" aria-label="海报安全边距" value={safeMargin} onChange={event=>{cancel();setSafeMargin(Number(event.target.value))}}/></label>
-  <label>原图<select aria-label="海报原图" value={sourceId} onChange={event=>{cancel();setSourceId(event.target.value)}}><option value="">不使用</option>{assets.map(asset=><option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label>
+  <label>原图<SelectField aria-label="海报原图" value={sourceId} onValueChange={value => {cancel();setSourceId(value)}}><option value="">不使用</option>{assets.map(asset=><option key={asset.id} value={asset.id}>{asset.name}</option>)}</SelectField></label>
   <label>导入原图<input aria-label="导入海报原图" type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{importImage(event.target.files?.[0],'image');event.target.value=''}}/></label>
-  <label>商标<select aria-label="海报商标" value={logoId} onChange={event=>{cancel();setLogoId(event.target.value)}}><option value="">不使用</option>{assets.map(asset=><option key={asset.id} value={asset.id}>{asset.name}</option>)}</select></label>
+  <label>商标<SelectField aria-label="海报商标" value={logoId} onValueChange={value => {cancel();setLogoId(value)}}><option value="">不使用</option>{assets.map(asset=><option key={asset.id} value={asset.id}>{asset.name}</option>)}</SelectField></label>
   <label>导入商标<input aria-label="导入海报商标" type="file" accept="image/png,image/jpeg,image/webp" onChange={event=>{importImage(event.target.files?.[0],'logo');event.target.value=''}}/></label>
   {error?<p role="alert">{error}</p>:null}<button type="button" onClick={preview}>预览海报</button>
   {plan&&candidate?<div aria-label="海报预览"><p>{plan.width}×{plan.height} · 文字 {plan.texts.length} 层 · 受保护素材 {plan.protectedSources.length} · 不生成文字像素</p><CanvasScene state={candidate} thumbnail/><ul>{plan.texts.map(text=><li key={text.id}>{text.text} · 可编辑</li>)}</ul></div>:null}

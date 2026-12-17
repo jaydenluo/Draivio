@@ -28,8 +28,8 @@ it('does not synthesize missing masks and background generation requires the exi
  const before=latest.layers;fireEvent.click(screen.getByText('转到背景生成入口'));expect(latest.composerMode).toBe('generate');expect(latest.isGenerating).toBe(false);expect(latest.layers).toBe(before)
 })
 
-import { AIComposer } from '../../creation/AIComposer'
-function Entry(){const {dispatch}=useEditor();return <><button onClick={()=>dispatch({type:'restore-project',document:fixture()})}>加载入口商品</button><AIComposer/></>}
+import { CreativeTools } from '../../components/CreativeTools'
+function Entry(){const {dispatch}=useEditor();return <><button onClick={()=>dispatch({type:'restore-project',document:fixture()})}>加载入口商品</button><CreativeTools onClose={()=>{}}/></>}
 it('is reachable from the production AI Composer and creates an actual temporary scene',()=>{
  render(<EditorProvider><Entry/></EditorProvider>);fireEvent.click(screen.getByText('加载入口商品'));fireEvent.click(screen.getByText('产品抠图与投影'));fireEvent.click(screen.getByText('预览产品配方'));expect(screen.getByLabelText('产品配方预览').querySelector('svg')).toBeInTheDocument()
 })

@@ -3,11 +3,13 @@ import { executeFilterCommand, type FilterCommand } from './filterTools'
 import { editorReducer, type EditorAction, type EditorState, type Layer } from '../../state/editor'
 import type { AlignmentMode, AlignmentTarget } from '../../document/alignment'
 import type { TransformDraft } from '../../canvas/TransformOverlay'
+import { createTextLayerAction } from './textShapeTools'
 
 /** Structured, model-facing commands for the basic layer editor. Values use document pixels and degrees. */
 export type EditorCommand =
   | AdjustmentCommand
   | FilterCommand
+  | { op: 'createText'; text: string; x?: number; y?: number; fontSize?: number }
   | { op: 'move'; layerId?: string; layerIds?: string[]; dx: number; dy: number }
   | { op: 'scale'; layerId?: string; layerIds?: string[]; sx: number; sy?: number }
   | { op: 'rotate'; layerId?: string; layerIds?: string[]; degrees: number }
@@ -70,6 +72,7 @@ function actionFor(state: EditorState, command: EditorCommand): EditorAction | n
   switch (command.op) {
     case 'adjustment': return null
     case 'filter': return null
+    case 'createText': return createTextLayerAction(state, command)
     case 'move': case 'scale': case 'rotate': case 'flip': return transformAction(state, id ?? targetIds(state)[0], command)
     case 'opacity': return { type: 'set-layer-opacity', id: id ?? targetIds(state)[0], opacity: number(command.value, '透明度') }
     case 'visibility': {
@@ -87,7 +90,7 @@ function actionFor(state: EditorState, command: EditorCommand): EditorAction | n
       return null
     }
     case 'reorder': return { type: 'reorder-layer', id: id ?? targetIds(state)[0], direction: command.direction }
-    case 'group': return { type: 'group-layers', ids: command.layerIds ?? state.selectedLayerIds }
+    case 'group': return { type: 'group-layers', gather:true, ids: command.layerIds ?? state.selectedLayerIds }
     case 'align': return { type: 'align-layers', mode: command.mode, target: command.target }
     case 'distribute': return { type: 'distribute-layers', axis: command.axis }
   }

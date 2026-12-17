@@ -12,7 +12,7 @@ function isEditingText(target: EventTarget | null) {
   let node: Element | null = target
   while (node) {
     const element = node as HTMLElement
-    if (node.matches('input, textarea, select, [role="textbox"]')) return true
+    if (node.matches('input, textarea, select, [role="combobox"], [role="listbox"], [role="textbox"]')) return true
     // JSDOM may not reflect `element.contentEditable = "true"` as an
     // attribute, so inspect both the property and each ancestor explicitly.
     if (element.isContentEditable || element.contentEditable === 'true') return true
@@ -41,9 +41,28 @@ export function useToolShortcuts() {
 
       if (event.defaultPrevented || document.querySelector('.result-stage') || document.querySelector('[role="dialog"][aria-modal="true"]')) return
       if (heldSpaceTool.current !== null && key !== 'escape') return
+      if (!event.ctrlKey && !event.metaKey && !event.altKey && ['brush','gradient-brush','pencil','soft-brush','brush-line','eraser','smudge','clone-stamp','healing','mask','dodge','burn'].includes(state.activeTool)) {
+        const sign = ['[','{'].includes(key) ? -1 : [']','}'].includes(key) ? 1 : 0
+        const size = Number(state.toolOptions.size ?? 20)
+        if (sign || /^[0-9]$/.test(key)) {
+          event.preventDefault()
+          const options = !sign ? { opacity: Number(key) * 10 || 100 }
+            : event.shiftKey ? { hardness: Math.min(100, Math.max(0, Number(state.toolOptions.hardness ?? 80) + 25 * sign)) }
+            : { size: Math.max(1, Math.min(500, size + sign * (size < 10 ? 1 : size < 100 ? 5 : 10))) }
+          dispatch({ type: 'set-tool-options', options })
+          return
+        }
+      }
       if (event.repeat && key !== ' ') return
       if ((event.target as Element)?.closest?.('[role="menu"]')) return
+      if ((state.selectionVisible || state.activeToolGroup === 'selection') &&
+          (key === 'delete' || key === 'backspace') && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
+        event.preventDefault()
+        executeEditorCommand('deleteSelection', state, dispatch)
+        return
+      }
       const command = commands.find(command => matchesShortcut(event, command.id))
+      if (command?.id === 'paste' || (command?.id === 'copy' && window.getSelection()?.toString())) return
       if (command && executeEditorCommand(toolCommandForKey(command.id, state.activeTool, event), state, dispatch)) {
         event.preventDefault()
         return

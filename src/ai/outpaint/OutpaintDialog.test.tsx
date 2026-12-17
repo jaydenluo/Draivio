@@ -1,21 +1,23 @@
+import { chooseDropdownOption } from '../../test/chooseDropdownOption'
 import {aiManualToolCoverage} from '../tools/toolCoverage'
 import { act,fireEvent,render,screen,waitFor } from '@testing-library/react'
 import { vi,it,expect,afterEach } from 'vitest'
 vi.mock('./workflow',async original=>{const m=await original<typeof import('./workflow')>();const {testMaskedIO}=await import('../maskedEdit/testIO');return {...m,generateOutpaint:(...args:Parameters<typeof m.generateOutpaint>)=>m.generateOutpaint(args[0],args[1],args[2],args[3],args[4],{...args[5],io:testMaskedIO})}})
 import { OutpaintDialog } from './OutpaintDialog'
 import { EditorProvider,useEditor,type EditorState,type EditorAction } from '../../state/editor'
+import { ResultStage } from '../../creation/ResultStage'
 import { ResultsPanel } from '../../layers/ResultsPanel'
 import { testMaskedIO } from '../maskedEdit/testIO'
 let latest:EditorState,dispatch:(a:EditorAction)=>void
 function Setup(){const e=useEditor();latest=e.state;dispatch=e.dispatch;return null}
-function mount(){localStorage.setItem('draivio-service-connections-v1',JSON.stringify([{id:'masked',name:'蒙版模型',provider:'OpenAI',protocol:'openai_compatible',baseUrl:'https://provider.example/v1',apiKey:'never-provenance',enabled:true,models:['gpt-image-1'],imageCapabilities:{'gpt-image-1':{generate:true,edit:true,reference:true,encoding:'multipart',maskedEdit:{semantics:'transparent-edit',maxDimension:1024}}}}]));render(<EditorProvider><Setup/><OutpaintDialog onClose={()=>{}}/><ResultsPanel/></EditorProvider>);act(()=>{dispatch({type:'set-composer-source',sourceId:'masked'});dispatch({type:'set-composer-parameter',parameter:'model',value:'gpt-image-1'})})}
+function mount(){localStorage.setItem('draivio-service-connections-v1',JSON.stringify([{id:'masked',name:'蒙版模型',provider:'OpenAI',protocol:'openai_compatible',baseUrl:'https://provider.example/v1',apiKey:'never-provenance',enabled:true,models:['gpt-image-1'],imageCapabilities:{'gpt-image-1':{generate:true,edit:true,reference:true,encoding:'multipart',maskedEdit:{semantics:'transparent-edit',maxDimension:1024}}}}]));render(<EditorProvider><Setup/><OutpaintDialog onClose={()=>{}}/><ResultsPanel/><ResultStage/></EditorProvider>);act(()=>{dispatch({type:'set-composer-source',sourceId:'masked'});dispatch({type:'set-composer-parameter',parameter:'model',value:'gpt-image-1'})})}
 afterEach(()=>vi.restoreAllMocks())
 it('updates ratio/anchor/pixel geometry, explicit limits and exact calls without submitting',()=>{
  const fetcher=vi.spyOn(globalThis,'fetch');mount()
  expect(screen.getByLabelText('扩图调用计划')).toHaveTextContent('端点上限 1024px')
- fireEvent.change(screen.getByLabelText('扩图最终宽度'),{target:{value:'600'}});fireEvent.change(screen.getByLabelText('扩图原图锚点'),{target:{value:'top-left'}})
+ fireEvent.change(screen.getByLabelText('扩图最终宽度'),{target:{value:'600'}});chooseDropdownOption(screen.getByLabelText('扩图原图锚点'), 'top-left')
  expect(screen.getByLabelText('扩图调用计划')).toHaveTextContent('原图偏移 0, 0')
- fireEvent.change(screen.getByLabelText('扩图常用比例'),{target:{value:'1:1'}});expect(screen.getByLabelText('扩图最终宽度')).toHaveValue(625)
+ chooseDropdownOption(screen.getByLabelText('扩图常用比例'), '1:1');expect(screen.getByLabelText('扩图最终宽度')).toHaveValue(625)
  fireEvent.pointerDown(screen.getByLabelText('拖动扩图right-bottom'),{pointerId:1,clientX:10,clientY:10});fireEvent.pointerMove(screen.getByLabelText('扩图拖拽预览'),{pointerId:1,clientX:20,clientY:20});fireEvent.pointerUp(screen.getByLabelText('扩图拖拽预览'),{pointerId:1});expect(screen.getByLabelText('扩图最终宽度')).toHaveValue(635)
  expect(screen.getByRole('button',{name:'生成扩图候选'})).toBeDisabled();expect(fetcher).not.toHaveBeenCalled()
 })
@@ -32,7 +34,7 @@ it('calls a real masked-edit contract only after confirmation, stages candidate,
  expect(execute).toHaveBeenCalledOnce()
  expect(latest.documentWidth).toBe(width);expect(latest.layers).toHaveLength(before)
  const body=fetcher.mock.calls[0][1]?.body as FormData;expect(body.get('mask')).toBeInstanceOf(File);expect(body.get('image')).toBeInstanceOf(File);expect(String(fetcher.mock.calls[0][0])).toContain('/images/edits')
- fireEvent.click(screen.getByRole('button',{name:'采用扩图'}));expect(latest.documentWidth).toBeGreaterThan(width);expect(latest.layers).toHaveLength(before+1)
+ fireEvent.click(screen.getByRole('button',{name:/^预览结果 /}));fireEvent.click(await screen.findByRole('button',{name:'采用扩图'}));expect(latest.documentWidth).toBeGreaterThan(width);expect(latest.layers).toHaveLength(before+1)
  act(()=>dispatch({type:'undo'}));expect(latest.documentWidth).toBe(width);expect(latest.layers).toHaveLength(before)
  expect(JSON.stringify(latest.aiResults)).not.toContain('never-provenance')
 })

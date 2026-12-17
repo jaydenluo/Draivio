@@ -1,10 +1,15 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-const { native } = vi.hoisted(() => ({ native: vi.fn() }))
+const { native, onCloseRequested, destroyWindow } = vi.hoisted(() => ({
+  native: vi.fn(),
+  onCloseRequested: vi.fn(async (_handler: (event: { preventDefault: () => void }) => void) => () => {}),
+  destroyWindow: vi.fn(async () => {}),
+}))
 vi.mock('@tauri-apps/api/core', () => ({ invoke: native, isTauri: () => true }))
 vi.mock('@tauri-apps/api/window', () => ({
   getCurrentWindow: () => ({
-    onCloseRequested: async () => () => {},
+    onCloseRequested,
+    destroy: destroyWindow,
     listen: async () => () => {},
   }),
 }))
@@ -90,7 +95,8 @@ beforeEach(() => {
   native.mockReset()
   opened = container()
   native.mockImplementation(async (command: string) => {
-    if (command === 'open_project_file')
+    if (command === 'pick_document_files') return [['picked','v4.draivio']]
+    if (command === 'open_project_token')
       return {
         token: 'picked',
         name: 'v4.draivio',
@@ -109,6 +115,38 @@ beforeEach(() => {
   })
 })
 describe('actual workspace binary project flow', () => {
+  it('keeps unsaved work open on cancel and closes the window on confirmation', () => {
+    onCloseRequested.mockClear()
+    destroyWindow.mockClear()
+    render(<EditorProvider><ProjectFileControl/></EditorProvider>)
+    const requestClose = onCloseRequested.mock.calls.at(-1)![0]
+    const preventDefault = vi.fn()
+    act(() => requestClose({ preventDefault }))
+    expect(preventDefault).toHaveBeenCalledOnce()
+    const dialog = screen.getByRole('dialog', { name: '关闭窗口' })
+    expect(dialog.parentElement?.parentElement).toBe(document.body)
+    vi.spyOn(dialog, 'getBoundingClientRect').mockReturnValue(DOMRect.fromRect({ x: 200, y: 100, width: 300, height: 200 }))
+    const drag = (target: HTMLElement, pointerId: number, end: number) => {
+      fireEvent.pointerDown(target, { pointerId, button: 0, clientX: 230, clientY: 120 })
+      fireEvent.pointerMove(window, { pointerId, clientX: end, clientY: end })
+      fireEvent.pointerUp(window, { pointerId })
+    }
+    const cancel = screen.getByRole('button', { name: '取消' })
+    const initialTranslate = dialog.style.translate
+    drag(cancel, 1, 300)
+    expect(dialog.style.translate).toBe(initialTranslate)
+    drag(screen.getByText('关闭窗口'), 2, -1000)
+    expect(dialog.style.translate).toBe('-192px -92px')
+    fireEvent.click(screen.getByRole('button', { name: '取消关闭窗口' }))
+    expect(screen.queryByRole('dialog', { name: '关闭窗口' })).toBeNull()
+    expect(destroyWindow).not.toHaveBeenCalled()
+    act(() => requestClose({ preventDefault }))
+    fireEvent.click(screen.getByRole('button', { name: '取消' }))
+    expect(destroyWindow).not.toHaveBeenCalled()
+    act(() => requestClose({ preventDefault }))
+    fireEvent.click(screen.getByRole('button', { name: '放弃并关闭' }))
+    expect(destroyWindow).toHaveBeenCalledOnce()
+  })
   it('retries a close disposal failure before releasing the closed project roots',async()=>{
     const normal=native.getMockImplementation()!;let disposals=0
     native.mockImplementation((command,...args)=>command==='image_asset_dispose'&&++disposals===1?Promise.reject('transient'):normal(command,...args))
@@ -285,7 +323,7 @@ describe('actual workspace binary project flow', () => {
       text = await encodeProject(session.state, session.metadata)
     const normal = native.getMockImplementation()!
     native.mockImplementation((command, ...args) =>
-      command === 'open_project_file'
+      command === 'pick_document_files' ? Promise.resolve([['legacy-picked','legacy.draivio']]) : command === 'open_project_token'
         ? Promise.resolve({
             token: 'legacy-picked',
             name: 'legacy.draivio',

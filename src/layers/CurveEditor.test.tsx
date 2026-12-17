@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { CurveEditor } from './CurveEditor'
@@ -30,7 +31,7 @@ it('adds ordered distinct anchors, changes channels, renders a histogram and app
  const c=onCurves.mock.calls.at(-1)![0];expect(c.rgb.map((p:any)=>p.x)).toEqual([0,.25,.5,1])
  expect(screen.getByLabelText('曲线直方图背景').querySelectorAll('rect')).toHaveLength(3)
  fireEvent.click(screen.getByRole('button',{name:'提亮预设'}));expect(onCurves.mock.calls.at(-1)![0].rgb[1]).toEqual({x:.5,y:.65})
- fireEvent.change(screen.getByLabelText('曲线通道'),{target:{value:'r'}})
+ chooseDropdownOption(screen.getByLabelText('曲线通道'), 'r')
  expect(screen.getByLabelText('曲线输入')).toHaveValue(0)
  fireEvent.change(screen.getByLabelText('曲线输出'),{target:{value:'20'}})
  expect(onCurves.mock.calls.at(-1)![0].r[0].y).toBeCloseTo(20/255)

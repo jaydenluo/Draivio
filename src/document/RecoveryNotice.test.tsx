@@ -31,17 +31,12 @@ test.each(['稍后', '收起恢复提示'])('%s collapses into a reopenable entr
   expect(discard).not.toHaveBeenCalled()
 })
 
-test('requires confirmation before discarding and supports cancelling', () => {
+test('discards with one click', () => {
   const discard = vi.fn()
   render(<RecoveryNotice documents={documents} onRestore={vi.fn()} onDiscard={discard} />)
   fireEvent.click(screen.getByRole('button', { name: '丢弃' }))
-  expect(discard).not.toHaveBeenCalled()
-  expect(screen.getByText('丢弃这些恢复副本？')).toBeInTheDocument()
-  fireEvent.click(screen.getByRole('button', { name: '保留副本' }))
-  expect(screen.getByRole('button', { name: '恢复副本' })).toHaveFocus()
-  fireEvent.click(screen.getByRole('button', { name: '丢弃' }))
-  fireEvent.click(screen.getByRole('button', { name: '确认丢弃' }))
   expect(discard).toHaveBeenCalledOnce()
+  expect(screen.queryByRole('button', { name: '确认丢弃' })).not.toBeInTheDocument()
 })
 
 test('Escape collapses the card and keeps document names out of an unbounded list', () => {

@@ -3,6 +3,8 @@ export type RefineMaskParameters = {
   smooth?: number
   shift?: number
   feather?: number
+  contrast?: number
+  edgeRadius?: number
   density?: number
   decontaminate?: number
   colorCorrection?: boolean
@@ -72,15 +74,58 @@ function edgePass(input: Uint8Array, lines: number, length: number, lineStride: 
   return output
 }
 
-/** Applies settings in the documented order: smooth → shift → feather → density. */
-export function refineMaskAlpha(input: Uint8Array, width: number, height: number, parameters: RefineMaskParameters = {}): Uint8Array {
+/** Applies settings in order: smooth → shift → feather → contrast → density. */
+export function refineMaskAlpha(input: Uint8Array, width: number, height: number, parameters: RefineMaskParameters = {}, source?: Uint8ClampedArray): Uint8Array {
   if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || input.length !== width * height) throw new Error('蒙版尺寸无效')
   const smooth = Math.max(0, parameters.smooth ?? 0), shift = parameters.shift ?? 0, feather = Math.max(0, parameters.feather ?? 0)
   const density = Math.max(0, Math.min(200, parameters.density ?? 100)) / 100
-  let output = smooth ? blurAlpha(input, width, height, smooth) : new Uint8Array(input)
+  const edges = source && parameters.edgeRadius ? refineImageEdges(input, source, width, height, parameters.edgeRadius) : input
+  let output = smooth ? blurAlpha(edges, width, height, smooth) : new Uint8Array(edges)
   output = shift ? shiftAlpha(output, width, height, shift) : output
   output = feather ? blurAlpha(output, width, height, feather) : output
+  const contrast = Math.max(0, Math.min(100, parameters.contrast ?? 0)) / 100
+  if (contrast) {
+    for (let index = 0; index < output.length; index++) {
+      const value = output[index]
+      output[index] = contrast === 1 ? (value >= 128 ? 255 : 0) : clamp(128 + (value - 128) / (1 - contrast))
+    }
+  }
   if (density !== 1) output = Uint8Array.from(output, value => clamp(value * density))
+  return output
+}
+
+/** Estimates coverage in a narrow boundary band using nearby foreground and background colors. */
+export function refineImageEdges(alpha: Uint8Array, source: Uint8ClampedArray, width: number, height: number, edgeRadius: number): Uint8Array {
+  if (alpha.length !== width * height || source.length !== alpha.length * 4) throw new Error('像素尺寸与蒙版长度不匹配')
+  const band = Math.min(16, Math.round(edgeRadius))
+  if (band < 1) return new Uint8Array(alpha)
+  const outer = shiftAlpha(alpha, width, height, band)
+  const inner = shiftAlpha(alpha, width, height, -band)
+  const output = new Uint8Array(alpha)
+  const reach = band * 2
+  const offsets = [[-reach, 0], [reach, 0], [0, -reach], [0, reach], [-reach, -reach], [reach, -reach], [-reach, reach], [reach, reach]]
+  for (let index = 0; index < alpha.length; index++) {
+    if (outer[index] < 240 || inner[index] > 15 || !source[index * 4 + 3]) continue
+    const x = index % width, y = Math.floor(index / width)
+    let foreground = -1, background = -1
+    for (const [dx, dy] of offsets) {
+      const px = x + dx, py = y + dy
+      if (px < 0 || px >= width || py < 0 || py >= height) continue
+      const sample = py * width + px
+      if (source[sample * 4 + 3] < 240) continue
+      if (foreground < 0 && inner[sample] >= 240) foreground = sample * 4
+      if (background < 0 && outer[sample] <= 15) background = sample * 4
+      if (foreground >= 0 && background >= 0) break
+    }
+    if (foreground < 0 || background < 0) continue
+    let separation = 0, projection = 0
+    for (let channel = 0; channel < 3; channel++) {
+      const difference = source[foreground + channel] - source[background + channel]
+      separation += difference * difference
+      projection += (source[index * 4 + channel] - source[background + channel]) * difference
+    }
+    if (separation >= 30 ** 2) output[index] = clamp(255 * projection / separation)
+  }
   return output
 }
 

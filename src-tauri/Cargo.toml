@@ -36,15 +36,13 @@ sha2 = "0.10"
 moxcms = "0.8.1"
 
 base64 = "0.22"
+arboard = "3.6.1"
 image = { version = "0.25.10", default-features = false, features = ["png", "tiff", "exr"] }
 tauri-plugin-updater = "2"
 tauri-plugin-process = "2"
 
 getrandom = "0.3"
-zip = { version = "=9.6.0", default-features = false }
-
-[target.'cfg(target_os = "macos")'.dependencies]
-keyring = { version = "3.6.3", features = ["apple-native"] }
+zip = { version = "=9.6.0", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 
 [target.'cfg(target_os = "windows")'.dependencies]
 keyring = { version = "3.6.3", features = ["windows-native"] }

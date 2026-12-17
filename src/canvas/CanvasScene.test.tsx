@@ -46,7 +46,7 @@ test('exports paragraph text with typography spacing, wrapping and text rotation
   state.canvasTexts = [{ id: 'paragraph', layerId: 'top', x: 10, y: 15, text: '一二三四五六', layout: 'paragraph', width: 60, height: 80, fontFamily: 'sans-serif', fontSize: 24, fontWeight: '400', color: '#123456', align: 'left', lineHeight: 1.8, letterSpacing: 2, rotation: 18 }]
   const view = render(<CanvasScene state={state} />)
   const node = view.container.querySelector('[data-text="paragraph"]')!
-  expect(node).toHaveAttribute('transform', 'rotate(18 50 93.75)')
+  expect(node).toHaveAttribute('transform', 'translate(50 93.75) rotate(18) scale(1 1) translate(-50 -93.75)')
   expect(node).toHaveAttribute('letter-spacing', '2')
   expect(Array.from(node.querySelectorAll('tspan'),span=>span.textContent)).toEqual(['一二','三四','五六'])
   expect(node.querySelector('tspan:nth-child(2)')).toHaveAttribute('dy', String(24 * 1.8))

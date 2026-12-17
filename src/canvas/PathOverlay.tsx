@@ -1,3 +1,4 @@
+import { ToolWorkspaceContent } from '../components/ToolWorkspace'
 import { useRef } from 'react'
 import { closePath, moveAnchor, moveControl, pathToSvg, type EditorPath, type PathPoint } from './pathGeometry'
 
@@ -41,6 +42,6 @@ export function PathOverlay({ path, onChange, toPoint, onConvert, onMask }: Prop
       {path.anchors.map((point, i) => <g key={i}>{(['in', 'out'] as const).map((side) => point[side] ? <line key={side} x1={point.x} y1={point.y} x2={point[side]!.x} y2={point[side]!.y} stroke="var(--muted)" vectorEffect="non-scaling-stroke" /> : null)}</g>)}
     </svg>
     {path.anchors.map((point, index) => <span key={index}>{control(index, point)}{point.in ? control(index, point.in, 'in') : null}{point.out ? control(index, point.out, 'out') : null}</span>)}
-    {path.closed ? <div className="path-actions"><button type="button" aria-label="路径转为选区" onClick={onConvert}>转为选区</button><button type="button" aria-label="路径创建蒙版" onClick={onMask}>创建蒙版</button></div> : <small className="path-help">点击添加点 · Enter 闭合 · Esc 取消</small>}
+    {path.closed ? <ToolWorkspaceContent><div className="tool-workspace-row" role="group" aria-label="路径操作"><button type="button" aria-label="路径转为选区" onClick={onConvert}>转为选区</button><button type="button" aria-label="路径创建蒙版" onClick={onMask}>创建蒙版</button></div></ToolWorkspaceContent> : null}
   </div>
 }

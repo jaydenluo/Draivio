@@ -197,13 +197,15 @@ it('opens the filter list from the layer icon immediately before fx', () => {
   expect(screen.queryByRole('button', { name: '编辑高斯模糊' })).toBeNull()
 })
 
-it('adds the first new filter directly from the selected layer icon', () => {
+it('shows the layer icon only while the layer has filters', () => {
   mount()
   const row = document.querySelector('[data-layer-row="art"]') as HTMLElement
-  fireEvent.click(within(row).getByRole('button', { name: '添加智能滤镜' }))
-  choose('黑白')
+  expect(row.querySelector('.layer-filter-trigger')).toBeNull()
+  add('黑白')
   change('强度', '70')
   click('应用')
   expect(art().smartFilters?.items[0]).toMatchObject({ kind: 'grayscale', amount: .7 })
   expect(within(row).getByRole('button', { name: '智能滤镜 · 1' })).toHaveAttribute('aria-expanded', 'true')
+  act(() => dispatch({ type: 'undo' }))
+  expect(row.querySelector('.layer-filter-trigger')).toBeNull()
 })

@@ -12,6 +12,7 @@ test('anchors each composer menu to its own trigger and follows viewport changes
     return { left, right: left + 80, top: 600, bottom: 630, width: 80, height: 30, x: left, y: 600, toJSON() {} }
   })
   render(<EditorProvider><AppShell /></EditorProvider>)
+  fireEvent.change(screen.getByRole('textbox', { name: 'AI 操作' }), { target: { value: '生成一张春日海报' } })
   fireEvent.click(screen.getByRole('button', { name: '选择数量' }))
   expect(screen.getByRole('dialog', { name: '其他参数' }).parentElement).toHaveStyle({ position: 'fixed', left: '420px' })
   fireEvent.click(screen.getByRole('button', { name: '选择比例与分辨率' }))
@@ -27,6 +28,7 @@ test('anchors each composer menu to its own trigger and follows viewport changes
 test('keeps menus within the viewport and dismisses on outside pointer down', () => {
   vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({ left: 1010, right: 1090, top: 10, bottom: 40, width: 80, height: 30, x: 1010, y: 10, toJSON() {} })
   render(<EditorProvider><AppShell /></EditorProvider>)
+  fireEvent.change(screen.getByRole('textbox', { name: 'AI 操作' }), { target: { value: '生成一张春日海报' } })
   fireEvent.click(screen.getByRole('button', { name: '选择数量' }))
   const popup = screen.getByRole('dialog', { name: '其他参数' }).parentElement!
   expect(parseFloat(popup.style.left) + parseFloat(popup.style.width)).toBeLessThanOrEqual(window.innerWidth - 12)
@@ -38,6 +40,7 @@ test('keeps menus within the viewport and dismisses on outside pointer down', ()
 
 test('选择数量 opens a draggable window with a title and close button', () => {
   render(<EditorProvider><AppShell /></EditorProvider>)
+  fireEvent.change(screen.getByRole('textbox', { name: 'AI 操作' }), { target: { value: '生成一张春日海报' } })
   fireEvent.click(screen.getByRole('button', { name: '选择数量' }))
   const dialog = screen.getByRole('dialog')
   const surface = dialog.closest<HTMLElement>('.composer-anchored-popover')!
@@ -50,4 +53,16 @@ test('选择数量 opens a draggable window with a title and close button', () =
   expect(surface.style.translate).toBe('50px 30px')
   fireEvent.click(within(header).getByRole('button', {name:/关闭/}))
   expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+})
+
+test('keeps the trigger clear when a fixed-height model list cannot fit on either side', () => {
+  vi.spyOn(window, 'innerHeight', 'get').mockReturnValue(400)
+  vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockReturnValue({
+    left: 550, right: 630, top: 230, bottom: 256, width: 80, height: 26, x: 550, y: 230, toJSON() {},
+  })
+  render(<EditorProvider><AppShell /></EditorProvider>)
+  fireEvent.click(screen.getByRole('button', { name: '选择模型' }))
+  const popup = document.querySelector<HTMLElement>('.composer-anchored-popover')!
+  expect(popup).toHaveAttribute('data-side', 'top')
+  expect(popup).toHaveStyle({ height: '210px', top: '12px' })
 })

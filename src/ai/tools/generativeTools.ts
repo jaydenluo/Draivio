@@ -7,7 +7,11 @@ export type GenerativeOperation='generate'|'reference'|'fill'|'remove'|'outpaint
 export type GenerativeRoute={operation:GenerativeOperation;path:'images/generations'|'images/edits';encoding:'multipart'|'base64-json';capabilities:ImageModelCapabilities;size?:string;ignoredParameters:string[]}
 export function negotiateGenerativeRoute(connection:ServiceConnection,input:ImageInput,operation:GenerativeOperation):GenerativeRoute{
  if(!['openai_compatible','volcengine'].includes(connection.protocol))throw new Error('该协议只有配置预设，尚未接入真实图片适配器')
- const capabilities=input.capabilities??imageCapabilitiesFor(connection,input.model),editing=operation!=='generate'
+ const declared = input.capabilities ?? imageCapabilitiesFor(connection,input.model)
+ const capabilities = connection.id === 'draivio-cloud'
+  ? { ...declared, sizes:undefined, quality:['auto','low','medium','high'] as const }
+  : declared
+ const editing = operation !== 'generate'
  if(!imageSupports(capabilities,editing?'edit':'generate'))throw new Error(editing?'该模型未声明参考图编辑能力；不会退回整图生成':'该模型不支持生成')
  if(editing&&!input.reference)throw new Error('编辑请求缺少参考图')
  if(operation==='fill'||operation==='remove'||operation==='outpaint'){

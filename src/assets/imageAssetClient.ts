@@ -13,7 +13,9 @@ function structured(error: unknown): ImageAssetServiceError {
   }
   return failure('transport_failed');
 }
-/** Thin capability client. No HTML File path guessing or browser decode fallback. */
+type PickedWebp = { kind: 'webp'; name: string; base64: string };
+
+/** Thin capability client for OS-picked files and native image resources. */
 export class ImageAssetClient {
   private readonly invoke: ImageAssetInvoke;
   private readonly available: () => boolean;
@@ -38,8 +40,9 @@ export class ImageAssetClient {
     if (job.resource && (job.resource.assetId !== asset.assetId || job.resource.revision !== asset.revision || job.resource.session !== asset.session)) throw failure('revision_stale');
     return job;
   }
-  async pick(): Promise<ImageAsset | null> {
-    const asset = await this.call<ImageAsset | null>('image_asset_pick');
+  async pick(): Promise<ImageAsset | PickedWebp | null> {
+    const asset = await this.call<ImageAsset | PickedWebp | null>('image_asset_pick');
+    if (asset && 'kind' in asset) return asset;
     if (asset) { if (asset.protocolVersion !== 1) throw failure('protocol_version'); this.leases.set(asset.assetId, asset.lease); }
     return asset;
   }

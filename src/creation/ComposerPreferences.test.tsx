@@ -7,7 +7,11 @@ import { EditorProvider } from '../state/editor'
 afterEach(() => vi.restoreAllMocks())
 beforeEach(() => localStorage.setItem('draivio-service-connections-v1', JSON.stringify([{ id: 'preferences-source', provider: 'OpenAI', name: '偏好测试', baseUrl: 'https://preferences.example/v1', apiKey: 'test-key', protocol: 'openai_compatible', models: ['preferences-model'], modelCapabilities: { 'preferences-model': { image: true, text: false, vision: false } }, enabled: true }])))
 const storageKey = 'draivio-generation-count'
-function composer() { return render(<EditorProvider><AIComposer /></EditorProvider>) }
+function composer() {
+  const view = render(<EditorProvider><AIComposer /></EditorProvider>)
+  fireEvent.change(screen.getByRole('textbox', { name: 'AI 操作' }), { target: { value: '生成一张春日海报' } })
+  return view
+}
 
 test('defaults to one result on first use', () => {
   composer()
@@ -47,7 +51,6 @@ test('remembers all composer choices', () => {
 
 test('restores the selected composer controls after the editor is reopened', () => {
   const first = composer()
-  fireEvent.click(screen.getByRole('button', { name: '生成图片' }))
   fireEvent.click(screen.getByRole('button', { name: '选择模型' }))
   fireEvent.click(screen.getByRole('button', { name: 'preferences-model · OpenAI · 偏好测试' }))
   fireEvent.click(screen.getByRole('button', { name: '选择比例与分辨率' }))
@@ -58,8 +61,6 @@ test('restores the selected composer controls after the editor is reopened', () 
   first.unmount()
 
   composer()
-  expect(screen.getByRole('button', { name: '生成图片' })).toHaveAttribute('aria-pressed', 'true')
-  expect(screen.getByRole('button', { name: '修改图片' })).toHaveAttribute('aria-pressed', 'false')
   expect(screen.getByRole('button', { name: '选择模型' })).toHaveTextContent('preferences-model')
   expect(screen.getByRole('button', { name: '选择比例与分辨率' })).toHaveTextContent('16:9 · 1920 × 1080')
   expect(screen.getByRole('button', { name: '选择数量' })).toHaveTextContent('6 张')
@@ -67,7 +68,6 @@ test('restores the selected composer controls after the editor is reopened', () 
 
 test('composer controls do not expose provider subtitle or trailing dropdown glyphs', () => {
   composer()
-  expect(screen.getByRole('button', { name: '生成图片' })).toHaveTextContent('生成图片')
   expect(screen.queryByText('画布底部')).not.toBeInTheDocument()
   expect(screen.queryByText('预计 12 积分')).not.toBeInTheDocument()
   const model = screen.getByRole('button', { name: '选择模型' })
@@ -80,10 +80,11 @@ test('composer controls do not expose provider subtitle or trailing dropdown gly
 test('grows the prompt input with the text and caps overflow inside the field', () => {
   composer()
   const input = screen.getByRole('textbox', { name: 'AI 操作' }) as HTMLTextAreaElement
-  expect(input.style.height).toBe('26px')
+  expect(input.style.height).toBe('38px')
+  input.style.border = '1px solid'
   Object.defineProperty(input, 'scrollHeight', { configurable: true, value: 180 })
   fireEvent.change(input, { target: { value: '第一行\n第二行\n第三行' } })
-  expect(input.style.height).toBe('180px')
+  expect(input.style.height).toBe('182px')
   expect(input.style.overflowY).toBe('hidden')
 
   Object.defineProperty(input, 'scrollHeight', { configurable: true, value: 320 })
@@ -96,7 +97,6 @@ test('sends with Enter, keeps Shift+Enter for a newline, and ignores IME Enter',
   composer()
   fireEvent.click(screen.getByRole('button', { name: '选择模型' }))
   fireEvent.click(screen.getByRole('button', { name: 'preferences-model · OpenAI · 偏好测试' }))
-  fireEvent.click(screen.getByRole('button', { name: '生成图片' }))
   const input = screen.getByRole('textbox', { name: 'AI 操作' })
   fireEvent.keyDown(input, { key: 'Enter', shiftKey: true })
   expect(screen.getByRole('button', { name: '执行 AI 操作' })).toBeEnabled()
@@ -105,7 +105,7 @@ test('sends with Enter, keeps Shift+Enter for a newline, and ignores IME Enter',
   expect(screen.getByRole('button', { name: '执行 AI 操作' })).toBeEnabled()
 
   fireEvent.keyDown(input, { key: 'Enter' })
-  expect(screen.getByRole('button', { name: '停止当前任务' })).toBeEnabled()
+  expect(screen.getByRole('alert')).toHaveTextContent('请先配置可用的推理模型')
 })
 
 

@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { act, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import * as core from '@tauri-apps/api/core'
@@ -68,20 +69,18 @@ test('uses saved import defaults and keeps per-file overrides temporary', () => 
    fireEvent.click(screen.getByRole('button', {name: '软件设置'}))
    const settings = screen.getByRole('dialog', {name: '软件设置'})
    fireEvent.click(within(settings).getByRole('button', {name: '导入与导出'}))
-   fireEvent.change(within(settings).getByLabelText('默认导入尺寸'), {target: {value: 'canvas'}})
-   fireEvent.change(within(settings).getByLabelText('默认导入色彩策略'), {target: {value: 'assign'}})
+   chooseDropdownOption(within(settings).getByLabelText('默认导入色彩策略'), 'assign')
    fireEvent.click(within(settings).getByRole('button', {name: '保存导入与导出默认值'}))
    fireEvent.click(within(settings).getByRole('button', {name: '关闭软件设置'}))
    const selectFile = () => fireEvent.change(screen.getByLabelText('选择要导入的图片'), {
      target: {files: [new File([], 'sample.png', {type: 'image/png'})]},
    })
    selectFile()
-   expect(screen.getByLabelText('导入尺寸')).toHaveValue('canvas')
-   expect(screen.getByLabelText('导入色彩策略')).toHaveValue('assign')
-   fireEvent.change(screen.getByLabelText('导入色彩策略'), {target: {value: 'preserve'}})
+   expect(screen.getByLabelText('导入色彩策略')).toHaveProperty('value', 'assign')
+   chooseDropdownOption(screen.getByLabelText('导入色彩策略'), 'preserve')
    fireEvent.click(screen.getByRole('button', {name: '关闭导入图片'}))
    selectFile()
-   expect(screen.getByLabelText('导入色彩策略')).toHaveValue('assign')
+   expect(screen.getByLabelText('导入色彩策略')).toHaveProperty('value', 'assign')
  } finally {
    localStorage.removeItem('draivio-file-preferences-v1')
    if (profile === null) localStorage.removeItem('draivio-import-profile')
@@ -95,17 +94,17 @@ test('reads export defaults when a mounted dialog is opened again', () => {
  try {
    const settings = open()
    fireEvent.click(within(settings).getByRole('button', {name: '导入与导出'}))
-   fireEvent.change(within(settings).getByLabelText('默认导出格式'), {target: {value: 'webp'}})
+   chooseDropdownOption(within(settings).getByLabelText('默认导出格式'), 'webp')
    fireEvent.input(within(settings).getByLabelText('默认压缩质量'), {target: {value: '76'}})
    fireEvent.click(within(settings).getByRole('button', {name: '保存导入与导出默认值'}))
    fireEvent.click(within(settings).getByRole('button', {name: '关闭软件设置'}))
    view.rerender(<ExportDialog {...exportProps} open />)
-   expect(screen.getByLabelText('格式')).toHaveValue('webp')
+   expect(screen.getByLabelText('格式')).toHaveProperty('value', 'webp')
    expect(screen.getByLabelText(/质量/)).toHaveValue(76)
-   fireEvent.change(screen.getByLabelText('格式'), {target: {value: 'png'}})
+   chooseDropdownOption(screen.getByLabelText('格式'), 'png')
    view.rerender(<ExportDialog {...exportProps} open={false} />)
    view.rerender(<ExportDialog {...exportProps} open />)
-   expect(screen.getByLabelText('格式')).toHaveValue('webp')
+   expect(screen.getByLabelText('格式')).toHaveProperty('value', 'webp')
  } finally {
    localStorage.removeItem('draivio-file-preferences-v1')
  }

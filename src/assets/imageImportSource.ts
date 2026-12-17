@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core'
 import { dimensionError } from '../document/documentGeometry'
 import type { ImageAssetMetadata, ImageAssetResource } from './imageAssetTypes'
 
@@ -28,19 +29,25 @@ export function nativeEditingError(metadata: ImageAssetMetadata): string | null 
   return dimensionError(swap?metadata.height:metadata.width,swap?metadata.width:metadata.height)
     ?? (![1,2,3,4].includes(metadata.bands) || !metadata.editingSupported || metadata.sampleType!=='u8' || metadata.pages!==1 || metadata.format==='tiff' ? '此原件当前仅可预览；高精度 / TIFF 编辑与项目持久化尚未就绪' : null)
 }
-/** Read original encoded bytes only; protocol bounds each response to 256 KiB. */
+/** Read encoded original bytes over native IPC in bounded chunks. */
 export async function readNativeOriginal(resource: ImageAssetResource, signal: AbortSignal): Promise<Uint8Array> {
-  if(resource.role!=='original'||resource.coordinateSpace!=='source'||!Number.isSafeInteger(resource.bytes)||resource.bytes<1||resource.bytes>IMPORT_COMPATIBILITY_BYTES) throw new Error('原件已保留；当前 16 MiB 兼容编辑预算不足，大图编辑与项目持久化尚未就绪')
-  const result=new Uint8Array(resource.bytes), chunk=256*1024
-  for(let start=0;start<result.length;start+=chunk){
+  if (resource.role !== 'original' || resource.coordinateSpace !== 'source' || !Number.isSafeInteger(resource.bytes) || resource.bytes < 1 || resource.bytes > IMPORT_COMPATIBILITY_BYTES) {
+    throw new Error('原件已保留；当前 16 MiB 兼容编辑预算不足，大图编辑与项目持久化尚未就绪')
+  }
+  const result = new Uint8Array(resource.bytes)
+  const chunkSize = 256 * 1024
+  for (let offset = 0; offset < result.length; offset += chunkSize) {
     signal.throwIfAborted()
-    const end=Math.min(start+chunk,result.length)-1
-    const response=await fetch(resource.resourceUrl,{headers:{Range:`bytes=${start}-${end}`},signal})
-    if(response.status!==206||response.headers.get('Content-Range')!==`bytes ${start}-${end}/${result.length}`){await response.body?.cancel();throw new Error('原件分段读取响应无效')}
-    const reader=response.body?.getReader();if(!reader)throw new Error('原件读取失败')
-    let offset=start
-    try {for(;;){signal.throwIfAborted();const part=await reader.read();if(part.done)break;if(offset+part.value.length>end+1)throw new Error('原件分段超出预算');result.set(part.value,offset);offset+=part.value.length}if(offset!==end+1)throw new Error('原件分段不完整')}
-    finally{await reader.cancel()}
+    const length = Math.min(chunkSize, result.length - offset)
+    const response = await invoke<ArrayBuffer | number[]>('image_asset_read_original_chunk', { resourceUrl: resource.resourceUrl, offset, length }).catch(cause => {
+      signal.throwIfAborted()
+      throw new Error('无法读取图片原件，请重新选择图片后重试', { cause })
+    })
+    signal.throwIfAborted()
+    // Tauri's postMessage fallback delivers binary IPC as an array.
+    const bytes = Array.isArray(response) ? Uint8Array.from(response) : new Uint8Array(response)
+    if (bytes.length !== length) throw new Error('原件分段不完整')
+    result.set(bytes, offset)
   }
   return result
 }

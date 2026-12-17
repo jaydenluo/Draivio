@@ -4,15 +4,14 @@ import { EditorProvider, useEditor } from '../state/editor'
 import { ImageImportControl } from './ImageImportControl'
 const png = Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII='), character => character.charCodeAt(0))
 function Probe() { const { state } = useEditor(); return <output>{state.documentWidth} × {state.documentHeight} · {state.undoStack.length}</output> }
-it('uploads a file through the importer with default Auto natural dimensions', async () => {
+it('uploads a file through the importer without resizing the existing canvas', async () => {
  class DecodedImage { naturalWidth = 1200; naturalHeight = 800; onload?: () => void; set src(_value: string) { queueMicrotask(() => this.onload?.()) } }
  vi.stubGlobal('Image', DecodedImage)
  render(<EditorProvider><ImageImportControl /><Probe /></EditorProvider>)
  fireEvent.change(screen.getByLabelText('选择要导入的图片'), { target: { files: [new File([png], 'landscape.png', { type: 'image/png' })] } })
- expect(screen.getByLabelText('导入尺寸')).toHaveValue('auto')
  expect(screen.getByRole('status')).toHaveTextContent('500 × 625 · 0')
  fireEvent.click(screen.getByRole('button', {name:'导入'}))
- await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('1200 × 800 · 1'))
+ await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('500 × 625 · 1'))
 })
 
 function ChangeDocument() { const { dispatch } = useEditor(); return <button onClick={() => dispatch({ type: 'new-document', width: 640, height: 480 })}>切换文档</button> }
@@ -31,12 +30,11 @@ it('discards an import finishing after the initiating document has changed', asy
  expect(screen.queryByText('导入 · slow.png')).not.toBeInTheDocument()
 })
 
-it('keeps canvas dimensions when requested and preserves one undoable import', async () => {
+it('preserves one undoable import', async () => {
  class DecodedImage { naturalWidth=1200; naturalHeight=800; onload?:()=>void; set src(_value:string){queueMicrotask(()=>this.onload?.())} }
  vi.stubGlobal('Image', DecodedImage)
  render(<EditorProvider><ImageImportControl/><Probe/></EditorProvider>)
  fireEvent.change(screen.getByLabelText('选择要导入的图片'),{target:{files:[new File([png],'keep.png',{type:'image/png'})]}})
- fireEvent.change(screen.getByLabelText('导入尺寸'),{target:{value:'canvas'}})
  fireEvent.click(screen.getByRole('button',{name:'导入'}))
  await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('500 × 625 · 1'))
  expect(screen.queryByRole('dialog',{name:'导入图片'})).not.toBeInTheDocument()
@@ -61,7 +59,7 @@ it('reads a browser file once, without a preliminary Data URL read or second dec
  render(<EditorProvider><ImageImportControl/><Probe/></EditorProvider>)
  fireEvent.change(screen.getByLabelText('选择要导入的图片'),{target:{files:[new File([png],'unknown.bin')]}})
  fireEvent.click(screen.getByRole('button',{name:'导入'}))
- await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('1200 × 800 · 1'))
+ await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('500 × 625 · 1'))
  expect(reads).toHaveBeenCalledTimes(1)
  expect(dataReads).not.toHaveBeenCalled()
  expect(decode).toHaveBeenCalledTimes(1)
@@ -86,7 +84,7 @@ it('routes dropped HTML files through the same single-read compatibility setting
  expect(drop.defaultPrevented).toBe(true)
  expect(screen.getByText('dropped.png')).toBeInTheDocument()
  fireEvent.click(screen.getByRole('button',{name:'导入'}))
- await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('1200 × 800 · 1'))
+ await waitFor(()=>expect(screen.getByRole('status')).toHaveTextContent('500 × 625 · 1'))
 })
 it('cancels an active decode without applying its late result',async()=>{
  let finish:()=>void=()=>{}

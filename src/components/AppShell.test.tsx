@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { drawTestSelection } from '../test/selectionFixture'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { test, expect } from 'vitest'
@@ -6,7 +7,9 @@ import { EditorProvider, useEditor } from '../state/editor'
 
 function StateProbe() {
   const { state } = useEditor()
-  return <output data-testid="selection-refine-state">{JSON.stringify({ selection: state.selection.rect, mask: state.layerMasks[state.selectedLayerId]?.selection?.rect })}</output>
+  const path = state.selection.path
+  const middleOfStroke = path.type === 'raster' ? path.alpha?.[90 * (path.alphaWidth ?? 500) + 250] : undefined
+  return <output data-testid="selection-refine-state">{JSON.stringify({ selection: state.selection.rect, mask: state.layerMasks[state.selectedLayerId]?.selection?.rect, middleOfStroke })}</output>
 }
 
 test('renders the four-zone shell and primary generation action', () => {
@@ -26,14 +29,17 @@ test('opens the selection refine workspace from the selection tool options', asy
   drawTestSelection()
   fireEvent.click(screen.getByRole('button', { name: '选择并遮住' }))
 
-  expect(screen.getByRole('dialog', { name: '选择并遮住工作区' })).toBeInTheDocument()
+  expect(screen.getByRole('group', { name: '选择并遮住工作区' })).toBeInTheDocument()
 
-  fireEvent.click(screen.getByRole('radio', { name: '输出为图层蒙版' }))
+  chooseDropdownOption(screen.getByLabelText('输出'), 'mask')
+  fireEvent.click(screen.getByRole('button', { name: '边缘参数' }))
+  fireEvent.change(screen.getByRole('spinbutton', { name: '移动边缘' }), { target: { value: '4' } })
   fireEvent.click(screen.getByRole('button', { name: '应用' }))
 
   await waitFor(() => {
     const mask = JSON.parse(screen.getByTestId('selection-refine-state').textContent ?? '{}').mask
-    expect(Math.abs(mask.x - 27)).toBeLessThan(0.2); expect(Math.abs(mask.y - 26)).toBeLessThan(0.2); expect(Math.abs(mask.width - 46)).toBeLessThan(0.2); expect(Math.abs(mask.height - 40)).toBeLessThan(0.2)
+    expect(Math.abs(mask.x - 26.2)).toBeLessThan(0.2); expect(Math.abs(mask.y - 25.36)).toBeLessThan(0.2)
+    expect(document.querySelector('filter[id$="-refine-morph"]')).toBeNull()
   })
 })
 
@@ -41,12 +47,25 @@ test('cancels an in-flight refinement without creating a mask', async () => {
   render(<EditorProvider><AppShell /><StateProbe /></EditorProvider>)
   drawTestSelection()
   fireEvent.click(screen.getByRole('button', { name: '选择并遮住' }))
-  fireEvent.click(screen.getByRole('radio', { name: '输出为图层蒙版' }))
+  chooseDropdownOption(screen.getByLabelText('输出'), 'mask')
   fireEvent.click(screen.getByRole('button', { name: '应用' }))
   fireEvent.keyDown(window, { key: 'Escape' })
-  expect(screen.queryByRole('dialog', { name: '选择并遮住工作区' })).toBeNull()
+  expect(screen.queryByRole('group', { name: '选择并遮住工作区' })).toBeNull()
   await new Promise(resolve => setTimeout(resolve, 10))
   expect(JSON.parse(screen.getByTestId('selection-refine-state').textContent ?? '{}').mask).toBeUndefined()
+})
+
+test('fills the space between sparse brush events and preserves feather in the draft', async () => {
+  render(<EditorProvider><AppShell /><StateProbe /></EditorProvider>)
+  drawTestSelection()
+  fireEvent.click(screen.getByRole('button', { name: '选择并遮住' }))
+  fireEvent.change(screen.getByRole('spinbutton', { name: '羽化' }), { target: { value: '2' } })
+  const canvas = screen.getByLabelText('画布交互层')
+  fireEvent.pointerDown(canvas, { pointerId: 99, button: 0, clientX: 50, clientY: 90 })
+  fireEvent.pointerUp(canvas, { pointerId: 99, button: 0, clientX: 450, clientY: 90 })
+  expect(screen.getByRole('spinbutton', { name: '羽化' })).toHaveValue(2)
+  fireEvent.click(screen.getByRole('button', { name: '应用' }))
+  await waitFor(() => expect(JSON.parse(screen.getByTestId('selection-refine-state').textContent!).middleOfStroke).toBe(255))
 })
 
 test('captures refinement pixels from the target layer only', () => {
@@ -74,11 +93,11 @@ test('updates the real canvas draft while changing edge density and discards it 
  const before = screen.getByTestId('selection-refine-state').textContent
  fireEvent.click(screen.getByRole('button', { name: '选择并遮住' }))
  expect(await screen.findByLabelText('选区精修预览')).toBeInTheDocument()
- screen.getByText('高级边缘调整').closest('details')!.open = true
- fireEvent.change(screen.getByRole('slider', { name: '密度' }), { target: { value: '40' } })
+ fireEvent.click(screen.getByRole('button', { name: '边缘参数' }))
+ fireEvent.change(screen.getByRole('spinbutton', { name: '密度' }), { target: { value: '40' } })
  expect(await screen.findByLabelText('选区精修预览')).toBeInTheDocument()
  expect(screen.getByTestId('selection-refine-state')).toHaveTextContent(before!)
- fireEvent.click(screen.getByRole('button', { name: '关闭选择并遮住工作区' }))
+ fireEvent.click(screen.getByRole('button', { name: '取消' }))
  expect(screen.queryByLabelText('选区精修预览')).toBeNull()
  expect(screen.getByTestId('selection-refine-state')).toHaveTextContent(before!)
 })

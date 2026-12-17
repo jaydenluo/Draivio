@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { BatchDialog } from './BatchDialog'
@@ -16,7 +17,7 @@ it('requires preview and directory, runs actual pipeline, lists partial failure 
 })
 it('saves and reloads a recipe and invalidates preview after settings change',async()=>{
  render(<BatchDialog onClose={()=>{}}/>);fireEvent.change(screen.getByLabelText('长边像素'),{target:{value:'800'}});fireEvent.change(screen.getByLabelText('配方名称'),{target:{value:'电商'}});fireEvent.click(screen.getByRole('button',{name:'保存配方'}));expect(JSON.parse(localStorage.getItem('draivio-batch-recipes-v1')!)[0].recipe.longEdge).toBe(800)
- fireEvent.change(screen.getByLabelText('长边像素'),{target:{value:'400'}});fireEvent.change(screen.getByLabelText('已保存配方'),{target:{value:'电商'}});expect(screen.getByLabelText('长边像素')).toHaveValue(800)
+ fireEvent.change(screen.getByLabelText('长边像素'),{target:{value:'400'}});chooseDropdownOption(screen.getByLabelText('已保存配方'), '电商');expect(screen.getByLabelText('长边像素')).toHaveValue(800)
 })
 it('invalidates preview after changes and suppresses stale asynchronous previews',async()=>{
  let finish!:(value:{blob:Blob;width:number;height:number})=>void
@@ -26,5 +27,5 @@ it('invalidates preview after changes and suppresses stale asynchronous previews
 })
 it('copies a saved document adjustment preset into a reusable recipe without mutating it',async()=>{
  const {createPreset}=await import('../adjustments/presets'),{defaultHsl}=await import('../adjustments/hsl');const hsl=defaultHsl();hsl.global.hue=60;const preset=createPreset('客户品牌',hsl)
- render(<BatchDialog adjustmentPresets={[preset]} onClose={()=>{}}/>);fireEvent.change(screen.getByLabelText('文档调整预设'),{target:{value:'客户品牌'}});fireEvent.click(screen.getByRole('button',{name:'保存配方'}));const saved=JSON.parse(localStorage.getItem('draivio-batch-recipes-v1')!)[0];expect(saved.recipe.adjustmentPreset).toEqual(preset);expect(preset.hsl.global.hue).toBe(60)
+ render(<BatchDialog adjustmentPresets={[preset]} onClose={()=>{}}/>);chooseDropdownOption(screen.getByLabelText('文档调整预设'), '客户品牌');fireEvent.click(screen.getByRole('button',{name:'保存配方'}));const saved=JSON.parse(localStorage.getItem('draivio-batch-recipes-v1')!)[0];expect(saved.recipe.adjustmentPreset).toEqual(preset);expect(preset.hsl.global.hue).toBe(60)
 })

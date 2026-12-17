@@ -31,8 +31,8 @@ export function RulerOverlay({ width, height, zoom, anchorRef, offset, toPoint, 
     return () => { observer?.disconnect(); window.removeEventListener('resize', measure) }
   }, [anchorRef, width, height, zoom, offset?.x, offset?.y])
   const handlers = (axis: 'x' | 'y') => ({ onPointerDown: (event: React.PointerEvent) => { event.preventDefault(); event.stopPropagation(); drag.current = axis; (event.currentTarget as HTMLElement).setPointerCapture?.(event.pointerId) }, onPointerMove: (event: React.PointerEvent) => { if (drag.current) event.stopPropagation() }, onPointerUp: (event: React.PointerEvent) => { event.stopPropagation(); if (drag.current && toPoint) { const p = toPoint(event.clientX, event.clientY); onCreate?.(drag.current, p[drag.current] * (drag.current === 'x' ? width : height) / 100) }; drag.current = null }, onPointerCancel: () => { drag.current = null } })
-  const x = rulerTicks({ zoomPercent: Math.max(zoom, 1), originPx: anchor.left, viewportPx: anchor.viewportWidth })
-  const y = rulerTicks({ zoomPercent: Math.max(zoom, 1), originPx: anchor.top, viewportPx: anchor.viewportHeight })
+  const x = rulerTicks({ zoomPercent: zoom, originPx: anchor.left, viewportPx: anchor.viewportWidth })
+  const y = rulerTicks({ zoomPercent: zoom, originPx: anchor.top, viewportPx: anchor.viewportHeight })
   return <div ref={viewportRef} className="ruler-overlay" aria-label="像素标尺" data-export-hidden="true">
     <div aria-label="标尺交汇角" className="ruler-corner" style={{width:rulerWidth,height:rulerHeight}} />
     <div aria-label="拖出水平参考线" className="ruler-axis ruler-horizontal" {...handlers('y')} style={{left:rulerWidth,height:rulerHeight}}>{x.filter(t=>t.screen>=rulerWidth).map(t=><span key={t.value} data-ruler-tick={t.value} className={`ruler-tick${t.major?' major':''}`} style={{left:t.screen-rulerWidth}}><i aria-hidden="true"/>{t.major?<span className="ruler-number">{t.value}</span>:null}</span>)}</div>

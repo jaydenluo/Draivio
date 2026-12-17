@@ -1,0 +1,15 @@
+{
+  "checks": [
+    {
+      "check": "benchmark rejects unavailable runtime; cannot count it as malformed decode rejection",
+      "exitCode": 1,
+      "stderr": "file:///Users/szys/AI/Draivio/scripts/large-images/engine-spike-benchmark.mjs:17\nasync function measure(assetId,op,options={},expectedStatuses=['ready']) {const job={id:`job-${++sequence}`,assetId,op,...options};const result=await runJob(context,job);report.results.push({assetId,op,...options,expectedStatuses,...result});await save();if(!expectedStatuses.includes(result.status)||(result.status==='failed'&&![1,65].includes(result.code))) throw Error(`unexpected ${assetId} ${op}: ${result.status} code ${result.code}`);process.stderr.write(`${assetId} ${op} ${result.status} ${result.metrics.wallMs.toFixed(1)}ms\\n`);return result;}\n                                                                                                                                                                                                                                                                                                                                                                              ^\n\nError: unexpected odd-alpha metadata: unavailable code -2\n    at measure (file:///Users/szys/AI/Draivio/scripts/large-images/engine-spike-benchmark.mjs:17:367)\n    at async file:///Users/szys/AI/Draivio/scripts/large-images/engine-spike-benchmark.mjs:19:2\n\nNode.js v22.23.1\n"
+    },
+    {
+      "check": "pixel oracle rejects failed output rather than silently skipping",
+      "exitCode": 1,
+      "stderr": "Traceback (most recent call last):\n  File \"/Users/szys/AI/Draivio/scripts/large-images/engine-spike-pixels.py\", line 13, in <module>\n    assert result['status'] in result['expectedStatuses'],result\nAssertionError: {'id': 'failed-region', 'op': 'region', 'status': 'failed', 'expectedStatuses': ['ready']}\n"
+    }
+  ],
+  "expectedFailuresObserved": true
+}

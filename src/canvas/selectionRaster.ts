@@ -41,10 +41,10 @@ export function blurMask(mask: Uint8Array, width: number, height: number, radius
 
 /** Continuous raster alpha survives boolean and affine selection expressions. */
 export function selectionAlpha(path:SelectionPath,point:SelectionPoint):number {
- if(point.x<0||point.x>100||point.y<0||point.y>100)return 0
- if(path.type==='raster' && path.alpha){const w=path.alphaWidth??path.rows[0].length,h=path.alphaHeight??path.rows.length;return (path.alpha[Math.min(h-1,Math.floor(point.y/100*h))*w+Math.min(w-1,Math.floor(point.x/100*w))]??0)/255}
+ const inImage = point.x >= 0 && point.x <= 100 && point.y >= 0 && point.y <= 100
+ if(path.type==='raster' && path.alpha){if(!inImage)return 0;const w=path.alphaWidth??path.rows[0].length,h=path.alphaHeight??path.rows.length;return (path.alpha[Math.min(h-1,Math.floor(point.y/100*h))*w+Math.min(w-1,Math.floor(point.x/100*w))]??0)/255}
  if(path.type==='boolean'){const a=selectionAlpha(path.left,point),b=selectionAlpha(path.right,point);return path.mode==='add'?Math.max(a,b):path.mode==='subtract'?a*(1-b):Math.min(a,b)}
- if(path.type==='inverse')return 1-selectionAlpha(path.source,point)
+ if(path.type==='inverse')return inImage ? 1-selectionAlpha(path.source,point) : 0
  if(path.type==='transform')return selectionAlpha(path.source,{x:path.from.x+(point.x-path.to.x)/path.to.width*path.from.width,y:path.from.y+(point.y-path.to.y)/path.to.height*path.from.height})
  if(path.type==='affine'){const [a,b,c,d,e,f]=path.matrix,det=a*d-b*c;if(Math.abs(det)<1e-8)return 0;return selectionAlpha(path.source,{x:(d*(point.x-e)-c*(point.y-f))/det,y:(a*(point.y-f)-b*(point.x-e))/det})}
  return selectionContains(path,point)?1:0

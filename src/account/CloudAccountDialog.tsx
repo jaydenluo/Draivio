@@ -6,7 +6,7 @@ import {message} from '../ui/message'
 import {RequestError} from '../lib/http'
 import {cloudAccount} from './cloudAccount'
 import {readRememberedLogin,writeRememberedLogin} from './rememberedLogin'
-import {supportsRememberedSession} from './cloudSessionStorage'
+import {readLocalPassword,supportsLocalPassword,supportsRememberedSession} from './cloudSessionStorage'
 import './cloudAccount.css'
 
 type Mode='login'|'code'|'register'|'reset'
@@ -38,6 +38,10 @@ function accountErrorText(reason:unknown,mode:Mode){
 export function CloudAccountDialog({onClose}:{onClose:()=>void}){
  const [origin]=useState(()=>cloudAccount.getOrigin())
  const canRemember=supportsRememberedSession()
+ const canSavePassword=supportsLocalPassword()
+ const [savePassword,setSavePassword]=useState(false)
+ const editedCredentials=useRef(false)
+ const autofilledEmail=useRef('')
  const [remembered,setRemembered]=useState(()=>readRememberedLogin(origin))
  const [mode,setMode]=useState<Mode>('login'),[email,setEmail]=useState(remembered.email),[password,setPassword]=useState(''),[code,setCode]=useState('')
  const [skipRegistrationCode,setSkipRegistrationCode]=useState(false)
@@ -45,8 +49,19 @@ export function CloudAccountDialog({onClose}:{onClose:()=>void}){
  const [busy,setBusy]=useState(false),[notice,setNotice]=useState(''),[error,setError]=useState(''),[remaining,setRemaining]=useState(0)
  const mounted=useRef(true),epoch=useRef(0)
  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;epoch.current++;cloudAccount.cancelPendingAuthentication()}},[])
+ useEffect(()=>{
+  if(!canSavePassword)return
+  let active=true
+  void readLocalPassword(origin).then(saved=>{
+   if(active&&saved&&!editedCredentials.current&&cloudAccount.getOrigin()===origin){
+    autofilledEmail.current=saved.email
+    setEmail(saved.email);setPassword(saved.password);setSavePassword(true)
+   }
+  }).catch(()=>{})
+  return ()=>{active=false}
+ },[canSavePassword,origin])
  useEffect(()=>{if(remaining<=0)return;const timer=setTimeout(()=>setRemaining(n=>n-1),1000);return()=>clearTimeout(timer)},[remaining])
- const switchMode=(next:Mode)=>{epoch.current++;cloudAccount.cancelPendingAuthentication();setMode(next);setSkipRegistrationCode(false);setPassword('');setCode('');setError('');setNotice('');setBusy(false)}
+ const switchMode=(next:Mode)=>{editedCredentials.current=true;setSavePassword(false);epoch.current++;cloudAccount.cancelPendingAuthentication();setMode(next);setSkipRegistrationCode(false);setPassword('');setCode('');setError('');setNotice('');setBusy(false)}
  const changeRemember=(remember:boolean)=>{
   const next={remember,email:remembered.email}
   if(writeRememberedLogin(origin,next))setRemembered(next)
@@ -76,13 +91,14 @@ export function CloudAccountDialog({onClose}:{onClose:()=>void}){
   const attempt=epoch.current;setBusy(true);setError('');setNotice('')
   try{
    const remember=canRemember&&remembered.remember
+   const localPasswordOption = canSavePassword ? [remember && savePassword] as const : [] as const
    let result: {sessionStorageFailed?: boolean} | undefined
-   if(mode==='login')result=await cloudAccount.passwordLogin(email.trim(),password,remember)
+   if(mode==='login')result=await cloudAccount.passwordLogin(email.trim(),password,remember,...localPasswordOption)
    else if(mode==='code')result=await cloudAccount.codeLogin(email.trim(),code,remember)
    else if(mode==='register'){
     result=skipRegistrationCode
-      ? await cloudAccount.registerWithoutCode(email.trim(),password,remember)
-      : await cloudAccount.register(email.trim(),code,password,remember)
+      ? await cloudAccount.registerWithoutCode(email.trim(),password,remember,...localPasswordOption)
+      : await cloudAccount.register(email.trim(),code,password,remember,...localPasswordOption)
    }
    else await cloudAccount.resetPassword(email.trim(),code,password)
    if(!mounted.current||attempt!==epoch.current)return
@@ -92,7 +108,7 @@ export function CloudAccountDialog({onClose}:{onClose:()=>void}){
    }
    else {
     writeRememberedLogin(origin,{remember:remembered.remember,email:email.trim().toLowerCase()})
-    if(result?.sessionStorageFailed)message.warning('已登录，但系统凭据库未能保存登录状态',{key:'cloud-account-session'})
+    if(result?.sessionStorageFailed)message.warning(canSavePassword ? '已登录，但未能保存本地登录信息' : '已登录，但系统凭据库未能保存登录状态',{key:'cloud-account-session'})
     if(mode==='register')message.success('注册成功，已自动登录',{key:'cloud-account'})
     onClose()
    }
@@ -103,16 +119,38 @@ export function CloudAccountDialog({onClose}:{onClose:()=>void}){
   <DialogTitlebar title="Draivio 云端账号" onClose={onClose}/>
   <div className="cloud-account-tabs" aria-label="账户操作">{([['login','登录账户'],['code','验证码登录'],['register','注册账户'],['reset','找回密码']] as const).map(([value,label])=><button key={value} type="button" aria-pressed={mode===value} disabled={busy} onClick={()=>switchMode(value)}>{label}</button>)}</div>
   <form onSubmit={submit}>
-   <label>邮箱<input type="email" name="email" autoComplete="username" required value={email} disabled={busy} onChange={e=>setEmail(e.target.value)}/></label>
-   {mode!=='code'?<label>{mode==='reset'?'新密码':'密码'}<input type="password" name="password" autoComplete={mode==='login'?'current-password':'new-password'} required maxLength={128} minLength={mode==='login'?1:8} value={password} disabled={busy} onChange={e=>setPassword(e.target.value)}/></label>:null}
-   {canRemember&&mode!=='reset'?<label className="cloud-remember-toggle"><Checkbox checked={remembered.remember} disabled={busy} onChange={e=>changeRemember(e.target.checked)}/>保持登录</label>:null}
+   <label>邮箱<input type="email" name="email" autoComplete="username" required value={email} disabled={busy} onChange={e=>{
+    editedCredentials.current=true
+    if(autofilledEmail.current && e.target.value!==autofilledEmail.current){
+     autofilledEmail.current='';setPassword('');setSavePassword(false)
+    }
+    setEmail(e.target.value)
+   }}/></label>
+   {mode!=='code'?<label>{mode==='reset'?'新密码':'密码'}<input type="password" name="password" autoComplete={mode==='login'?'current-password':'new-password'} required maxLength={128} minLength={mode==='login'?1:8} value={password} disabled={busy} onChange={e=>{editedCredentials.current=true;setPassword(e.target.value)}}/></label>:null}
    {mode==='register'?<div className="cloud-registration-option">
     <label className="cloud-register-toggle"><Checkbox checked={skipRegistrationCode} disabled={busy} aria-describedby={skipRegistrationCode?'registration-email-warning':undefined} onChange={e=>{setSkipRegistrationCode(e.target.checked);setCode('');setError('');setNotice('')}}/>免验证码注册</label>
     {skipRegistrationCode?<p id="registration-email-warning">请确保邮箱地址正确，否则无法找回密码。</p>:null}
    </div>:null}
    {needsCode?<label>验证码<div className="cloud-account-code"><input aria-label="验证码" name="code" autoComplete="one-time-code" inputMode="numeric" pattern="[0-9]{6}" maxLength={6} required value={code} disabled={busy} onChange={e=>setCode(e.target.value)}/><button type="button" disabled={busy||remaining>0} onClick={()=>void send()}>{remaining>0?`${remaining} 秒后重发`:'发送验证码'}</button></div></label>:null}
    {error?<p role="alert">{error}</p>:null}{notice?<p role="status">{notice}</p>:null}
-   <footer><button type="button" onClick={onClose}>取消</button><button type="submit" disabled={busy}>{busy?'处理中…':mode==='login'||mode==='code'?'登录':mode==='register'?'注册':'重置密码'}</button></footer>
+   <footer>
+    {canRemember && mode !== 'reset' ? (
+     <label className="cloud-remember-toggle">
+      <Checkbox checked={remembered.remember} disabled={busy} onChange={e=>changeRemember(e.target.checked)}/>
+      保持登录
+     </label>
+    ) : null}
+    {canSavePassword && remembered.remember && (mode === 'login' || mode === 'register') ? (
+     <label className="cloud-remember-toggle" title="密码将以未加密的记录保存到本机应用数据目录">
+      <Checkbox checked={savePassword} disabled={busy} onChange={e=>{editedCredentials.current=true;setSavePassword(e.target.checked)}}/>
+      在本机保存密码
+     </label>
+    ) : null}
+    <div className="cloud-account-actions">
+     <button type="button" onClick={onClose}>取消</button>
+     <button type="submit" disabled={busy}>{busy?'处理中…':mode==='login'||mode==='code'?'登录':mode==='register'?'注册':'重置密码'}</button>
+    </div>
+   </footer>
   </form>
  </SettingsDialog>
 }

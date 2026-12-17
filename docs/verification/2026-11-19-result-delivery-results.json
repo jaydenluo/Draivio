@@ -1,0 +1,61 @@
+{
+  "task": "生成图片画布交付",
+  "status": "implemented_pending_user_acceptance",
+  "baseCommit": "8455b704e305be877d363234162a4b3754dd262f",
+  "tests": [
+    {
+      "command": "npm test -- --run src/creation/ResultDelivery.test.tsx src/creation/resultArchive.test.ts src/creation/resultImage.test.ts src/layers/ResultsPanel.test.tsx src/creation/ImageGeneration.test.tsx src/creation/ComposerLayout.test.tsx src/state/generationCandidates.test.ts src/ai/maskedEdit/provider.test.tsx src/ai/persistence/recoveryUI.test.tsx src/ai/tools/RestorationPanel.contract.test.tsx src/batch/batchIO.test.ts src/tools/useToolShortcuts.test.tsx src/document/projectFormat.test.ts src/ai/context/editorContext.test.ts src/document/DocumentTabs.test.tsx --maxWorkers=2 --reporter=json --outputFile=/tmp/draivio-result-final-tests.json",
+      "exitCode": 0,
+      "passed": 108,
+      "failed": 0,
+      "files": 15
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "result": "TypeScript and Vite build passed; existing chunk size/dynamic import warnings remain"
+    },
+    {
+      "command": "cargo test result_library::tests --lib",
+      "cwd": "src-tauri",
+      "exitCode": 0,
+      "passed": 3,
+      "failed": 0
+    }
+  ],
+  "browser": {
+    "method": "正式 localhost 页面，本地模拟结果；没有收费生图",
+    "checks": [
+      "同批切换和画布预览",
+      "独立缩放平移",
+      "继续修改携图与空提示词聚焦",
+      "刷新后作品库找回",
+      "真实尺寸新文档",
+      "下载原图头部验证"
+    ],
+    "original": "docs/verification/2026-11-19-result-original.png",
+    "bytes": 43631,
+    "width": 1080,
+    "height": 720,
+    "screenshot": "docs/verification/2026-11-19-result-delivery.png"
+  },
+  "review": {
+    "mode": "independent read-only review and followup",
+    "fixed": [
+      "preview keyboard leakage",
+      "mixed ready batches",
+      "cross-document library metadata overwrite",
+      "favorite retry losing intent"
+    ],
+    "remainingIssues": []
+  },
+  "remainingValidation": [
+    "未调用收费真实生图",
+    "桌面原生保存及目录窗口未逐平台实测"
+  ],
+  "limitations": [
+    "Web站点数据清理会删除浏览器作品库",
+    "单张本地原图最大64MB"
+  ],
+  "commitCreated": false
+}

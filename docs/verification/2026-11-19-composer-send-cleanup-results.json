@@ -1,0 +1,28 @@
+{
+  "passed": 72,
+  "failed": 0,
+  "files": 11,
+  "testExitCode": 0,
+  "buildExitCode": 0,
+  "browser": {
+    "draftAfterSend": "",
+    "historyScrollable": true,
+    "scrollbarWidth": "3px",
+    "track": "transparent",
+    "paidRequests": 0
+  },
+  "screenshot": "docs/verification/2026-11-19-composer-send-cleanup.png",
+  "changedFiles": [
+    "src/state/editor.tsx",
+    "src/creation/AIComposer.tsx",
+    "src/creation/ImageGeneration.tsx",
+    "src/creation/composerHistory.css",
+    "src/creation/ImageGeneration.test.tsx",
+    "src/creation/AIComposer.conversation.test.tsx",
+    "src/creation/AIComposer.remote.test.tsx",
+    "src/creation/AIComposer.color.test.tsx"
+  ],
+  "remainingValidation": [
+    "桌面WebView未逐平台实测"
+  ]
+}

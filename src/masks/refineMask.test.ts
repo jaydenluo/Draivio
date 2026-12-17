@@ -1,6 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { decontaminateFringe, refineMaskAlpha, shiftAlpha } from './refineMask'
+import { decontaminateFringe, refineImageEdges, refineMaskAlpha, shiftAlpha } from './refineMask'
 describe('refineMask', () => {
+  it('recovers partial coverage from source colors only near the selection boundary', () => {
+    const alpha = Uint8Array.of(0, 0, 0, 255, 255, 255, 255)
+    const colors = new Uint8ClampedArray([0, 0, 128, 220, 255, 255, 255].flatMap(value => [value, value, value, 255]))
+    expect([...refineImageEdges(alpha, colors, 7, 1, 1)]).toEqual([0, 0, 128, 220, 255, 255, 255])
+    expect(refineImageEdges(alpha, colors.fill(255), 7, 1, 1)).toEqual(alpha)
+  })
+  it('hardens soft edges around the midpoint before applying density', () => {
+    expect([...refineMaskAlpha(Uint8Array.of(0, 96, 128, 160, 255), 5, 1, { contrast: 50, density: 50 })])
+      .toEqual([0, 32, 64, 96, 128])
+  })
   it('expands, feathers and applies bounded density deterministically', () => {
     const input = new Uint8Array([0, 0, 0, 255, 255, 0, 0, 0, 0])
     const output = refineMaskAlpha(input, 3, 3, { shift: 1, feather: 1, density: 50 })

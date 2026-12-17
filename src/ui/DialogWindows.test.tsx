@@ -6,14 +6,12 @@ import { ModelSourcePicker } from '../creation/ModelSourcePicker'
 import { ColorPicker } from '../components/ColorPicker'
 import { BillingDialog } from '../components/BillingDialog'
 import { EditorProvider } from '../state/editor'
-import { VectorEditor } from '../vector/VectorEditor'
 import { RecoveryNotice } from '../document/RecoveryNotice'
 import { CmykDialog } from '../color/CmykDialog'
 import { PrecisionDialog } from '../render/PrecisionDialog'
 import { SoftProofDialog } from '../color/SoftProofDialog'
-import { RawControls } from '../raw/RawControls'
 
-test.each(['模型管理', '比例与分辨率', '选择模型', '前景颜色选择器', '云服务充值', '矢量路径编辑', '恢复编辑', '文档模式与 CMYK', '高精度资源', '校样设置', 'RAW 显影'])('%s has a draggable title and a working top-right close button', async name => {
+test.each(['模型管理', '比例与分辨率', '选择模型', '前景颜色选择器', '云服务充值', '恢复编辑', '文档模式与 CMYK', '高精度资源', '校样设置'])('%s has a draggable title and a working top-right close button', async name => {
   const close = vi.fn()
   if (name === '模型管理') render(<ModelManagerDialog open onClose={close} />)
   if (name === '比例与分辨率') render(<OutputFormatPicker ratio="1:1" size="1024" onChoose={vi.fn()} onClose={close} />)
@@ -23,12 +21,10 @@ test.each(['模型管理', '比例与分辨率', '选择模型', '前景颜色�
   }
   if (name === '前景颜色选择器') { render(<ColorPicker label="前景" value="#ffffff" onChange={vi.fn()} />); fireEvent.click(screen.getByRole('button', { name: '打开颜色选择器：前景' })) }
   if (name === '云服务充值') render(<BillingDialog onClose={close} />)
-  if (name === '矢量路径编辑') { render(<EditorProvider><VectorEditor /></EditorProvider>); fireEvent.click(screen.getByRole('button', { name: '编辑矢量路径' })) }
   if (name === '恢复编辑') render(<RecoveryNotice documents={[{id:'a',name:'作品',width:500,height:625}]} onRestore={vi.fn()} onDiscard={vi.fn()} />)
   if (name === '文档模式与 CMYK') render(<EditorProvider><CmykDialog onClose={close} /></EditorProvider>)
   if (name === '高精度资源') render(<EditorProvider><PrecisionDialog onClose={close} /></EditorProvider>)
   if (name === '校样设置') render(<EditorProvider><SoftProofDialog onClose={close} /></EditorProvider>)
-  if (name === 'RAW 显影') { render(<EditorProvider><RawControls /></EditorProvider>); fireEvent.click(screen.getByRole('button', {name:'RAW 显影'})) }
   const dialog = await screen.findByRole('dialog', { name })
   const draggableSurface = dialog.closest<HTMLElement>('.composer-anchored-popover') ?? dialog
   vi.spyOn(draggableSurface, 'getBoundingClientRect').mockReturnValue({ left: 200, top: 100, right: 500, bottom: 300, width: 300, height: 200, x: 200, y: 100, toJSON: () => ({}) })
@@ -44,7 +40,7 @@ test.each(['模型管理', '比例与分辨率', '选择模型', '前景颜色�
   fireEvent.pointerUp(window, { pointerId: 2 })
   expect(draggableSurface.style.translate).toBe('50px 30px')
   fireEvent.click(closeButton.querySelector('svg') ?? closeButton)
-  if (['前景颜色选择器', '矢量路径编辑', '恢复编辑', 'RAW 显影'].includes(name)) expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument()
+  if (['前景颜色选择器', '恢复编辑'].includes(name)) expect(screen.queryByRole('dialog', { name })).not.toBeInTheDocument()
   else expect(close).toHaveBeenCalledTimes(1)
 })
 

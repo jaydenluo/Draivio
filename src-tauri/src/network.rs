@@ -53,27 +53,36 @@ pub async fn send_json(request: reqwest::RequestBuilder) -> Result<JsonResponse,
             .and_then(|value| value.to_str().ok()),
         std::time::SystemTime::now(),
     );
-    // Supplier error bodies can echo credentials or prompt data.
     const MAX_RESPONSE_BYTES: usize = 16 * 1024 * 1024;
-    let body = if response.status().is_success() {
-        if response
-            .content_length()
-            .map(|size| size as usize > MAX_RESPONSE_BYTES)
-            .unwrap_or(false)
-        {
-            return Err("供应商响应过大".into());
-        }
+    const MAX_ERROR_BYTES: usize = 8 * 1024;
+    let success = response.status().is_success();
+    let body = if success || matches!(status, 402 | 403 | 429) {
+        let limit = if success {
+            MAX_RESPONSE_BYTES
+        } else {
+            MAX_ERROR_BYTES
+        };
         use futures_util::StreamExt;
         let mut stream = response.bytes_stream();
         let mut bytes = Vec::new();
         while let Some(chunk) = stream.next().await {
-            let chunk = chunk.map_err(|_| "响应中断或格式无效")?;
-            if bytes.len().saturating_add(chunk.len()) > MAX_RESPONSE_BYTES {
-                return Err("供应商响应过大".into());
+            match chunk {
+                Ok(chunk) if bytes.len().saturating_add(chunk.len()) <= limit => {
+                    bytes.extend_from_slice(&chunk)
+                }
+                Ok(_) if success => return Err("供应商响应过大".into()),
+                Err(_) if success => return Err("响应中断或格式无效".into()),
+                _ => {
+                    bytes.clear();
+                    break;
+                }
             }
-            bytes.extend_from_slice(&chunk);
         }
-        serde_json::from_slice(&bytes).map_err(|_| "响应中断或格式无效")?
+        if success {
+            serde_json::from_slice(&bytes).map_err(|_| "响应中断或格式无效")?
+        } else {
+            image_error_code(&bytes)
+        }
     } else {
         serde_json::Value::Null
     };
@@ -82,4 +91,46 @@ pub async fn send_json(request: reqwest::RequestBuilder) -> Result<JsonResponse,
         body,
         retry_after,
     })
+}
+
+// Supplier error bodies can echo credentials or prompt data. Only pass known codes to the editor.
+fn image_error_code(bytes: &[u8]) -> serde_json::Value {
+    use serde_json::{Value, json};
+    let body: Value = serde_json::from_slice(bytes).unwrap_or(Value::Null);
+    let error = body.get("error");
+    let code = body
+        .get("code")
+        .or_else(|| error.and_then(|value| value.get("code")))
+        .or_else(|| error.and_then(|value| value.get("type")))
+        .and_then(Value::as_str);
+    match code {
+        Some(
+            code @ ("insufficient_quota"
+            | "quota_exceeded"
+            | "billing_hard_limit_reached"
+            | "rate_limit_exceeded"
+            | "MODEL_RATE_LIMITED"
+            | "MODEL_PROVIDER_RATE_LIMITED"
+            | "PROVIDER_RATE_LIMITED"
+            | "INSUFFICIENT_CREDITS"
+            | "MODEL_PROVIDER_QUOTA_EXHAUSTED"
+            | "MODEL_DAILY_CREDIT_LIMIT_REACHED"),
+        ) => json!({ "code": code }),
+        _ => Value::Null,
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::image_error_code;
+    use serde_json::{Value, json};
+
+    #[test]
+    fn image_error_code_preserves_only_known_codes() {
+        assert_eq!(
+            image_error_code(br#"{"error":{"type":"insufficient_quota","message":"private"}}"#),
+            json!({"code":"insufficient_quota"})
+        );
+        assert_eq!(image_error_code(br#"{"code":"private"}"#), Value::Null);
+    }
 }

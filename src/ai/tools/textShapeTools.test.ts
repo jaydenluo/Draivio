@@ -95,10 +95,10 @@ import {editorReducer} from '../../state/editor'
 it.each([{lineHeight:21},{lineHeight:0.09},{letterSpacing:101},{letterSpacing:-101},{rotation:361},{rotation:-361}])('rejects registry text outside persistence schema limits: %j',patch=>{
  expect(()=>registryExecute('text').execute(twoLayers(),{...registryText,...patch} as any)).toThrow()
 })
-it.each(['text','shape'] as const)('rejects %s on an actual reducer-created kindless group',name=>{
+it.each(['text','shape'] as const)('rejects %s on an actual reducer-created group',name=>{
  const grouped=editorReducer(twoLayers(),{type:'group-layers',ids:['base','target']})
  const group=grouped.layers.find(l=>l.className==='layer-group')!
- expect(group.kind).toBeUndefined();expect(()=>registryExecute(name).execute(grouped,{...(name==='text'?registryText:registryShape),layerId:group.id} as any)).toThrow(/目标图层/)
+ expect(group.kind).toBe('group');expect(()=>registryExecute(name).execute(grouped,{...(name==='text'?registryText:registryShape),layerId:group.id} as any)).toThrow(/目标图层/)
 })
 it.each([{color:42},{endColor:42},{selection:{rect:{x:0,y:0,width:1,height:1}}},{strokeColor:42},{hidden:'false'},{fillEnabled:1},{scaleStroke:0},{dashArray:42},{strokeLineCap:'invalid'},{strokeLineJoin:'invalid'}])('rejects registry shape malformed persisted styles and selection: %j',patch=>{
  expect(()=>registryExecute('shape').execute(twoLayers(),{...registryShape,...patch} as any)).toThrow()

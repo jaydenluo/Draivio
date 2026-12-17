@@ -1,0 +1,35 @@
+{
+  "summary": "自动理解保留助手选择，同时恢复图片模型、尺寸与数量设置；纯智能操作仍只显示助手",
+  "status": "ready_for_review",
+  "changedFiles": [
+    "src/creation/AIComposer.tsx",
+    "src/creation/AssistantPicker.test.tsx",
+    "src/creation/AutoIntentTrial.test.tsx",
+    "src/styles/model-picker.css",
+    "docs/superpowers/plans/2026-11-19-shared-assistant-picker.md"
+  ],
+  "tests": [
+    {
+      "command": "npm test -- --run src/creation/AssistantPicker.test.tsx src/creation/AutoIntentTrial.test.tsx src/creation/AIComposerModes.test.tsx src/creation/ComposerPreferences.test.tsx src/creation/ComposerPopover.test.tsx src/creation/ModelSourcePicker.test.tsx src/creation/AIComposer.remote.test.tsx src/creation/ImageGeneration.test.tsx src/creation/OutputFormatPicker.test.tsx --maxWorkers=1 --reporter=json --outputFile=/tmp/draivio-auto-parameters-final-tests.json",
+      "exitCode": 0,
+      "passed": 77,
+      "failed": 0,
+      "files": 8,
+      "note": "OutputFormatPicker.test.tsx 不存在，实际执行其余8文件；比例与分辨率操作由新增回归覆盖。"
+    },
+    {
+      "command": "npm run build",
+      "exitCode": 0,
+      "note": "保留既有大包/无效动态导入警告"
+    },
+    {
+      "command": "git diff --check -- src/creation/AIComposer.tsx src/creation/AssistantPicker.test.tsx src/creation/AutoIntentTrial.test.tsx src/styles/model-picker.css",
+      "exitCode": 0
+    }
+  ],
+  "remainingIssues": [
+    "未做本轮浏览器视觉验收或原生平台验证",
+    "未发送真实付费模型请求"
+  ],
+  "published": false
+}

@@ -1,0 +1,78 @@
+{
+  "platform": "macOS-26.5.2-arm64-arm-64bit",
+  "architecture": "arm64",
+  "developmentDependency": "Homebrew libvips; not a portable build",
+  "binaryDynamicLinks": "/tmp/draivio-engine-spike:\n\t/opt/homebrew/opt/vips/lib/libvips.42.dylib (compatibility version 63.0.0, current version 63.7.0)\n\t/opt/homebrew/opt/glib/lib/libgio-2.0.0.dylib (compatibility version 9001.0.0, current version 9001.1.0)\n\t/opt/homebrew/opt/glib/lib/libgobject-2.0.0.dylib (compatibility version 9001.0.0, current version 9001.1.0)\n\t/opt/homebrew/opt/glib/lib/libglib-2.0.0.dylib (compatibility version 9001.0.0, current version 9001.1.0)\n\t/opt/homebrew/opt/gettext/lib/libintl.8.dylib (compatibility version 13.0.0, current version 13.6.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n",
+  "vipsDynamicLinks": "/opt/homebrew/lib/libvips.42.dylib:\n\t/opt/homebrew/opt/vips/lib/libvips.42.dylib (compatibility version 63.0.0, current version 63.7.0)\n\t/opt/homebrew/opt/glib/lib/libglib-2.0.0.dylib (compatibility version 9001.0.0, current version 9001.1.0)\n\t/opt/homebrew/opt/gettext/lib/libintl.8.dylib (compatibility version 13.0.0, current version 13.6.0)\n\t/opt/homebrew/opt/glib/lib/libgio-2.0.0.dylib (compatibility version 9001.0.0, current version 9001.1.0)\n\t/opt/homebrew/opt/glib/lib/libgobject-2.0.0.dylib (compatibility version 9001.0.0, current version 9001.1.0)\n\t/opt/homebrew/opt/glib/lib/libgmodule-2.0.0.dylib (compatibility version 9001.0.0, current version 9001.1.0)\n\t/usr/lib/libexpat.1.dylib (compatibility version 7.0.0, current version 8.0.0)\n\t/usr/lib/libz.1.dylib (compatibility version 1.0.0, current version 1.2.12)\n\t/opt/homebrew/opt/libarchive/lib/libarchive.13.dylib (compatibility version 22.0.0, current version 22.11.0)\n\t/opt/homebrew/opt/fftw/lib/libfftw3.3.dylib (compatibility version 11.0.0, current version 11.11.0)\n\t/opt/homebrew/opt/cfitsio/lib/libcfitsio.10.dylib (compatibility version 10.0.0, current version 4.7.0)\n\t/opt/homebrew/opt/libimagequant/lib/libimagequant.0.4.dylib (compatibility version 0.4.0, current version 0.4.1)\n\t/opt/homebrew/opt/cgif/lib/libcgif.0.dylib (compatibility version 0.0.0, current version 0.0.0)\n\t/opt/homebrew/opt/libexif/lib/libexif.12.dylib (compatibility version 16.0.0, current version 16.4.0)\n\t/opt/homebrew/opt/mozjpeg/lib/libjpeg.62.dylib (compatibility version 62.0.0, current version 62.3.0)\n\t/opt/homebrew/opt/libultrahdr/lib/libuhdr.2.dylib (compatibility version 2.0.0, current version 2.0.2)\n\t/opt/homebrew/opt/libpng/lib/libpng16.16.dylib (compatibility version 76.0.0, current version 76.0.0)\n\t/opt/homebrew/opt/webp/lib/libwebp.7.dylib (compatibility version 10.0.0, current version 10.0.0)\n\t/opt/homebrew/opt/webp/lib/libwebpmux.3.dylib (compatibility version 5.0.0, current version 5.2.0)\n\t/opt/homebrew/opt/webp/lib/libwebpdemux.2.dylib (compatibility version 3.0.0, current version 3.17.0)\n\t/opt/homebrew/opt/pango/lib/libpangocairo-1.0.0.dylib (compatibility version 5801.0.0, current version 5801.2.0)\n\t/opt/homebrew/opt/pango/lib/libpango-1.0.0.dylib (compatibility version 5801.0.0, current version 5801.2.0)\n\t/opt/homebrew/opt/cairo/lib/libcairo.2.dylib (compatibility version 1.0.0, current version 1.18.6)\n\t/opt/homebrew/opt/pango/lib/libpangoft2-1.0.0.dylib (compatibility version 5801.0.0, current version 5801.2.0)\n\t/opt/homebrew/opt/fontconfig/lib/libfontconfig.1.dylib (compatibility version 18.0.0, current version 18.0.0)\n\t/opt/homebrew/opt/libtiff/lib/libtiff.6.dylib (compatibility version 10.0.0, current version 10.0.0)\n\t/opt/homebrew/opt/librsvg/lib/librsvg-2.2.dylib (compatibility version 2.0.0, current version 2.0.0)\n\t/opt/homebrew/opt/libmatio/lib/libmatio.14.dylib (compatibility version 16.0.0, current version 16.0.0)\n\t/opt/homebrew/opt/little-cms2/lib/liblcms2.2.dylib (compatibility version 3.0.0, current version 3.19.0)\n\t/opt/homebrew/opt/openexr/lib/libOpenEXR-3_5.34.dylib (compatibility version 34.0.0, current version 34.3.5)\n\t/opt/homebrew/opt/libraw/lib/libraw_r.25.dylib (compatibility version 26.0.0, current version 26.0.0)\n\t/opt/homebrew/opt/openjpeg/lib/libopenjp2.7.dylib (compatibility version 7.0.0, current version 2.5.4)\n\t/opt/homebrew/opt/highway/lib/libhwy.1.dylib (compatibility version 1.0.0, current version 1.4.0)\n\t/usr/lib/libSystem.B.dylib (compatibility version 1.0.0, current version 1356.0.0)\n",
+  "formulaLicenses": [
+    {
+      "name": "vips",
+      "formulaStableVersion": "8.18.7",
+      "installedVersions": [
+        "8.18.7_1"
+      ],
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "name": "mozjpeg",
+      "formulaStableVersion": "4.1.5",
+      "installedVersions": [
+        "4.1.5"
+      ],
+      "license": "IJG AND Zlib AND BSD-3-Clause"
+    },
+    {
+      "name": "libpng",
+      "formulaStableVersion": "1.6.59",
+      "installedVersions": [
+        "1.6.54",
+        "1.6.59"
+      ],
+      "license": "libpng-2.0"
+    },
+    {
+      "name": "libtiff",
+      "formulaStableVersion": "4.7.2",
+      "installedVersions": [
+        "4.7.1",
+        "4.7.2"
+      ],
+      "license": "libtiff"
+    },
+    {
+      "name": "little-cms2",
+      "formulaStableVersion": "2.20",
+      "installedVersions": [
+        "2.17",
+        "2.20"
+      ],
+      "license": "MIT"
+    },
+    {
+      "name": "glib",
+      "formulaStableVersion": "2.90.1",
+      "installedVersions": [
+        "2.86.3",
+        "2.90.1"
+      ],
+      "license": "LGPL-2.1-or-later"
+    },
+    {
+      "name": "gettext",
+      "formulaStableVersion": "1.0",
+      "installedVersions": [
+        "0.26_1",
+        "1.0"
+      ],
+      "license": "GPL-3.0-or-later AND LGPL-2.1-or-later"
+    }
+  ],
+  "releaseEvidence": {
+    "cleanMachine": "not_run",
+    "macosSignedNotarizedApp": "not_run",
+    "windows": "not_run",
+    "linux": "not_run",
+    "tauriWebViewResourceScheme": "not_run"
+  },
+  "licenseReview": "Selected formula licenses only; not a complete transitive attribution/SBOM or LGPL compliance approval"
+}

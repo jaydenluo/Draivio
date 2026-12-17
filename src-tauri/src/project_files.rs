@@ -70,6 +70,15 @@ pub fn register(state: &ProjectFiles, path: PathBuf) -> Result<(String, String),
     Ok((token, name))
 }
 fn read_project(path: &Path, token: String, service: &ImageAssets) -> Result<ProjectFile, String> {
+    if is_psd(path) {
+        return Ok(ProjectFile {
+            token,
+            name: name(path),
+            contents: None,
+            container: None,
+            schema_version: 0,
+        });
+    }
     if project_container::is_container(path)? {
         let owner = format!("open:{}:{}", token, new_token());
         let store = service.project_store();
@@ -127,6 +136,33 @@ impl FileReader {
         Ok(())
     }
 }
+pub fn is_picture(path: &Path) -> bool {
+    path.extension().is_some_and(|ext| ["png", "jpg", "jpeg", "webp"].iter().any(|suffix| ext.eq_ignore_ascii_case(suffix)))
+}
+
+#[tauri::command]
+pub async fn pick_document_files(state: tauri::State<'_, ProjectFiles>) -> Result<Vec<(String, String)>, String> {
+    let paths = tauri::async_runtime::spawn_blocking(|| {
+        rfd::FileDialog::new()
+            .add_filter("Draivio、PSD 和图片", &["draivio", "psd", "png", "jpg", "jpeg", "webp"])
+            .pick_files().unwrap_or_default()
+    }).await.map_err(|_| "文件选择失败")?;
+    paths.into_iter().map(|path| register(&state, path)).collect()
+}
+
+#[tauri::command]
+pub async fn read_picture_file(state: tauri::State<'_, ProjectFiles>, token: String) -> Result<tauri::ipc::Response, String> {
+    let path = lookup(&state, &token)?;
+    if !is_picture(&path) { return Err("请选择 PNG、JPEG 或 WebP 图片".into()); }
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut bytes = Vec::new();
+        std::fs::File::open(path).map_err(|_| "无法打开图片")?.take(MAX_FILE_BYTES + 1)
+            .read_to_end(&mut bytes).map_err(|_| "无法读取图片")?;
+        if bytes.len() as u64 > MAX_FILE_BYTES { return Err("图片超过 64 MiB，请使用导入图片".into()); }
+        Ok(tauri::ipc::Response::new(bytes))
+    }).await.map_err(|_| "图片读取任务失败")?
+}
+
 #[tauri::command]
 pub async fn open_project_file(
     state: tauri::State<'_, ProjectFiles>,
@@ -134,7 +170,7 @@ pub async fn open_project_file(
 ) -> Result<Option<ProjectFile>, String> {
     let path = tauri::async_runtime::spawn_blocking(|| {
         rfd::FileDialog::new()
-            .add_filter("Draivio 项目", &["draivio"])
+            .add_filter("Draivio 项目和 Photoshop PSD", &["draivio", "psd"])
             .pick_file()
     })
     .await
@@ -292,4 +328,67 @@ mod tests {
         assert!(atomic_save(&dir.path().join("missing/art.draivio"), "bad").is_err());
         assert_eq!(std::fs::read_to_string(&path).unwrap(), "new");
     }
+}
+
+fn is_psd(path: &Path) -> bool {
+    path.extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("psd"))
+}
+
+#[tauri::command]
+pub async fn read_psd_file(
+    state: tauri::State<'_, ProjectFiles>,
+    token: String,
+) -> Result<tauri::ipc::Response, String> {
+    let path = lookup(&state, &token)?;
+    if !is_psd(&path) {
+        return Err("请选择 PSD 文件".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let file = std::fs::File::open(path).map_err(|_| "无法读取 PSD 文件")?;
+        let mut bytes = Vec::new();
+        file.take(MAX_FILE_BYTES + 1)
+            .read_to_end(&mut bytes)
+            .map_err(|_| "无法读取 PSD 文件")?;
+        if bytes.len() as u64 > MAX_FILE_BYTES {
+            return Err("PSD 超过 64 MiB".into());
+        }
+        Ok(tauri::ipc::Response::new(bytes))
+    })
+    .await
+    .map_err(|_| "PSD 读取失败")?
+}
+
+#[tauri::command]
+pub async fn save_psd_file(request: tauri::ipc::Request<'_>) -> Result<bool, String> {
+    let tauri::ipc::InvokeBody::Raw(bytes) = request.body() else {
+        return Err("PSD 导出数据无效".into());
+    };
+    if bytes.len() as u64 > MAX_FILE_BYTES || !bytes.starts_with(b"8BPS") {
+        return Err("PSD 导出数据无效或超过 64 MiB".into());
+    }
+    let bytes = bytes.clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        let Some(mut path) = rfd::FileDialog::new()
+            .add_filter("Photoshop PSD", &["psd"])
+            .set_file_name("draivio-canvas.psd")
+            .save_file()
+        else {
+            return Ok(false);
+        };
+        if path.extension().is_none() {
+            path.set_extension("psd");
+        }
+        if !is_psd(&path) {
+            return Err("PSD 导出文件名必须使用 .psd 后缀".into());
+        }
+        let parent = path.parent().ok_or("保存位置无效")?;
+        let mut file = tempfile::NamedTempFile::new_in(parent).map_err(|_| "无法创建 PSD 文件")?;
+        file.write_all(&bytes).map_err(|_| "PSD 写入失败")?;
+        file.as_file().sync_all().map_err(|_| "PSD 写入失败")?;
+        file.persist(path).map_err(|_| "无法保存 PSD 文件")?;
+        Ok(true)
+    })
+    .await
+    .map_err(|_| "PSD 保存失败")?
 }

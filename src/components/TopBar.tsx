@@ -1,3 +1,4 @@
+import { ToolWorkspaceContent } from './ToolWorkspace'
 import { SoftwareSettings } from './SoftwareSettings'
 import { ApplicationMenu } from '../commands/ApplicationMenu'
 import { ShortcutSettings } from '../commands/ShortcutSettings'
@@ -25,8 +26,7 @@ import { ExportDialog } from "../render/ExportDialog";
 import { BatchDialog } from "./BatchDialog";
 import { decontaminateFringe } from "../masks/refineMask";
 import { ArtboardControls } from "../document/ArtboardControls";
-import { isTauri } from "@tauri-apps/api/core";
-import { AppVersionLabel, WindowControls } from "./WindowControls";
+import { AppTitleBar } from "./AppTitleBar";
 
 export function TopBar({ compact = false }: { compact?: boolean } = {}) {
   useShortcutVersion()
@@ -151,39 +151,21 @@ export function TopBar({ compact = false }: { compact?: boolean } = {}) {
     window.addEventListener('keydown',keyboard)
     return()=>{window.removeEventListener(COMMAND_EVENT,onCommand);window.removeEventListener('keydown',keyboard)}
   },[state,dispatch])
-  const isDesktopRuntime =
-    isTauri() &&
-    typeof window !== "undefined" &&
-    "__TAURI_INTERNALS__" in window;
-  const usesNativeMacControls =
-    isDesktopRuntime &&
-    /Macintosh|Mac OS X/.test(
-      typeof navigator === "undefined" ? "" : navigator.userAgent,
-    );
   return (
     <>
       {shortcutsOpen ? <ShortcutSettings onClose={()=>setShortcutsOpen(false)} /> : null}
       {creativeToolsOpen ? <CreativeTools onClose={closeCreativeTools} /> : null}
-      <header
-        className={`topbar app-titlebar${usesNativeMacControls ? " app-titlebar-macos" : ""}`}
-        data-tauri-drag-region={isDesktopRuntime ? "deep" : undefined}
-      >
-        <div className="brand app-titlebar-brand">
-          <span className="brand-mark app-titlebar-mark" aria-hidden="true" />
-          <span className="app-titlebar-wordmark">Draivio</span>
-          <span className="app-titlebar-name">AI 图片创作</span>
-          <AppVersionLabel isDesktopRuntime={isDesktopRuntime} />
-        </div>
+      <AppTitleBar>
         <div className="app-titlebar-content">
           <ApplicationMenu compact={compact} onCommand={runCommand} disabled={id => id === 'undo' ? !state.undoStack.length : id === 'redo' ? !state.redoStack.length : false} />
           <div className="quick-actions" ref={moreToolsRoot} tabIndex={-1} role="toolbar" aria-label="快捷操作">
             <ProjectFileControl compact />
-            <button type="button" className="top-button quick-action-secondary" aria-label="撤销" title={`撤销 ${formatShortcut(shortcutFor('undo'))}`} disabled={!state.undoStack.length} onClick={()=>runCommand('undo')}>撤销</button>
-            <button type="button" className="top-button quick-action-secondary" aria-label="重做" title={`重做 ${formatShortcut(shortcutFor('redo'))}`} disabled={!state.redoStack.length} onClick={()=>runCommand('redo')}>重做</button>
+            <button type="button" className="top-button quick-action-secondary" aria-label="撤销" title={`撤销${state.undoStack.at(-1)?.operation ?? ""} ${formatShortcut(shortcutFor('undo'))}`} disabled={!state.undoStack.length} onClick={()=>runCommand('undo')}>撤销</button>
+            <button type="button" className="top-button quick-action-secondary" aria-label="重做" title={`重做${state.redoStack.at(-1)?.operation ?? ""} ${formatShortcut(shortcutFor('redo'))}`} disabled={!state.redoStack.length} onClick={()=>runCommand('redo')}>重做</button>
             <button type="button" className="top-button" title={`导出 ${formatShortcut(shortcutFor('export'))}`} onClick={()=>runCommand('export')}>导出</button>
           </div>
           <div hidden><RawControls /><DocumentSizeControl /></div>
-          {moreToolsOpen ? <AnchoredWindow anchor={moreToolsRoot} title="画板管理" width={640} onClose={closeMoreTools} className="topbar-tools-panel"><div className="topbar-tools-content"><ArtboardControls /></div></AnchoredWindow> : null}
+          {moreToolsOpen ? <ToolWorkspaceContent><ArtboardControls onClose={() => { closeMoreTools(); moreToolsRoot.current?.focus() }} /></ToolWorkspaceContent> : null}
           <div className="top-actions">
             <button
               className="balance top-button"
@@ -306,7 +288,6 @@ export function TopBar({ compact = false }: { compact?: boolean } = {}) {
             </div>
           </div>
         </div>
-        <WindowControls />
         <span className="sr-only">当前缩放 {state.zoom}%</span>
         {settingsOpen ? (
           <ServiceSourceSettings onClose={closeSettings} />
@@ -321,7 +302,7 @@ export function TopBar({ compact = false }: { compact?: boolean } = {}) {
           />
         ) : null}
         {loginOpen ? <CloudAccountDialog onClose={closeLogin} /> : null}
-      </header>
+      </AppTitleBar>
       {cmykOpen ? <CmykDialog onClose={() => setCmykOpen(false)} /> : null}
       {softProofOpen ? (
         <SoftProofDialog onClose={() => setSoftProofOpen(false)} />
@@ -344,8 +325,12 @@ export function TopBar({ compact = false }: { compact?: boolean } = {}) {
         colorProfile={state.colorManagement.profile}
         open={exportOpen}
         svgSource={exportSource}
-        documentWidth={state.documentWidth}
-        documentHeight={state.documentHeight}
+        exportPsd={async () => {
+          const { saveLayeredPsd } = await import('../render/psdExport')
+          return saveLayeredPsd(state)
+        }}
+        documentWidth={Math.max(1, Math.round(state.documentWidth * (state.cropRect?.width ?? 100) / 100))}
+        documentHeight={Math.max(1, Math.round(state.documentHeight * (state.cropRect?.height ?? 100) / 100))}
         hasSelection={state.selectionVisible}
         selectionWidth={Math.max(
           1,

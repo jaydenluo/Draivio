@@ -1,22 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { readComposerImage, type ComposerImage } from './composerImage'
-import { readComposerPreferences, saveComposerPreferences } from './composerPreferences'
 import type { ImageEditTarget } from './imageEditTarget'
 
-type ManualMode = 'generate' | 'edit' | 'smart' | 'auto'
-function savedMode(): ManualMode {
-  const mode = readComposerPreferences().creationMode
-  return mode === 'edit' || mode === 'generate' || mode === 'smart' ? mode : 'auto'
-}
 const ComposerDraftContext = createContext<{
   reference: ComposerImage | null
   imageError: string
   readingImage: boolean
-  manualMode: ManualMode
   editTarget: ImageEditTarget
   setEditTarget: (target:ImageEditTarget)=>void
-  setManualMode: (mode: ManualMode) => void
-  preferMode: (mode: ManualMode) => void
   addImage: (file?: File) => Promise<void>
   removeImage: () => void
   useResultImage: (image:ComposerImage)=>void
@@ -28,7 +19,6 @@ export function ComposerDraftProvider({ documentId, children }: { documentId: st
   const [reference, setReference] = useState<ComposerImage | null>(null)
   const [imageError, setImageError] = useState('')
   const [readingImage, setReadingImage] = useState(false)
-  const [manualMode, setManualMode] = useState<ManualMode>(savedMode)
   const [editTarget,setEditTarget]=useState<ImageEditTarget>('auto')
   const epoch = useRef(0)
   const removeImage = useCallback(() => {
@@ -40,7 +30,6 @@ export function ComposerDraftProvider({ documentId, children }: { documentId: st
   }, [])
   useEffect(() => {
     removeImage()
-    setManualMode(savedMode())
     setEditTarget('auto')
     return () => { epoch.current++ }
   }, [documentId, removeImage])
@@ -58,12 +47,8 @@ export function ComposerDraftProvider({ documentId, children }: { documentId: st
       if (epoch.current === ticket) setReadingImage(false)
     }
   }
-  const preferMode = (mode: ManualMode) => {
-    setManualMode(mode)
-    saveComposerPreferences({ creationMode: mode })
-  }
-  const useResultImage=(image:ComposerImage)=>{epoch.current++;setReference(image);setImageError('');setReadingImage(false);setManualMode('edit');setEditTarget('upload')}
-  return <ComposerDraftContext.Provider value={{ reference, imageError, readingImage, manualMode, setManualMode, preferMode, editTarget,setEditTarget, addImage, removeImage,useResultImage }}>{children}</ComposerDraftContext.Provider>
+  const useResultImage=(image:ComposerImage)=>{epoch.current++;setReference(image);setImageError('');setReadingImage(false);setEditTarget('upload')}
+  return <ComposerDraftContext.Provider value={{ reference, imageError, readingImage, editTarget,setEditTarget, addImage, removeImage,useResultImage }}>{children}</ComposerDraftContext.Provider>
 }
 
 export function useComposerDraft() {

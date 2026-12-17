@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../../test/chooseDropdownOption'
 import {fireEvent,render,screen,waitFor,act} from '@testing-library/react'
 import {it,expect} from 'vitest'
 import {EditorProvider,useEditor,snapshot,type EditorState,type EditorAction} from '../../state/editor'
@@ -14,8 +15,8 @@ it('creates backing text layers, preserves original source/object identity and a
  const existingText=current!.canvasTexts.find(text=>text.id===oldText.id)!
  const before=snapshot(current!),original=current!.layers.find(layer=>layer.id==='art')!,undo=current!.undoStack.length
  fireEvent.change(screen.getByLabelText('海报标题'),{target:{value:'独特长中文标题'}})
- fireEvent.change(screen.getByLabelText('海报原图'),{target:{value:'art'}})
- fireEvent.change(screen.getByLabelText('海报商标'),{target:{value:'original'}})
+ chooseDropdownOption(screen.getByLabelText('海报原图'), 'art')
+ chooseDropdownOption(screen.getByLabelText('海报商标'), 'original')
  previewApply()
  expect(current!.canvasTexts).toContainEqual(existingText)
  const added=current!.canvasTexts.filter(text=>text.id!==oldText.id)
@@ -34,7 +35,7 @@ it('creates backing text layers, preserves original source/object identity and a
 })
 
 it('repeated application keeps previous text, source layers and IDs unique in a valid saved project',async()=>{
- mount();fireEvent.change(screen.getByLabelText('海报原图'),{target:{value:'art'}});previewApply()
+ mount();chooseDropdownOption(screen.getByLabelText('海报原图'), 'art');previewApply()
  const previous=current!.canvasTexts.map(text=>({...text}))
  fireEvent.click(screen.getByText('海报排版'));fireEvent.change(screen.getByLabelText('海报标题'),{target:{value:'第二次标题'}});previewApply()
  for(const text of previous)expect(current!.canvasTexts).toContainEqual(text)
@@ -63,7 +64,7 @@ it('imports local logo images through a file picker and protects their original 
  mount();const source='iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aWQAAAABJRU5ErkJggg=='
  const file=new File([Uint8Array.from(atob(source),char=>char.charCodeAt(0))],'商标.png',{type:'image/png'})
  fireEvent.change(screen.getByLabelText('导入海报商标'),{target:{files:[file]}})
- await waitFor(()=>expect(screen.getByLabelText('海报商标')).not.toHaveValue(''))
+ await waitFor(()=>expect(screen.getByLabelText('海报商标')).not.toHaveProperty('value', ''))
  previewApply()
  const logo=current!.layers.find(layer=>layer.posterProtection?.reason==='logo-protected')!
  expect(logo.source).toBe(`data:image/png;base64,${source}`);expect(logo.locked).toBe(true)

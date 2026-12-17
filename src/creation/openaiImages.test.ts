@@ -38,3 +38,14 @@ test('surfaces structured image quota exhaustion', async () => {
  vi.spyOn(globalThis,'fetch').mockResolvedValue(new Response(JSON.stringify({error:{code:'insufficient_quota'}}),{status:402}))
  await expect(generateOpenAIImages(connection,{model:'m',prompt:'x',count:1,size:'1024x1024',options:{sendSize:true,quality:'omit',multiImage:'single'},intent:'generate'} as any)).rejects.toThrow('额度不足')
 })
+
+test.each([
+ ['MODEL_RATE_LIMITED', '云端网关请求频率达到上限', true],
+ ['PROVIDER_RATE_LIMITED', '上游图片供应商暂时限流', true],
+ ['MODEL_DAILY_CREDIT_LIMIT_REACHED', '已达到每日积分上限', false],
+ ['insufficient_quota', '额度不足', false],
+])('describes the specific 429 reason for %s', async (code, reason, retryable) => {
+ vi.spyOn(globalThis, 'fetch').mockResolvedValue(new Response(JSON.stringify({ error: { code } }), { status: 429 }))
+ await expect(generateOpenAIImages(connection, { model: 'image', prompt: 'draw', count: 1, size: 'auto', options }))
+   .rejects.toMatchObject({ message: expect.stringContaining(reason), retryable })
+})

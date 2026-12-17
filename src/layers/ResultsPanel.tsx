@@ -1,3 +1,4 @@
+import { SelectField } from '../ui/SelectField'
 import {createPortal} from 'react-dom'
 import {useEffect,useRef,useState} from 'react'
 import {Checkbox} from '../ui/Checkbox'
@@ -48,7 +49,7 @@ export function ResultsPanel(){
  return <section className="inspector-panel results-panel" role="region" aria-label="AI 结果">
   <PanelHeader title="AI 结果"><small className="panel-header-caption">{filtered.length} 张</small></PanelHeader>
   <div className="result-library-tabs" role="tablist" aria-label="图片来源"><button role="tab" aria-selected={scope==='current'} onClick={()=>selectScope('current')}>当前作品</button><button role="tab" aria-selected={scope==='library'} onClick={()=>selectScope('library')}>本地作品库</button></div>
-  <div className="results-toolbar">{scope==='current'?<button disabled={selected.length<2} onClick={()=>setPreviewIds(selected)}>比较 {selected.length}/4</button>:<span className="result-library-hint">原图仅保存在本机</span>}<select aria-label="筛选 AI 结果" value={filter} onChange={e=>{setFilter(e.target.value);setLimit(24)}}><option value="all">全部图片</option><option value="favorite">已收藏</option><option value="adopted">已采用</option><option value="unused">未采用</option></select></div>
+  <div className="results-toolbar">{scope==='current'?<button disabled={selected.length<2} onClick={()=>setPreviewIds(selected)}>比较 {selected.length}/4</button>:<span className="result-library-hint">原图仅保存在本机</span>}<SelectField aria-label="筛选 AI 结果" value={filter} onValueChange={value => {setFilter(value);setLimit(24)}}><option value="all">全部图片</option><option value="favorite">已收藏</option><option value="adopted">已采用</option><option value="unused">未采用</option></SelectField></div>
   {state.aiRecovery&&scope==='current'?<p role="status">上次 {state.aiRecovery.model||'AI'} 任务已中断，远端结果未知。已下载结果可离线编辑；请先检查供应商记录，不会自动重发。</p>:null}
   {error?<p role="alert">{error} <button onClick={()=>setRefresh(v=>v+1)}>重试</button></p>:null}
   {loading&&!library.length?<p className="inspector-empty" role="status">正在读取本地图片…</p>:null}

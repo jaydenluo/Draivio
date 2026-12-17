@@ -1,0 +1,153 @@
+{
+  "status": "ready_for_review",
+  "gitBase": "8455b704e305be877d363234162a4b3754dd262f",
+  "tests": {
+    "passed": 184,
+    "failed": 0,
+    "exitCode": 0,
+    "files": [
+      {
+        "path": "src/components/ToolOptionsBar.test.tsx",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "path": "src/document/groupTransforms.test.tsx",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "path": "src/document/projectFormat.test.ts",
+        "passed": 17,
+        "failed": 0
+      },
+      {
+        "path": "src/document/smartObjects.test.ts",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasDocumentText.test.tsx",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasLiveMovement.test.tsx",
+        "passed": 16,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasObjectTools.test.tsx",
+        "passed": 10,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasRotation.test.tsx",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasScene.smartObjects.test.tsx",
+        "passed": 5,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasScene.test.tsx",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasSnapping.test.tsx",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasTextTool.test.tsx",
+        "passed": 24,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasTextTransform.test.tsx",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/CanvasViewport.test.tsx",
+        "passed": 4,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/TextObject.layout.test.tsx",
+        "passed": 7,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/TextObject.test.tsx",
+        "passed": 9,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/TransformOverlay.nested.test.tsx",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/TransformOverlay.pointer.test.tsx",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/TransformOverlay.test.tsx",
+        "passed": 8,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/moveTargets.test.ts",
+        "passed": 12,
+        "failed": 0
+      },
+      {
+        "path": "src/canvas/useRasterHitTest.test.tsx",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "path": "src/state/editor.test.tsx",
+        "passed": 1,
+        "failed": 0
+      },
+      {
+        "path": "src/state/editor.text.test.ts",
+        "passed": 3,
+        "failed": 0
+      },
+      {
+        "path": "src/state/layerHierarchy.test.ts",
+        "passed": 2,
+        "failed": 0
+      },
+      {
+        "path": "src/state/layerWorkspace.test.ts",
+        "passed": 15,
+        "failed": 0
+      }
+    ]
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0
+  },
+  "browser": {
+    "verified": [
+      "同层两个形状分别移动",
+      "Shift 多选后一同移动",
+      "一次撤销恢复两个对象"
+    ],
+    "screenshot": "docs/verification/2026-11-18-select-move-targets.png"
+  },
+  "remainingIssues": [
+    "栅格图片中已经合成的文字和物体仍是一个图片对象",
+    "外部图片像素不可读取时，命中降级为矩形范围",
+    "尚未验证 Windows/macOS Tauri 原生运行时；本轮为浏览器验证与前端构建"
+  ]
+}

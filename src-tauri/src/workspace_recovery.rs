@@ -7,6 +7,7 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 use tauri::{Manager, State};
+const MAX_PROJECT_BYTES: usize = 64 * 1024 * 1024;
 static NEXT: AtomicU64 = AtomicU64::new(1);
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(rename_all = "camelCase")]
@@ -40,24 +41,37 @@ fn path(root: &Path, id: &str) -> PathBuf {
 }
 #[tauri::command]
 pub fn recovery_write(state: State<'_, RecoveryState>, entry: RecoveryEntry) -> Result<(), String> {
+    write_entry(&root(&state)?, &entry)
+}
+fn write_entry(root: &Path, entry: &RecoveryEntry) -> Result<(), String> {
     safe(&entry.document_id)?;
-    if entry.project.as_bytes().len() > 8 * 1024 * 1024 || entry.revision.is_empty() || entry.revision.len() > 256 {
+    if entry.project.len() > MAX_PROJECT_BYTES
+        || entry.revision.is_empty()
+        || entry.revision.len() > 256
+    {
         return Err("恢复清单超过限制".into());
     }
-    let root = root(&state)?;
-    fs::create_dir_all(&root).map_err(|_| "恢复存储不可用".to_string())?;
+    fs::create_dir_all(root).map_err(|_| "恢复存储不可用".to_string())?;
     let tmp = root.join(format!(
         ".{}.{}.tmp",
         entry.document_id,
         NEXT.fetch_add(1, Ordering::Relaxed)
     ));
-    let bytes = serde_json::to_vec(&entry).map_err(|_| "恢复清单无效".to_string())?;
-    fs::write(&tmp, &bytes).map_err(|_| "恢复清单写入失败，原副本已保留".to_string())?;
-    let f = fs::File::open(&tmp).map_err(|_| "恢复清单持久化失败".to_string())?;
-    f.sync_all().map_err(|_| "恢复清单持久化失败".to_string())?;
-    fs::rename(&tmp, path(&root, &entry.document_id))
-        .map_err(|_| "恢复清单替换失败，原副本已保留".to_string())?;
-    fs::File::open(&root)
+    let bytes = serde_json::to_vec(entry).map_err(|_| "恢复清单无效".to_string())?;
+    let write = (|| {
+        fs::write(&tmp, &bytes).map_err(|_| "恢复清单写入失败，原副本已保留")?;
+        fs::File::open(&tmp)
+            .and_then(|file| file.sync_all())
+            .map_err(|_| "恢复清单持久化失败")?;
+        fs::rename(&tmp, path(root, &entry.document_id))
+            .map_err(|_| "恢复清单替换失败，原副本已保留")
+    })();
+    if let Err(error) = write {
+        let _ = fs::remove_file(tmp);
+        return Err(error.to_string());
+    }
+    #[cfg(unix)]
+    fs::File::open(root)
         .and_then(|f| f.sync_all())
         .map_err(|_| "恢复清单目录持久化未确认".to_string())?;
     Ok(())
@@ -69,13 +83,20 @@ pub fn recovery_list(state: State<'_, RecoveryState>) -> Result<Vec<RecoveryEntr
     let entries = fs::read_dir(root).map_err(|_| "恢复存储不可用".to_string())?;
     for e in entries {
         let e = e.map_err(|_| "恢复清单损坏，请重试".to_string())?;
-            if e.path().extension().and_then(|x| x.to_str()) != Some("manifest") {
-                continue;
-            }
-            let bytes = fs::read(e.path()).map_err(|_| "恢复清单损坏，请重试".to_string())?;
-            let v = serde_json::from_slice::<RecoveryEntry>(&bytes).map_err(|_| "恢复清单损坏，请重试".to_string())?;
-            if safe(&v.document_id).is_err() || v.project.as_bytes().len() > 8 * 1024 * 1024 || v.revision.is_empty() || v.revision.len() > 256 { return Err("恢复清单损坏，请重试".into()); }
-            out.push(v);
+        if e.path().extension().and_then(|x| x.to_str()) != Some("manifest") {
+            continue;
+        }
+        let bytes = fs::read(e.path()).map_err(|_| "恢复清单损坏，请重试".to_string())?;
+        let v = serde_json::from_slice::<RecoveryEntry>(&bytes)
+            .map_err(|_| "恢复清单损坏，请重试".to_string())?;
+        if safe(&v.document_id).is_err()
+            || v.project.len() > MAX_PROJECT_BYTES
+            || v.revision.is_empty()
+            || v.revision.len() > 256
+        {
+            return Err("恢复清单损坏，请重试".into());
+        }
+        out.push(v);
     }
     out.sort_by_key(|v| std::cmp::Reverse(v.saved_at));
     Ok(out)
@@ -110,5 +131,24 @@ mod tests {
     fn rejects_path_ids() {
         assert!(safe("../x").is_err());
         assert!(safe("doc").is_ok())
+    }
+
+    #[test]
+    fn replaces_a_large_recovery_copy_at_the_same_path() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut entry = RecoveryEntry {
+            document_id: "document".into(),
+            revision: "first".into(),
+            saved_at: 1,
+            project: "x".repeat(9 * 1024 * 1024),
+        };
+        write_entry(directory.path(), &entry).unwrap();
+        entry.revision = "updated".into();
+        write_entry(directory.path(), &entry).unwrap();
+        let bytes = fs::read(path(directory.path(), "document")).unwrap();
+        let stored: RecoveryEntry = serde_json::from_slice(&bytes).unwrap();
+        assert_eq!(stored.revision, entry.revision);
+        assert_eq!(stored.project, entry.project);
+        assert_eq!(fs::read_dir(directory.path()).unwrap().count(), 1);
     }
 }

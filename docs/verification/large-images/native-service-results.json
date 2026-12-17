@@ -1,0 +1,71 @@
+{
+  "taskId": "1c4c0a93-e0a5-46b0-a848-4c6e6159509f",
+  "protocolVersion": 1,
+  "platform": "macOS arm64 developer machine",
+  "runtime": {
+    "protocolVersion": 1,
+    "workingSampleType": "u8",
+    "formats": [
+      "jpeg",
+      "png",
+      "tiff"
+    ],
+    "runtimeVersion": "8.18.7",
+    "decodersAvailable": true
+  },
+  "status": "partial_implementation_with_blocked_acceptance",
+  "checks": [
+    {
+      "command": "npm run image-worker:build",
+      "result": "built native C11/libvips helper"
+    },
+    {
+      "command": "node --test src-tauri/image-worker/tests/worker.test.mjs",
+      "result": "6 passed, 0 failed; includes Display P3 no-resize RGBA-to-sRGB oracle and Pillow cache oracle"
+    },
+    {
+      "command": "npx vitest run src/assets/imageAssetClient.test.ts",
+      "result": "8 passed, 0 failed"
+    },
+    {
+      "command": "npm run build:desktop",
+      "result": "built successfully; existing chunk/dynamic import warnings"
+    },
+    {
+      "command": "cargo test --manifest-path src-tauri/Cargo.toml",
+      "result": "final confirmed run 46 passed, 0 failed",
+      "exitCode": 0
+    },
+    {
+      "command": "vibeplan check",
+      "result": "passed; project rules refresh difference is pre-existing",
+      "exitCode": 0
+    }
+  ],
+  "recordedIntermediateFailures": [
+    {
+      "command": "cargo test --manifest-path src-tauri/Cargo.toml",
+      "result": "45 passed, 1 failed; existing cloud_account local HTTP response expected402 actual502. Isolated exact rerun passed; final full rerun passed."
+    },
+    {
+      "command": "cargo test --manifest-path src-tauri/Cargo.toml",
+      "exitCode": 101,
+      "result": "45 passed, 1 failed; new window/probe regression had a 1s assumed startup window shorter than real capabilities deadline. Replaced with checked probe/task completion handshake and diagnostic join; isolated and final full checks passed."
+    }
+  ],
+  "criterionEvidence": {
+    "a2e96841-100a-480c-a5db-55f4d75f9318": "Actual JPEG/PNG/TIFF native metadata, preview and lossless cache; native picker command, opaque IDs and bounded metadata; actual desktop picker/WebView interaction not_run.",
+    "fdc6b671-fb89-45bc-bbff-fd219cf4f31d": "Unique per-import session directories, lease/revision tests; separate bounded streaming original copy with SHA-256; durable document reference binding remains LI05.",
+    "ae004180-1f5f-4d15-ad6f-daa616f27b72": "Actual subprocess cancel/deadline, mid-job SIGKILL and next-job recovery, source size mutation, preserved-mtime same-length mutation, disposal during real probe and stale publication suppression. Unix source handle+ctime protection; Windows equivalence not_run.",
+    "b3f59176-3e21-41e3-8e15-af1007cb25bc": "Registered async Tauri protocol, actual published PNG/range binary reads, forged token/revision/disposed lease and traversal rejection tests. Platform URL from Tauri convert_file_src. Actual WebView/CSP loading not_run; current CSP null."
+  },
+  "notRunOrIncomplete": [
+    "Actual native picker interaction and WebView image/fetch on macOS, Windows and Linux",
+    "Self-contained runtime relocation, clean-machine execution, signing, minimum codec build and license/SBOM verification (LI19)",
+    "Hard RSS budget, scratch peak quota/reservation and disk-space preflight",
+    "LODs/typed working regions and composed export belong to later tasks",
+    "Persistent immutable original/RasterRef/document lifecycle (LI05); current service continues validating external source even after original copy",
+    "P3 oracle uses no resampling; alpha resizing edge cases/all EXIF orientations remain unverified"
+  ],
+  "evidenceFile": "docs/verification/large-images/native-service-verification.txt"
+}

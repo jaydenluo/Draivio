@@ -1,0 +1,232 @@
+{
+  "date": "2026-11-18",
+  "projectUrl": "https://vibeplan.szxinjin.cn/projects/c3263908-e8c1-47ed-ad80-f822e5a73a8f",
+  "verified": true,
+  "verification": "create-plan --approve exited 0, mode=created, verified=true; CLI performed cloud relationship readback",
+  "count": 20,
+  "childCount": 19,
+  "hardDependencyCount": 12,
+  "manifestSha256": "699ba7dc176eb5d91dc123b1e24306b6fe3d798e62add427a3e3d0e3e80af6d8",
+  "parentPlanUploaded": true,
+  "parentVersion": 2,
+  "acceptanceMode": "none (inherited, no override)",
+  "additionalVerification": "Optional full task:list reread timed out after 100 seconds; no mutation was retried; built-in relationship verification had already passed.",
+  "businessTests": "not_run (task creation only)",
+  "remainingCreationIssues": [],
+  "tasks": [
+    {
+      "key": "LI",
+      "id": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "title": "超大图片快速打开、可靠编辑与原尺寸交付",
+      "parentId": null,
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 58,
+      "dueDate": null
+    },
+    {
+      "key": "LI01",
+      "id": "54a56705-0232-4108-8b01-bf1d25b31b22",
+      "title": "大图样本、性能基线与现有工具能力清单",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 2,
+      "dueDate": null
+    },
+    {
+      "key": "LI02",
+      "id": "e6735cf2-be32-4693-b3b4-6cb7276af7d0",
+      "title": "原生图像引擎、资源协议与跨平台技术验证",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI03",
+      "id": "1c4c0a93-e0a5-46b0-a848-4c6e6159509f",
+      "title": "原生图片资源服务与可取消工作进程",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI04",
+      "id": "cc4adfa3-6f6b-4ffd-83b6-653ae694437c",
+      "title": "图片导入提速与浏览器兼容",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 2,
+      "dueDate": null
+    },
+    {
+      "key": "LI05",
+      "id": "96916ad0-7726-4289-83d5-34f6cf91ad38",
+      "title": "持久原件资源库、引用与安全回收",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI06",
+      "id": "19a79239-d46c-46d8-bd27-80eb39dd2473",
+      "title": "v4二进制项目容器与旧项目迁移",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 4,
+      "dueDate": null
+    },
+    {
+      "key": "LI07",
+      "id": "b5354dc0-f0a7-43b4-a2e9-b537da44f855",
+      "title": "大图恢复日志、脏标记和内容版本",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 2,
+      "dueDate": null
+    },
+    {
+      "key": "LI08",
+      "id": "6ee8d29c-fda1-4df5-8570-9f9c115cae25",
+      "title": "无损图块缓存、多级图像与磁盘预算",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI09",
+      "id": "54f8461b-ae65-47ce-8275-57e7655c742a",
+      "title": "视口图块调度、大图缩放与文档能力校验",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI10",
+      "id": "dbebc0e2-cb8a-4bd8-af64-ca9c766e7107",
+      "title": "区域场景合成与图层、蒙版、文字矢量兼容",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 4,
+      "dueDate": null
+    },
+    {
+      "key": "LI11",
+      "id": "3fdb9078-98de-4903-9aa9-74e331f89cbd",
+      "title": "区域像素访问、图块事务与撤销重做",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI12",
+      "id": "68eaa3af-c9f8-45e2-878d-d6710908d4ab",
+      "title": "吸管、画笔、橡皮、仿制和涂抹区域适配",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI13",
+      "id": "a48f734a-7880-4b84-9370-a4e7b0f020c2",
+      "title": "选区、魔棒、填充和裁剪的跨块适配",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI14",
+      "id": "f6087a78-f34f-4802-b777-4689d608c27b",
+      "title": "调整、滤镜、图层样式和全局统计分块适配",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 4,
+      "dueDate": null
+    },
+    {
+      "key": "LI15",
+      "id": "fa2ad5ea-badd-4ab1-b171-06968c120db9",
+      "title": "合并、智能对象、软打样与源消费者兼容",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 4,
+      "dueDate": null
+    },
+    {
+      "key": "LI16",
+      "id": "34f7d4b9-b730-41ac-a063-53ec685bd9c8",
+      "title": "AI、OCR、修复和超分的区域资源接入",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI17",
+      "id": "c5503408-2cfa-42bc-9c6f-175a6efc3370",
+      "title": "原尺寸分块导出与原生流式编码",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [],
+      "status": "backlog",
+      "estimate": 4,
+      "dueDate": null
+    },
+    {
+      "key": "LI18",
+      "id": "6ee036b6-df78-4cd5-b092-217f0c282123",
+      "title": "全流程性能、资源压力与故障回归验收",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [
+        "cc4adfa3-6f6b-4ffd-83b6-653ae694437c",
+        "19a79239-d46c-46d8-bd27-80eb39dd2473",
+        "b5354dc0-f0a7-43b4-a2e9-b537da44f855",
+        "54f8461b-ae65-47ce-8275-57e7655c742a",
+        "dbebc0e2-cb8a-4bd8-af64-ca9c766e7107",
+        "68eaa3af-c9f8-45e2-878d-d6710908d4ab",
+        "a48f734a-7880-4b84-9370-a4e7b0f020c2",
+        "f6087a78-f34f-4802-b777-4689d608c27b",
+        "fa2ad5ea-badd-4ab1-b171-06968c120db9",
+        "34f7d4b9-b730-41ac-a063-53ec685bd9c8",
+        "c5503408-2cfa-42bc-9c6f-175a6efc3370"
+      ],
+      "status": "backlog",
+      "estimate": 3,
+      "dueDate": null
+    },
+    {
+      "key": "LI19",
+      "id": "0567b3e3-eb0e-4420-a67e-05bbeadd0e1a",
+      "title": "干净机器打包、平台分发与发布能力说明",
+      "parentId": "b1ba8ecd-e929-4442-a6cb-70e1a11ab33d",
+      "dependsOn": [
+        "6ee036b6-df78-4cd5-b092-217f0c282123"
+      ],
+      "status": "backlog",
+      "estimate": 2,
+      "dueDate": null
+    }
+  ]
+}

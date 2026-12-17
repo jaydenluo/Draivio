@@ -33,7 +33,7 @@ export function ObjectTransformOverlay({shape,width,height,zoom,toPoint,onPrevie
    let handle=g.handle
    if(g.basis.flipX)handle=handle.replace(/[we]/g,c=>c==='w'?'e':'w')
    if(g.basis.flipY)handle=handle.replace(/[ns]/g,c=>c==='n'?'s':'n')
-   const to=resizeTransformRect(r,handle,delta,g.basis.rotation??0,event.shiftKey,width/height)
+   const to=resizeTransformRect(r,handle,delta,g.basis.rotation??0,!event.shiftKey,width/height,false,event.altKey)
    next=resizeShape(g.basis,to)
    if(g.basis.scaleStroke!==false){const factor=Math.sqrt((r.width?to.width/r.width:1)*(r.height?to.height/r.height:1));next.strokeWidth=g.basis.strokeWidth*factor}
   }

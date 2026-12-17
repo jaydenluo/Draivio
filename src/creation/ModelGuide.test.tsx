@@ -20,6 +20,7 @@ test('opens a sourced model guide and explains that strength is not universal', 
 
 test('Escape closes only the guide, restores focus and preserves the prompt and selection', () => {
   setup(); drawTestSelection()
+  fireEvent.click(screen.getByLabelText('展开 AI 对话框'))
   const input = screen.getByRole('textbox', { name: 'AI 操作' })
   fireEvent.change(input, { target: { value: '保留我的描述' } })
   const trigger = screen.getByRole('button', { name: '查看模型与参数指南' })

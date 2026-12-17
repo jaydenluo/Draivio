@@ -1,3 +1,5 @@
+import { ToolWorkspaceProvider } from '../components/ToolWorkspace'
+import { MAX_CANVAS_ZOOM, MIN_CANVAS_ZOOM } from '../canvas/viewportFit'
 import type { GenerationMetadata } from '../creation/generationMetadata'
 import { useCloudModelDefaults } from '../account/useCloudModelDefaults'
 import {resultSizeLabel} from '../creation/resultImage'
@@ -8,7 +10,7 @@ import { layerStyleUnavailableReason } from '../layers/layerStyleCapability'
 import { LayerStyleEditorProvider } from '../layers/LayerStyleEditor'
 import { SmartFilterEditorProvider } from '../layers/SmartFilterEditor'
 import { groupSelectedLayers, placeLayer, type LayerPlacement } from '../layers/layerPanelModel'
-import { translateMoveTargets, type MoveTarget } from '../canvas/moveTargets'
+import { validMoveTargets, layerTarget, translateMoveTargets, type MoveTarget } from '../canvas/moveTargets'
 import type { ProductRecord } from '../ai/recipes/product'
 import type { AIRecovery } from '../ai/persistence/editRecord'
 import type { CmykRaster } from '../color/cmykRaster'
@@ -30,6 +32,7 @@ import { applyLayerMerge, ungroupLayers, type MergeResult } from '../document/gr
 import { contextCanCommit } from '../ai/context/editorContext'
 import type { EditorRequestContext } from '../ai/context/editorContext'
 import { deleteLayerTrees, layerSubtreeIds, duplicateLayerTree, effectiveLayerState, layerWriteIsLocked, layerParentId } from './layerHierarchy'
+import type { FloatingSelection, RasterBounds } from '../canvas/selectionPixelMove'
 import { layerWorldPixelMatrix } from '../canvas/layerWorldMatrix'
 import { selectionToLayer } from '../canvas/layerCoordinates'
 import { dimensionError, resizedDocument, layerPixelScale, type DocumentAnchor } from '../document/documentGeometry'
@@ -76,12 +79,12 @@ export type LayerAdjustments = { brightness: number; contrast: number; saturatio
 export const neutralAdjustments: LayerAdjustments = { brightness: 0, contrast: 0, saturation: 0, temperature: 0, sharpness: 0, blur: 0, shadows: 0, highlights: 0, exposureEV: 0, curves: defaultCurves(), levels: defaultLevels(), hsl: defaultHsl(), colorBalance: defaultColorBalance() }
 export type AIResultStatus = 'loading' | 'success' | 'partial-failure' | 'error'
 export type AIResult = { generationMetadata?: GenerationMetadata; id: string; source?: string; thumbnail?: string; prompt: string; model: string; provider: string; size: string; createdAt: string; status: AIResultStatus; favorite: boolean; adopted: boolean; error?: string; request?: AIOperation }
-export type Layer = { rasterRef?: RasterReference; sourceOffset?: { x: number; y: number }; posterProtection?: { reason: 'logo-protected' | 'source-protected'; sourceLayerId: string }; productRecipe?: ProductRecord; warpRecipe?: WarpRecipe; sourceInterpolation?: 'nearest'; highPrecision?: PrecisionAsset; rawSource?: RawSourceRecord; maskedCompositeSourceIds?: string[]; maskedCompositeBackground?: boolean; smartFilters?: SmartFilterChain; effects?: LayerEffects; smartObject?: SmartObjectInstance; contentFill?: FillMetadata & { sampling: 'automatic' | 'manual'; sourceRevision: string; sourceLayerId: string }; clipBaseId?: string; mergeBatchId?: string; inputProfile?: { bytes: number[]; checksum: string; policy: 'preserve' | 'assign' }; documentSpace?: boolean; preserveSourceAlpha?: boolean; repairCoverage?: string; repairSourceIds?: string[]; contentWidth?: number; contentHeight?: number; source?: string; thumbnail?: string; transform?: TransformDraft; aiOperation?: AIOperation; id: string; name: string; className: string; kind?: 'image' | 'text' | 'shape' | 'group' | 'mask' | 'adjustment' | 'ai-result'; textObjectId?: string; visible: boolean; locked?: boolean; opacity: number; blendMode: string; groupId?: string; children?: string[]; collapsed?: boolean; adjustments?: LayerAdjustments }
+export type Layer = { rasterRef?: RasterReference; rasterBounds?: RasterBounds; sourceOffset?: { x: number; y: number }; posterProtection?: { reason: 'logo-protected' | 'source-protected'; sourceLayerId: string }; productRecipe?: ProductRecord; warpRecipe?: WarpRecipe; sourceInterpolation?: 'nearest'; highPrecision?: PrecisionAsset; rawSource?: RawSourceRecord; maskedCompositeSourceIds?: string[]; maskedCompositeBackground?: boolean; smartFilters?: SmartFilterChain; effects?: LayerEffects; smartObject?: SmartObjectInstance; contentFill?: FillMetadata & { sampling: 'automatic' | 'manual'; sourceRevision: string; sourceLayerId: string }; clipBaseId?: string; mergeBatchId?: string; inputProfile?: { bytes: number[]; checksum: string; policy: 'preserve' | 'assign' }; documentSpace?: boolean; preserveSourceAlpha?: boolean; repairCoverage?: string; repairSourceIds?: string[]; contentWidth?: number; contentHeight?: number; source?: string; thumbnail?: string; transform?: TransformDraft; aiOperation?: AIOperation; id: string; name: string; className: string; kind?: 'image' | 'text' | 'shape' | 'group' | 'mask' | 'adjustment' | 'ai-result'; textObjectId?: string; visible: boolean; locked?: boolean; opacity: number; blendMode: string; groupId?: string; children?: string[]; collapsed?: boolean; adjustments?: LayerAdjustments }
 export type CanvasStroke = { id: string; x: number; y: number; size: number; color: string }
 export type CanvasText = { id: string; x: number; y: number; text: string }
 export type { SelectionRect } from '../canvas/selectionGeometry'
-type EditorSnapshot = Pick<EditorState, 'colorModel' | 'cmykRaster' | 'aiRecovery' | 'savedRecipes' | 'conversationRuns' | 'pixelFormat' | 'documentWidth' | 'documentHeight' | 'documentBackground' | 'colorManagement' | 'proofSettings' | 'guideSettings' | 'layers' | 'smartObjectSources' | 'selectedCanvasTargets' | 'selectedLayerId' | 'selectedLayerIds' | 'aiResults' | 'history' | 'selectedHistoryId' | 'selectionVisible' | 'selection' | 'selectionRect' | 'prompt' | 'composerMode' | 'composerSourceId' | 'composerParameters' | 'brushStrokes' | 'canvasTexts' | 'canvasShapes' | 'layerMasks' | 'cropRect' | 'sceneOrder' | 'adjustmentPresets' | 'artboards' | 'activeArtboardId'>
-export type EditorState = { rasterPreviewOnly?: boolean; selectedCanvasTargets?: MoveTarget[]; aiRecovery?: AIRecovery; colorModel?: 'rgb' | 'cmyk'; cmykRaster?: CmykRaster; savedRecipes?: SavedRecipe[]; conversationRuns?: ConversationRun[]; pixelFormat: PixelFormat; curvePreviewOffLayerId?: string; colorManagement: ColorManagementSettings; proofSettings: SoftProofSettings; guideSettings: GuideSettings; documentWidth: number; documentHeight: number; documentBackground: string; activeTool: Tool; activeToolGroup: ToolGroupId; activeToolId: ToolId; recentToolByGroup: Record<ToolGroupId, ToolId>; toolOptions: ToolOptions; inspectorTab: InspectorTab; selectionVisible: boolean; selection: Selection; selectionRect: SelectionRect; zoom: number; selectedHistoryId: string; history: HistoryItem[]; historyTab: HistoryTab; historyCollapsed: boolean; isGenerating: boolean; prompt: string; composerMode: ComposerMode; composerPlacement: ComposerPlacement; composerMinimized: boolean; composerSourceId: ModelSourceId; composerParameters: ComposerParameters; layers: Layer[]; smartObjectSources: Record<string, SmartObjectSource>; selectedLayerId: string; selectedLayerIds: string[]; aiResults: AIResult[]; notice: string | null; brushColor: string; backgroundColor?: string; recentColors: string[]; brushStrokes: BrushStroke[]; canvasTexts: CanvasTextObject[]; canvasShapes: CanvasShape[]; layerMasks: Record<string, LayerMask>; cropRect: SelectionRect | null; canvasRotation: number; sceneOrder: string[]; adjustmentPresets: Array<Record<string, unknown>>; canvasOffset: { x: number; y: number }; artboards: Artboard[]; activeArtboardId: string | null; undoStack: EditorSnapshot[]; redoStack: EditorSnapshot[] }
+type EditorSnapshot = { solo?: EditorState['solo']; operation?: string; floatingSelection?: FloatingSelection } & Pick<EditorState, 'colorModel' | 'cmykRaster' | 'aiRecovery' | 'savedRecipes' | 'conversationRuns' | 'pixelFormat' | 'documentWidth' | 'documentHeight' | 'documentBackground' | 'colorManagement' | 'proofSettings' | 'guideSettings' | 'layers' | 'smartObjectSources' | 'selectedCanvasTargets' | 'selectedLayerId' | 'selectedLayerIds' | 'aiResults' | 'history' | 'selectedHistoryId' | 'selectionVisible' | 'selection' | 'selectionRect' | 'prompt' | 'composerMode' | 'composerSourceId' | 'composerParameters' | 'brushStrokes' | 'canvasTexts' | 'canvasShapes' | 'layerMasks' | 'cropRect' | 'sceneOrder' | 'adjustmentPresets' | 'artboards' | 'activeArtboardId'>
+export type EditorState = { solo?: {id:string; visible:string[]}; floatingSelection?: FloatingSelection; rasterPreviewOnly?: boolean; selectedCanvasTargets?: MoveTarget[]; aiRecovery?: AIRecovery; colorModel?: 'rgb' | 'cmyk'; cmykRaster?: CmykRaster; savedRecipes?: SavedRecipe[]; conversationRuns?: ConversationRun[]; pixelFormat: PixelFormat; curvePreviewOffLayerId?: string; colorManagement: ColorManagementSettings; proofSettings: SoftProofSettings; guideSettings: GuideSettings; documentWidth: number; documentHeight: number; documentBackground: string; activeTool: Tool; activeToolGroup: ToolGroupId; activeToolId: ToolId; recentToolByGroup: Record<ToolGroupId, ToolId>; toolOptions: ToolOptions; inspectorTab: InspectorTab; selectionVisible: boolean; selection: Selection; selectionRect: SelectionRect; zoom: number; selectedHistoryId: string; history: HistoryItem[]; historyTab: HistoryTab; historyCollapsed: boolean; isGenerating: boolean; prompt: string; composerMode: ComposerMode; composerPlacement: ComposerPlacement; composerMinimized: boolean; composerSourceId: ModelSourceId; composerParameters: ComposerParameters; layers: Layer[]; smartObjectSources: Record<string, SmartObjectSource>; selectedLayerId: string; selectedLayerIds: string[]; aiResults: AIResult[]; notice: string | null; brushColor: string; backgroundColor?: string; recentColors: string[]; brushStrokes: BrushStroke[]; canvasTexts: CanvasTextObject[]; canvasShapes: CanvasShape[]; layerMasks: Record<string, LayerMask>; cropRect: SelectionRect | null; canvasRotation: number; sceneOrder: string[]; adjustmentPresets: Array<Record<string, unknown>>; canvasOffset: { x: number; y: number }; artboards: Artboard[]; activeArtboardId: string | null; undoStack: EditorSnapshot[]; redoStack: EditorSnapshot[] }
 export type EditorAction = {type:'import-raster-reference';id:string;name:string;rasterRef:RasterReference;width:number;height:number} | {type:'apply-raw';id:string;name:string;record:RawSourceRecord;asset:PrecisionAsset;preview:string;expectedState:EditorState;replace:boolean} | {type:'import-precision-image';id:string;name:string;asset:PrecisionAsset;preview:string} | {type:'set-precision-resource';id:string;asset:PrecisionAsset;preview:string;expectedAsset:PrecisionAsset} | { type: 'set-smart-filters'; id: string; chain: SmartFilterChain; expectedLayer?: Layer; expectedSourceRevision?: number }
   | { type: 'set-layer-warp'; id: string; recipe: WarpRecipe } | {type:'set-layer-effects';id:string;effects:LayerEffects;expectedEffects?:LayerEffects|null}
   | { type: 'convert-to-smart-object'; id: string }
@@ -105,8 +108,8 @@ export type EditorAction = {type:'import-raster-reference';id:string;name:string
   | { type: 'clear-submitted-prompt'; prompt: string }
   | { type: 'set-generating'; value: boolean }
   | { type: 'append-history'; item: HistoryItem }
-  | { type: 'append-ai-result'; id: string; request: AIOperation; image: string; index: number }
-  | { type: 'add-ai-result'; result: AIResult }
+  | { type: 'append-ai-result'; id: string; request: AIOperation; image: string; index: number; placement?: { rect: SelectionRect; width: number; height: number; placeholder?: Layer } }
+  | { type: 'add-ai-result'; result: AIResult; applyToCanvas?: boolean }
   | { type: 'toggle-ai-result-favorite'; id: string }
   | { type: 'adopt-ai-result-as-layer'; id: string }
   | { type: 'adopt-outpaint-result'; id: string }
@@ -116,6 +119,7 @@ export type EditorAction = {type:'import-raster-reference';id:string;name:string
   | { type: 'set-zoom'; zoom: number }
   | { type: 'set-selection-visible'; visible: boolean }
   | { type: 'clear-selection' }
+  | { type: 'reselect' }
   | { type: 'set-selection-rect'; rect: SelectionRect }
   | { type: 'commit-selection'; selection: Selection }
   | { type: 'invert-selection' }
@@ -145,8 +149,9 @@ export type EditorAction = {type:'import-raster-reference';id:string;name:string
   | { type: 'toggle-layer-selection'; id: string }
   | { type: 'batch-toggle-layer'; ids: string[]; property: 'visible' | 'locked' }
   | { type: 'batch-delete-layers'; ids: string[] }
-  | { type: 'group-layers'; ids: string[] }
+  | { type: 'group-layers'; ids: string[]; gather?: boolean }
   | { type: 'toggle-group'; id: string }
+  | { type: 'solo-layer'; id: string }
   | { type: 'toggle-layer'; id: string }
   | { type: 'set-layer-opacity'; id: string; opacity: number }
   | { type: 'create-clipping' | 'release-clipping'; id: string }
@@ -175,7 +180,7 @@ export type EditorAction = {type:'import-raster-reference';id:string;name:string
   | { type: 'add-stroke'; stroke: CanvasStroke }
   | { type: 'remove-stroke'; id: string }
   | { type: 'add-canvas-text'; text: CanvasText }
-  | { type: 'create-text-layer'; object: CanvasTextObject }
+  | { type: 'create-text-layer'; object: CanvasTextObject; placement?: 'top' }
   | { type: 'set-canvas-offset'; x: number; y: number }
   | { type: 'set-brush-color'; color: string }
   | { type: 'set-background-color'; color: string }
@@ -192,14 +197,18 @@ export type EditorAction = {type:'import-raster-reference';id:string;name:string
   | { type: 'invert-mask' }
   | { type: 'clear-mask' }
   | { type: 'apply-mask' }
-  | { type: 'move-canvas-targets'; targets: MoveTarget[]; delta: { x: number; y: number } }
+  | { type: 'move-canvas-targets'; duplicate?: boolean; targets: MoveTarget[]; delta: { x: number; y: number } }
   | { type: 'commit-layer-transform'; layerId: string; transform: TransformDraft }
   | { type: 'commit-crop'; rect: SelectionRect }
   | { type: 'set-canvas-rotation'; rotation: number }
-  | { type: 'rasterize-layer'; id: string; source: string }
-  | { type: 'add-repair-layer'; preserveSourceAlpha?: boolean; source: string; name: string; baseLayerId: string; baseContentRevision?: string; contentFill?: Layer['contentFill']; baseUndoLength?: number; rootPlacement?: boolean; placementParentId?: string; frontierParentId?: string; repairCoverage?: string; repairSourceIds?: string[] }
+  | { type: 'paint-layer'; id: string; source: string; rasterBounds?: RasterBounds }
+  | { type: 'rasterize-layer'; id: string; source: string; rasterBounds?: RasterBounds }
+  | { type: 'add-repair-layer'; rasterBounds?: RasterBounds; preserveSourceAlpha?: boolean; source: string; name: string; baseLayerId: string; baseContentRevision?: string; contentFill?: Layer['contentFill']; baseUndoLength?: number; rootPlacement?: boolean; placementParentId?: string; frontierParentId?: string; repairCoverage?: string; repairSourceIds?: string[] }
   | { type: 'set-layer-source'; id: string; source: string }
-  | { type: 'import-image'; inputProfile?: Layer['inputProfile']; id: string; name: string; source: string; width?: number; height?: number; autoSize?: boolean }
+  | { type: 'move-selection-pixels'; id: string; source: string; rasterBounds?: RasterBounds; selection: Selection; floatingSelection: FloatingSelection }
+  | { type: 'delete-selection-pixels'; id: string; source: string }
+  | { type: 'import-image'; removal?: { type:'delete-selection-pixels'; id:string; source:string }; inputProfile?: Layer['inputProfile']; rasterBounds?: RasterBounds; id: string; name: string; source: string; width?: number; height?: number; clearSelection?: boolean }
+  | { type: 'apply-document-upscale'; revision: string; expectedGuides: EditorState['guideSettings']; artboardId: string | null; document: Pick<EditorState, 'documentWidth' | 'documentHeight' | 'layers' | 'artboards' | 'guideSettings' | 'smartObjectSources'> }
   | { type: 'resize-document'; width: number; height: number; mode: 'canvas' | 'image'; anchor?: DocumentAnchor; background?: string }
   | { type: 'new-document'; width: number; height: number; background?: string; colorManagement?: ColorManagementSettings }
   | { type: 'add-artboard'; board: Artboard }
@@ -244,7 +253,7 @@ export const initialEditorState: EditorState = {
   history: [
     { id: 'original', label: '原图 · 现在', tone: 'original' }, { id: 'variation-1', label: '文生图 · 1', tone: 'warm' },
     { id: 'variation-2', label: '文生图 · 2', tone: 'violet' }, { id: 'upscale-1', label: '放大 · 1', tone: 'upscale' },
-  ], historyTab: 'operations', historyCollapsed: false, isGenerating: false, prompt: '一张春日黄昏海报，暖色天空，远山和树影，安静、留白、杂志感', composerMode: 'edit', composerPlacement: 'floating', composerMinimized: false, composerSourceId: 'draivio-cloud',
+  ], historyTab: 'operations', historyCollapsed: false, isGenerating: false, prompt: '', composerMode: 'edit', composerPlacement: 'floating', composerMinimized: false, composerSourceId: 'draivio-cloud',
   composerParameters: { model: 'Image Pro', size: '1024 × 1024', ratio: '1:1', count: defaultGenerationCount, strength: '强度 48%' },
   layers: [{ id: 'art', source: 'fixture', name: '春日海报 · 变体 1', className: 'layer-art', visible: true, opacity: 100, blendMode: '正常', adjustments: { ...neutralAdjustments } }, { id: 'original', source: 'fixture', name: '原图', className: 'layer-original', visible: false, opacity: 100, blendMode: '正常', adjustments: { ...neutralAdjustments } }], smartObjectSources: {}, selectedLayerId: 'art', selectedLayerIds: ['art'], aiResults: [], notice: null, brushColor: '#ff765f', backgroundColor: '#ffffff', recentColors: [], brushStrokes: [], canvasTexts: [], canvasShapes: [], layerMasks: {}, cropRect: null, canvasRotation: 0, sceneOrder: [], adjustmentPresets: [], canvasOffset: { x: 0, y: 0 },
   artboards: [{ id: 'board-1', name: '画板 1', x: 0, y: 0, width: 500, height: 625, background: 'transparent', layerIds: ['art', 'original'] }], activeArtboardId: 'board-1', undoStack: [], redoStack: [],
@@ -253,6 +262,43 @@ export const initialEditorState: EditorState = {
 export function snapshot(state: EditorState): EditorSnapshot {
   const { pixelFormat, colorManagement, proofSettings, documentWidth, documentHeight, documentBackground, layers, smartObjectSources, selectedCanvasTargets, selectedLayerId, selectedLayerIds, aiResults, history, selectedHistoryId, selectionVisible, selection, selectionRect, prompt, composerMode, composerSourceId, composerParameters, brushStrokes, canvasTexts, canvasShapes, layerMasks, cropRect, sceneOrder, adjustmentPresets, artboards, activeArtboardId } = state
   return { colorModel: state.colorModel, cmykRaster: state.cmykRaster, aiRecovery: state.aiRecovery, savedRecipes: state.savedRecipes, conversationRuns: state.conversationRuns, pixelFormat, colorManagement, proofSettings, guideSettings: state.guideSettings, documentWidth, documentHeight, documentBackground, layers, smartObjectSources, selectedCanvasTargets, selectedLayerId, selectedLayerIds, aiResults, history, selectedHistoryId, selectionVisible, selection, selectionRect, prompt, composerMode, composerSourceId, composerParameters, brushStrokes, canvasTexts, canvasShapes, layerMasks, cropRect, sceneOrder, adjustmentPresets, artboards, activeArtboardId }
+}
+function historySnapshot(state: EditorState): EditorSnapshot {
+  return { ...snapshot(state), solo:state.solo, floatingSelection: state.floatingSelection }
+}
+
+export function historyLimit() {
+  try {
+    const value = Number(localStorage.getItem('draivio.historyLimit'))
+    if (Number.isInteger(value) && value >= 1 && value <= 500) return value
+  } catch { /* storage disabled */ }
+  return 100
+}
+function operationName(before:EditorState, after:EditorState) {
+  if (before.layers.length < after.layers.length) return '新增图层'
+  if (before.layers.length > after.layers.length) return '删除图层'
+  if (before.brushStrokes !== after.brushStrokes && before.brushStrokes.length !== after.brushStrokes.length) return '笔触'
+  if (before.canvasTexts !== after.canvasTexts && before.canvasTexts.length !== after.canvasTexts.length) return '文字'
+  if (before.canvasShapes !== after.canvasShapes && before.canvasShapes.length !== after.canvasShapes.length) return '形状'
+  if (before.documentWidth!==after.documentWidth || before.documentHeight!==after.documentHeight) return '调整尺寸'
+  if (before.layers.some((l,i)=>l.opacity!==after.layers[i].opacity)) return '图层不透明度'
+  if (before.layers.some((l,i)=>l.visible!==after.layers[i].visible)) return '图层可见性'
+  if (before.layers.some((l,i)=>l.source!==after.layers[i].source)) return '编辑像素'
+  if (before.selection !== after.selection) return '选区'
+  return '编辑图层'
+}
+function boundedHistory(state: EditorState,next:EditorState) {
+  const stack = [...state.undoStack, {...historySnapshot(state),operation:operationName(state,next)}].slice(-historyLimit())
+  const seen = new Set<string>()
+  let bytes = 0
+  for (let i=stack.length-1;i>=0;i--) {
+    const snapshot=stack[i]
+    for (const layer of snapshot.layers) {
+      for (const data of [layer.source,layer.thumbnail]) if(data && !seen.has(data)) { seen.add(data); bytes+=data.length*2 }
+    }
+    if (bytes>256*1024*1024) return stack.slice(Math.min(i+1,stack.length-1))
+  }
+  return stack
 }
 function commit(state: EditorState, next: EditorState): EditorState {
  const layers=releaseInvalidClipping(next.layers)
@@ -264,10 +310,25 @@ function commit(state: EditorState, next: EditorState): EditorState {
  const assigned = new Set(next.artboards.flatMap(board => board.layerIds))
  const singleLegacy = next.artboards.length === 1
  const artboards = next.artboards.map(board => ({ ...board, layerIds: singleLegacy ? [...liveIds] : [...board.layerIds.filter(id => liveIds.has(id)), ...(board.id === next.activeArtboardId ? added.filter(id => !assigned.has(id)) : [])] }))
- return { ...next, layers, artboards, undoStack: [...state.undoStack, snapshot(state)].slice(-30), redoStack: [] }
+ const solo = next.solo && liveIds.has(next.solo.id)
+   ? { ...next.solo, visible: [...next.solo.visible.filter(id=>liveIds.has(id)), ...added.filter(id=>layers.find(l=>l.id===id)?.visible)] }
+   : undefined
+ return { ...next, solo, layers, artboards, undoStack: boundedHistory(state,next), redoStack: [] }
 }
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
+  const next = reduceEditor(state, action)
+  const floating = next.floatingSelection
+  if (!floating || floating !== state.floatingSelection || next === state) return next
+  if (!next.selectionVisible || next.selection.path !== state.selection.path || next.selection.feather !== state.selection.feather ||
+      next.selectedLayerId !== floating.layerId || next.activeArtboardId !== state.activeArtboardId ||
+      next.layers.find(layer => layer.id === floating.layerId) !== state.layers.find(layer => layer.id === floating.layerId)) {
+    return { ...next, floatingSelection: undefined }
+  }
+  return next
+}
+
+function reduceEditor(state: EditorState, action: EditorAction): EditorState {
   // Consuming a submitted draft is UI state, not a canvas edit or undo entry.
   if(action.type==='clear-submitted-prompt')return state.prompt===action.prompt?{...state,prompt:''}:state
   if(state.rasterPreviewOnly && action.type!=='set-notice')return {...state,notice:'此项目当前为只读预览；原件已保留，尚未启用区域编辑与原始精度导出'}
@@ -314,7 +375,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const sourceId = `smart-source-${action.id}-${Date.now()}`
       const source = createSmartObjectSource(layer, sourceId, state)
       const sources = { ...state.smartObjectSources, [sourceId]: source }
-      return commit(state, { ...state, smartObjectSources: sources, sceneOrder: state.sceneOrder.filter(id => !source.document!.sceneOrder.includes(id)), canvasTexts: state.canvasTexts.filter(item => item.layerId !== layer.id), canvasShapes: state.canvasShapes.filter(item => item.layerId !== layer.id), brushStrokes: state.brushStrokes.filter(item => item.layerId !== layer.id), layers: state.layers.map(item => item.id === action.id ? { ...item, sourceOffset: undefined, contentWidth: source.width, contentHeight: source.height, smartObject: { sourceId, linked: true, instanceWidth: source.width, instanceHeight: source.height } } : item), notice: '已转换为智能对象' })
+      return commit(state, { ...state, smartObjectSources: sources, sceneOrder: state.sceneOrder.filter(id => !source.document!.sceneOrder.includes(id)), canvasTexts: state.canvasTexts.filter(item => item.layerId !== layer.id), canvasShapes: state.canvasShapes.filter(item => item.layerId !== layer.id), brushStrokes: state.brushStrokes.filter(item => item.layerId !== layer.id), layers: state.layers.map(item => item.id === action.id ? { ...item, sourceOffset: undefined, rasterBounds: undefined, contentWidth: source.width, contentHeight: source.height, smartObject: { sourceId, linked: true, instanceWidth: source.width, instanceHeight: source.height } } : item), notice: '已转换为智能对象' })
     }
     case 'duplicate-smart-object-independent': {
       const layer = state.layers.find(item => item.id === action.id)
@@ -387,9 +448,12 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const options = { ...state.toolOptions, ...action.options }
       const textColor = typeof action.options.textColor === 'string' && /^#[0-9a-f]{6}$/i.test(action.options.textColor) ? action.options.textColor.toLowerCase() : undefined
       const recentColors = textColor ? rememberColor(state.recentColors, textColor) : state.recentColors
+      if (!['fixedRatio','selectionRatio','selectionMode','feather'].some(key=>key in action.options)) {
+        return {...state,toolOptions:options,recentColors}
+      }
       const ratio = options.fixedRatio === true ? String(options.selectionRatio ?? '1:1').split(':').map(Number) : null
       const mode = ['new', 'add', 'subtract', 'intersect'].includes(String(options.selectionMode)) ? options.selectionMode as Selection['mode'] : state.selection.mode
-      const selection = { ...state.selection, mode, feather: typeof options.feather === 'number' ? Math.min(100, Math.max(0, options.feather)) : state.selection.feather, fixedRatio: ratio && ratio[0] > 0 && ratio[1] > 0 ? ratio[0] / ratio[1] : null }
+      const selection = { ...state.selection, mode, feather: typeof action.options.feather === 'number' && typeof options.feather === 'number' ? Math.min(100, Math.max(0, options.feather)) : state.selection.feather, fixedRatio: ratio && ratio[0] > 0 && ratio[1] > 0 ? ratio[0] / ratio[1] : null }
       const next = { ...state, toolOptions: options, recentColors, selection }
       return selection.feather !== state.selection.feather ? commit(state, next) : next
     }
@@ -411,9 +475,35 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'append-ai-result': {
       if(state.aiResults.some(result=>result.id===action.id)) return state
       const result: AIResult = { id: action.id, source: action.image, thumbnail: action.image, prompt: action.request.prompt, model: action.request.modelCode ?? action.request.parameters.model, provider: action.request.sourceId ?? 'unknown', size: resultSizeLabel(action.image,action.request.parameters.size), createdAt: new Date().toISOString(), status: 'success', favorite: false, adopted: false, request: action.request, generationMetadata: action.request.generationMetadata }
+      if (action.placement) {
+        const { rect, width, height, placeholder } = action.placement
+        const layer: Layer = {
+          id: result.id, kind: 'image', name: `生成图片 ${action.index + 1}`, className: 'layer-art',
+          source: action.image, thumbnail: action.image, contentWidth: width, contentHeight: height,
+          visible: true, opacity: 100, blendMode: '正常', aiOperation: action.request,
+          transform: { kind: 'transform', rect, rotation: 0, flipX: false, flipY: false },
+        }
+        // The initial blank layer makes failed and pending canvases saveable.
+        const removePlaceholder = placeholder && state.layers.includes(placeholder) &&
+          !state.brushStrokes.some(stroke => stroke.layerId === placeholder.id) &&
+          !state.canvasShapes.some(shape => shape.layerId === placeholder.id) &&
+          !state.canvasTexts.some(text => text.layerId === placeholder.id) && !state.layerMasks[placeholder.id]
+        const layers = state.layers.filter(item => !removePlaceholder || item !== placeholder)
+        const activeLayer = layers.some(item => item.id === state.selectedLayerId)
+        const batchId = action.request.generationJob?.batchId
+        const index = layers.findIndex(item => item.aiOperation?.generationJob?.batchId === batchId &&
+          Number(item.aiOperation?.generationJob?.jobId.split(':').at(-1)) > action.index)
+        layers.splice(index < 0 ? layers.length : index, 0, layer)
+        return commit(state, {
+          ...state, layers, aiResults: [{ ...result, adopted: true }, ...state.aiResults],
+          selectedLayerId: activeLayer ? state.selectedLayerId : layer.id,
+          selectedLayerIds: activeLayer ? state.selectedLayerIds.filter(id => !removePlaceholder || id !== placeholder.id) : [layer.id],
+          notice: `第 ${action.index + 1} 张图片已生成`,
+        })
+      }
+      if (action.request.mode === 'edit') return editorReducer(state, { type: 'add-ai-result', result, applyToCanvas: true })
       return { ...state, aiResults: [result, ...state.aiResults], notice: `已收到第 ${action.index + 1} 张候选图片，确认采用后才加入图层` }
     }
-    case 'add-ai-result': return { ...state, aiResults: [action.result, ...state.aiResults], notice: action.result.status === 'error' ? 'AI 结果生成失败' : '已收到 AI 结果' }
     case 'toggle-ai-result-favorite': return commit(state, { ...state, aiResults: state.aiResults.map((result) => result.id === action.id ? { ...result, favorite: !result.favorite } : result) })
     case 'delete-ai-result': return commit(state, { ...state, aiResults: state.aiResults.filter((result) => result.id !== action.id), notice: '已删除 AI 结果' })
     case 'adopt-outpaint-result': {
@@ -429,17 +519,32 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const layer:Layer={id:`expanded-${crypto.randomUUID()}`,name:`生成扩展 · ${e.width} × ${e.height}`,className:'layer-art',kind:'image',source:result.source,thumbnail:result.source,visible:true,opacity:100,blendMode:'正常',documentSpace:true,contentWidth:e.width,contentHeight:e.height,maskedCompositeSourceIds:sourceIds,maskedCompositeBackground:true,aiOperation:result.request}
       return commit(state,{...resized,layers:[layer,...layers],selectedLayerId:layer.id,selectedLayerIds:[layer.id],selectionVisible:false,cropRect:null,aiResults:state.aiResults.map(r=>r.id===result.id?{...r,adopted:true}:r),notice:'已采用扩图快照，画布和内容可一起撤销；原图层保留'})
     }
+    case 'add-ai-result':
     case 'adopt-ai-result-as-layer': {
-      const result = state.aiResults.find((item) => item.id === action.id)
+      const incoming = action.type === 'add-ai-result'
+      const result = incoming ? action.result : state.aiResults.find((item) => item.id === action.id)
+      if (incoming) {
+        if (state.aiResults.some(item => item.id === action.result.id)) return state
+        const received = { ...state, aiResults: [action.result, ...state.aiResults] }
+        if (action.result.status === 'error') return { ...received, notice: 'AI 结果生成失败' }
+        if (!action.applyToCanvas || !action.result.source) return { ...received, notice: '已收到 AI 结果' }
+        const context = action.result.request?.context
+        if (!context || !contextCanCommit(state, context)) {
+          return { ...received, notice: '文档内容已更改，修改结果已保留在 AI 结果中' }
+        }
+      }
       if(result?.request?.outpaint)return {...state,notice:'请使用采用扩图，同时更新画布与内容'}
       if(result?.request?.restoration && (!result.request.context || !contextCanCommit(state,result.request.context)))return {...state,notice:'文档已更改，请重新增强'}
       if (!result || result.status !== 'success' || !result.source) return { ...state, notice: result?.error ?? '该结果暂不可采用' }
       if(result.request?.maskedEdit && (!result.request.context || !contextCanCommit(state,result.request.context))) return {...state,notice:'文档已更改，请重新生成；局部合成不能覆盖新的文档内容'}
+      const edited = result.request?.mode === 'edit'
       const generated=result.request?.mode==='generate' && !result.request?.maskedEdit && !result.request?.restoration
       if(generated && (result.adopted || state.layers.some(layer=>layer.id===result.id)))return {...state,notice:'该生成候选已采用；可撤销采用'}
       if(generated && result.request?.context && !contextCanCommit(state,result.request.context))return {...state,notice:'文档内容已更改，生成候选已过期，请重新生成'}
-      const layer: Layer = { id: generated ? result.id : `layer-${crypto.randomUUID()}`, name: generated ? `生成图片 · ${state.aiResults.indexOf(result)+1}` : `生成结果 · ${state.layers.length + 1}`, className: 'layer-art', visible: true, opacity: 100, blendMode: '正常', source: result.source, thumbnail: result.source, aiOperation: result.request, ...(result.request?.restoration ? {contentWidth:result.request.restoration.width,contentHeight:result.request.restoration.height,transform:state.layers.find(l=>l.id===result.request?.sourceLayerId)?.transform}:{}), ...(result.request?.maskedEdit ? {documentSpace:true,contentWidth:state.documentWidth,contentHeight:state.documentHeight,maskedCompositeSourceIds:state.layers.map(l=>l.id),maskedCompositeBackground:true}:{}), adjustments: generated ? undefined : { ...neutralAdjustments } }
-      return commit(state, { ...state, aiResults: state.aiResults.map((item) => item.id === action.id ? { ...item, adopted: true } : item), layers: [layer, ...state.layers], selectedLayerId: layer.id, selectedLayerIds: [layer.id], notice: result.request?.maskedEdit ? '已新增完整画布合成快照；原图层保留，隐藏或删除快照可恢复' : '已将 AI 结果新增为图层' })
+      const layer: Layer = { id: generated ? result.id : `layer-${crypto.randomUUID()}`, name: generated ? `生成图片 · ${state.aiResults.indexOf(result)+1}` : `${edited ? 'AI 修改' : '生成结果'} · ${state.layers.length + 1}`, className: 'layer-art', visible: true, opacity: 100, blendMode: '正常', source: result.source, thumbnail: result.source, aiOperation: result.request, ...(result.request?.restoration ? {contentWidth:result.request.restoration.width,contentHeight:result.request.restoration.height,transform:state.layers.find(l=>l.id===result.request?.sourceLayerId)?.transform}:{}), ...(result.request?.maskedEdit ? {documentSpace:true,contentWidth:state.documentWidth,contentHeight:state.documentHeight,maskedCompositeSourceIds:state.layers.map(l=>l.id),maskedCompositeBackground:true}:{}), adjustments: generated ? undefined : { ...neutralAdjustments } }
+      const adopted = { ...result, adopted: true }
+      const aiResults = incoming ? [adopted, ...state.aiResults] : state.aiResults.map(item => item.id === result.id ? adopted : item)
+      return commit(state, { ...state, aiResults, layers: [layer, ...state.layers], selectedLayerId: layer.id, selectedLayerIds: [layer.id], notice: result.request?.maskedEdit ? '已新增完整画布合成快照；原图层保留，隐藏或删除快照可恢复' : '已将 AI 结果新增为图层' })
     }
     case 'replace-layer-with-ai-result': {
       const result = state.aiResults.find((item) => item.id === action.resultId)
@@ -464,8 +569,10 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const results: AIResult[] = Array.from({ length: count }, (_, index) => ({ id: `${action.id}-${index + 1}`, prompt: request.prompt, model: request.modelCode ?? request.parameters.model, provider: request.sourceId ?? 'unknown', size: request.parameters.size, createdAt: new Date().toISOString(), status: 'loading', favorite: false, adopted: false, request }))
       return { ...state, aiResults: [...results, ...state.aiResults], isGenerating: false, inspectorTab: 'results', notice: `已创建 ${count} 个 AI 候选占位；没有完成图像时不可采用` }
     }
-    case 'set-zoom': return { ...state, zoom: Math.min(400, Math.max(10, action.zoom)) }
+    case 'set-zoom': return { ...state, zoom: Math.min(MAX_CANVAS_ZOOM, Math.max(MIN_CANVAS_ZOOM, action.zoom)) }
     case 'clear-selection': return state.selectionVisible ? commit(state, { ...state, selectionVisible: false }) : state
+    case 'reselect': return !state.selectionVisible && state.selection.rect.width > 0 && state.selection.rect.height > 0
+      ? commit(state, { ...state, selectionVisible: true }) : state
     case 'set-selection-visible': return { ...state, selectionVisible: action.visible }
     case 'set-selection-rect': return { ...state, selection: createSelection(state.selection.kind, action.rect, state.selection), selectionRect: action.rect, selectionVisible: true }
     case 'commit-selection': return commit(state, { ...state, selection: action.selection, selectionRect: action.selection.rect, selectionVisible: true })
@@ -553,9 +660,19 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       if (skipped) next.notice = `已跳过 ${skipped} 个锁定图层；${next.layers === state.layers ? next.notice ?? '没有可删除图层' : '其余图层已删除'}`
       return next.layers === state.layers ? next : commit(state, next)
     }
-    case 'group-layers': { try { const next=groupSelectedLayers(state,action.ids); return next===state?state:commit(state,next) } catch(e) { return {...state,notice:e instanceof Error?e.message:'编组失败'} } }
-    case 'toggle-group': return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.id ? { ...layer, collapsed: !layer.collapsed } : layer) })
-    case 'toggle-layer': return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.id ? { ...layer, visible: !layer.visible } : layer) })
+    case 'group-layers': { try { const next=groupSelectedLayers(state,action.ids,action.gather); return next===state?state:commit(state,next) } catch(e) { return {...state,notice:e instanceof Error?e.message:'编组失败'} } }
+    case 'toggle-group': return { ...state, layers: state.layers.map((layer) => layer.id === action.id ? { ...layer, collapsed: !layer.collapsed } : layer) }
+    case 'solo-layer': {
+      if (!state.layers.some(l => l.id===action.id) || effectiveLayerState(state.layers,action.id).locked) return state
+      const original = state.solo?.visible ?? state.layers.filter(l=>l.visible).map(l=>l.id)
+      const restore = state.solo?.id === action.id
+      const keep = new Set(layerSubtreeIds(state.layers,action.id).filter(id=>original.includes(id)))
+      let id: string | undefined = action.id
+      while (id) { keep.add(id); id = layerParentId(state.layers,id) }
+      const layers = state.layers.map(l=> effectiveLayerState(state.layers,l.id).locked ? l : {...l,visible:restore ? original.includes(l.id) : keep.has(l.id)})
+      return commit(state,{...state,layers,solo:restore ? undefined : {id:action.id, visible:original}})
+    }
+    case 'toggle-layer': return commit(state, { ...state, solo:undefined, layers: state.layers.map((layer) => layer.id === action.id ? { ...layer, visible: !layer.visible } : layer) })
     case 'set-layer-opacity': return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.id && !layer.locked ? { ...layer, opacity: Math.max(0, Math.min(100, action.opacity)) } : layer) })
     case 'create-clipping': {
       try {const layers=createClipping(state.layers,action.id);return layers===state.layers?state:commit(state,{...state,layers,notice:'已创建剪贴蒙版；基底删除或链断开时释放剪贴'})}
@@ -594,7 +711,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const source = state.layers.find((layer) => layer.id === action.resultId)
       const target = state.layers.find((layer) => layer.id === action.targetId)
       if (!source || !target || target.locked) return { ...state, notice: target?.locked ? '目标图层已锁定' : '找不到结果图层' }
-      return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === target.id ? { ...layer, rasterRef: source.rasterRef, name: source.name, source: source.source, thumbnail: source.thumbnail, transform: source.transform, sourceOffset: source.sourceOffset, aiOperation: source.aiOperation } : layer), selectedLayerId: target.id, notice: '已替换当前图层' })
+      return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === target.id ? { ...layer, rasterRef: source.rasterRef, name: source.name, source: source.source, thumbnail: source.thumbnail, transform: source.transform, sourceOffset: source.sourceOffset, rasterBounds: source.rasterBounds, aiOperation: source.aiOperation } : layer), selectedLayerId: target.id, notice: '已替换当前图层' })
     }
     case 'add-stroke': return state // Legacy point API is replaced by atomic continuous strokes.
     case 'remove-stroke': return commit(state, { ...state, brushStrokes: state.brushStrokes.filter((stroke) => stroke.id !== action.id) })
@@ -603,11 +720,12 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       const object = { ...action.object, layout: action.object.layout ?? 'point', width: action.object.width ?? 160, height: action.object.height ?? Math.max(1, action.object.fontSize * 1.4), lineHeight: action.object.lineHeight ?? 1.4, letterSpacing: action.object.letterSpacing ?? 0 }
       const currentLayer = state.layers.find((item) => item.id === object.layerId)
       if (currentLayer) {
+        if (action.placement === 'top') return { ...state, notice: '无法创建新文字图层，图层 ID 已存在' }
         return commit(state, { ...state, selectedCanvasTargets:[{kind:'text' as const,id:object.id,layerId:object.layerId}], canvasTexts: [...state.canvasTexts, object], sceneOrder: [...state.sceneOrder, object.id], selectedLayerId: currentLayer.id, selectedLayerIds: [currentLayer.id], notice: '已在当前图层添加文字' })
       }
       const layer: Layer = { id: object.layerId, name: object.text.trim() || '文字图层', className: 'layer-text', kind: 'text', textObjectId: object.id, visible: true, opacity: 100, blendMode: '正常', contentWidth: state.documentWidth, contentHeight: state.documentHeight }
-      const index = state.layers.findIndex((item) => item.id === state.selectedLayerId)
-      const layers = index < 0 ? [layer, ...state.layers] : [...state.layers.slice(0, index), layer, ...state.layers.slice(index)]
+      const index = action.placement === 'top' ? 0 : Math.max(0, state.layers.findIndex((item) => item.id === state.selectedLayerId))
+      const layers = [...state.layers.slice(0, index), layer, ...state.layers.slice(index)]
       return commit(state, { ...state, layers, selectedCanvasTargets:[{kind:'text' as const,id:object.id,layerId:object.layerId}], canvasTexts: [...state.canvasTexts, object], sceneOrder: [...state.sceneOrder, object.id], selectedLayerId: layer.id, selectedLayerIds: [layer.id], notice: '已创建文字图层' })
     }
     case 'set-canvas-offset': return { ...state, canvasOffset: { x: action.x, y: action.y } }
@@ -668,7 +786,36 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       if (!mask) return { ...state, notice: '请先绘制蒙版或将选区转为蒙版' }
       return commit(state, { ...state, layerMasks: { ...state.layerMasks, [state.selectedLayerId]: { ...mask, applied: true } }, notice: '已应用蒙版，可撤销恢复' })
     }
-    case 'move-canvas-targets': { const next = translateMoveTargets(state, action.targets, action.delta); return next === state ? state : commit(state, { ...next, notice: '已移动所选内容，可撤销' }) }
+    case 'move-canvas-targets': {
+      if (!action.delta.x && !action.delta.y) return state
+      let basis = state
+      let targets = validMoveTargets(state, action.targets)
+      if (!targets.length) return state
+      if (action.duplicate) {
+        const copies: MoveTarget[] = []
+        for (const target of targets) {
+          if (target.kind === 'layer' || target.kind === 'image') {
+            const next = duplicateLayerTree(basis, target.layerId)
+            if (next === basis) return state
+            basis = next
+            copies.push(layerTarget(next.selectedLayerId))
+          } else {
+            const id = crypto.randomUUID()
+            const copy = <T extends {id:string}>(items:T[]) => [...items, {...items.find(item => item.id === target.id)!, id}]
+            basis = { ...basis, sceneOrder: [...basis.sceneOrder, id],
+              canvasShapes: target.kind === 'shape' ? copy(basis.canvasShapes) : basis.canvasShapes,
+              canvasTexts: target.kind === 'text' ? copy(basis.canvasTexts) : basis.canvasTexts,
+              brushStrokes: target.kind === 'stroke' ? copy(basis.brushStrokes) : basis.brushStrokes }
+            copies.push({ ...target, id })
+          }
+        }
+        targets = copies
+        const ids = [...new Set(copies.map(t => t.layerId))]
+        basis = { ...basis, selectedCanvasTargets: copies, selectedLayerId: ids[0], selectedLayerIds: ids }
+      }
+      const next = translateMoveTargets(basis, targets, action.delta)
+      return next === basis ? state : commit(state, next)
+    }
     case 'commit-layer-transform': return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.layerId && !layer.locked ? { ...layer, transform: action.transform } : layer) })
     case 'set-adjustment-presets': return commit(state, { ...state, adjustmentPresets: action.presets })
     case 'set-smart-filters': {
@@ -693,9 +840,17 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     case 'reset-layer-adjustments': return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.id && !layer.locked ? { ...layer, adjustments: { ...neutralAdjustments } } : layer) })
     case 'commit-crop': return commit(state, { ...state, cropRect: action.rect, selectionVisible: false, notice: '裁剪已应用，可撤销' })
     case 'set-canvas-rotation': return { ...state, canvasRotation: ((action.rotation % 360) + 360) % 360 }
+    case 'paint-layer': {
+      const target = state.layers.find(layer => layer.id === action.id)
+      if (!target?.source || target.rasterRef || target.highPrecision || target.smartObject || target.rawSource ||
+          effectiveLayerState(state.layers, target.id).locked || !effectiveLayerState(state.layers, target.id).visible) return state
+      const layers = state.layers.map(layer => layer === target
+        ? { ...layer, rasterBounds: action.rasterBounds, source: action.source, thumbnail: action.source } : layer)
+      return commit(state, { ...state, layers })
+    }
     case 'rasterize-layer': {
       const layerMasks = { ...state.layerMasks }; delete layerMasks[action.id]
-      return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.id ? { ...layer, rasterRef: undefined, source: action.source, sourceOffset: undefined, transform: undefined, contentWidth: state.documentWidth, contentHeight: state.documentHeight } : layer), layerMasks, brushStrokes: state.brushStrokes.filter((s) => s.layerId !== action.id), canvasTexts: state.canvasTexts.filter((s) => s.layerId !== action.id), canvasShapes: state.canvasShapes.filter((s) => s.layerId !== action.id) })
+      return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.id ? { ...layer, rasterRef: undefined, source: action.source, sourceOffset: undefined, rasterBounds: action.rasterBounds, transform: undefined, contentWidth: state.documentWidth, contentHeight: state.documentHeight } : layer), layerMasks, brushStrokes: state.brushStrokes.filter((s) => s.layerId !== action.id), canvasTexts: state.canvasTexts.filter((s) => s.layerId !== action.id), canvasShapes: state.canvasShapes.filter((s) => s.layerId !== action.id) })
     }
     case 'add-repair-layer': {
       if (action.baseContentRevision !== undefined && action.baseContentRevision !== contentRevision(state)) return { ...state, notice: '文档已更改，已取消过期补洞结果' }
@@ -712,7 +867,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
         ancestorId = layerParentId(state.layers, ancestorId)
       }
       const parentId = action.frontierParentId ?? action.placementParentId ?? (action.rootPlacement ? undefined : layerParentId(state.layers, base.id))
-      const layer: Layer = { id, name: action.name, className: 'layer-repair', visible: true, opacity: 100, blendMode: '正常', source: action.source, contentWidth: state.documentWidth, contentHeight: state.documentHeight, contentFill: action.contentFill, preserveSourceAlpha: action.preserveSourceAlpha, repairCoverage: action.repairCoverage, repairSourceIds: action.repairSourceIds, groupId: parentId, documentSpace: true }
+      const layer: Layer = { id, name: action.name, className: 'layer-repair', visible: true, opacity: 100, blendMode: '正常', source: action.source, rasterBounds: action.rasterBounds, contentWidth: state.documentWidth, contentHeight: state.documentHeight, contentFill: action.contentFill, preserveSourceAlpha: action.preserveSourceAlpha, repairCoverage: action.repairCoverage, repairSourceIds: action.repairSourceIds, groupId: parentId, documentSpace: true }
       let rootBase = base
       if (action.rootPlacement) { const seen = new Set<string>(); let rootParent = layerParentId(state.layers, rootBase.id); while (rootParent && !seen.has(rootParent)) { seen.add(rootParent); rootBase = state.layers.find(item => item.id === rootParent)!; rootParent = layerParentId(state.layers, rootBase.id) } }
       // Root siblings paint in reverse state order. A below-scope crossing a
@@ -737,6 +892,23 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return commit(state, { ...state, layers: [...state.layers.slice(0, insertion), layer, ...state.layers.slice(insertion)].map(item => item.id === parentId && item.children ? { ...item, children: (() => { const at = action.frontierParentId ? 0 : Math.max(0, item.children.indexOf(base.id)); return [...item.children.slice(0, at), id, ...item.children.slice(at)] })() } : item), selectedLayerId: id, selectedLayerIds: [id], history: [...state.history, { id, label: action.name, tone: 'mint' }], selectedHistoryId: id, notice: `${action.name}已创建为独立修复层` })
     }
     case 'set-layer-source': return commit(state, { ...state, layers: state.layers.map((layer) => layer.id === action.id ? { ...layer, rasterRef: undefined, source: action.source } : layer) })
+    case 'move-selection-pixels':
+    case 'delete-selection-pixels': {
+      const layer = state.layers.find(item => item.id === action.id)
+      if (!layer?.source || layer.smartObject || layer.highPrecision || layer.rasterRef || layer.rawSource) return state
+      const floating = state.floatingSelection?.layerId === layer.id ? state.floatingSelection : undefined
+      const rasterBounds = action.type === 'move-selection-pixels' ? action.rasterBounds : floating ? floating.originalBounds : layer.rasterBounds
+      return commit(state, {
+        ...state,
+        layers: state.layers.map(item => item !== layer ? item : {
+          ...item, source: action.source, thumbnail: action.source,
+          rasterBounds,
+        }),
+        ...(action.type === 'move-selection-pixels'
+          ? { selection: action.selection, selectionRect: action.selection.rect, selectionVisible: true, floatingSelection: action.floatingSelection }
+          : { floatingSelection: undefined, notice: '已删除选区内容，可撤销' }),
+      })
+    }
     case 'update-artboard': {
       if (!action.name.trim() || !Number.isFinite(action.x) || !Number.isFinite(action.y)) return { ...state, notice: '画板名称和位置无效' }
       return commit(state, { ...state, artboards: state.artboards.map(board => board.id === action.id ? { ...board, name: action.name.trim(), x: action.x, y: action.y } : board) })
@@ -819,7 +991,7 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
     }
     case 'restore-project': case 'apply-edit-plan': case 'apply-conversation-undo': case 'apply-cmyk-document': {
       const keys = ['pixelFormat', 'colorManagement', 'proofSettings', 'colorModel', 'cmykRaster', 'aiRecovery', 'savedRecipes', 'conversationRuns', 'guideSettings', 'documentWidth', 'documentHeight', 'documentBackground', 'layers', 'smartObjectSources', 'selectedLayerId', 'selectedLayerIds', 'aiResults', 'brushStrokes', 'canvasTexts', 'canvasShapes', 'layerMasks', 'selection', 'selectionRect', 'selectionVisible', 'cropRect', 'sceneOrder', 'prompt', 'composerMode', 'composerSourceId', 'composerParameters', 'artboards', 'activeArtboardId'] as const
-      const next = { ...state }
+      const next = { ...state, floatingSelection: undefined }
       if (action.type === 'restore-project') { next.aiRecovery = action.document.aiRecovery; next.colorModel = action.document.colorModel ?? 'rgb'; next.cmykRaster = action.document.cmykRaster; next.savedRecipes = action.document.savedRecipes ?? []; next.smartObjectSources = action.document.smartObjectSources ?? {}; next.conversationRuns = action.document.conversationRuns ?? []; if (!action.document.artboards?.length) next.artboards = [{ id: 'board-1', name: '画板 1', x: 0, y: 0, width: next.documentWidth, height: next.documentHeight, background: next.documentBackground, layerIds: next.layers.map(layer => layer.id) }] }
       for (const key of keys) if (action.document[key] !== undefined) Object.assign(next, { [key]: action.document[key] })
       if (action.type === 'restore-project' && !action.document.artboards?.length) { next.artboards = [{ id: 'board-1', name: '画板 1', x: 0, y: 0, width: next.documentWidth, height: next.documentHeight, background: next.documentBackground, layerIds: next.layers.map(layer => layer.id) }]; next.activeArtboardId = 'board-1' }
@@ -836,6 +1008,10 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       if (error) return { ...state, notice: error }
       return commit(state, { ...state, colorModel: 'rgb', cmykRaster: undefined, aiRecovery: undefined, conversationRuns: [], savedRecipes: [], documentWidth: action.width, documentHeight: action.height, documentBackground: action.background ?? 'transparent', guideSettings: defaultGuideSettings(), colorManagement: action.colorManagement ?? state.colorManagement, proofSettings: defaultSoftProofSettings(), smartObjectSources: {}, layers: [{ id: 'blank', name: '图层 1', className: 'layer-art', visible: true, opacity: 100, blendMode: '正常' }], selectedLayerId: 'blank', selectedLayerIds: ['blank'], artboards: [{ id: 'board-1', name: '画板 1', x: 0, y: 0, width: action.width, height: action.height, background: action.background ?? 'transparent', layerIds: ['blank'] }], activeArtboardId: 'board-1', brushStrokes: [], canvasTexts: [], canvasShapes: [], layerMasks: {}, sceneOrder: [], cropRect: null, selectionVisible: false, notice: '已新建文档' })
     }
+    case 'apply-document-upscale': {
+      if (contentRevision(state) !== action.revision || state.guideSettings !== action.expectedGuides || state.activeArtboardId !== action.artboardId) return { ...state, notice: '文档已更改，超分结果已放弃' }
+      return commit(state, { ...state, ...action.document, notice: `已超分至 ${action.document.documentWidth} × ${action.document.documentHeight} px，可撤销` })
+    }
     case 'resize-document': {
       if (action.mode === 'image' && Math.abs(action.width / state.documentWidth - action.height / state.documentHeight) > Math.max(1 / state.documentWidth, 1 / state.documentHeight)) return { ...state, notice: '图像大小须保持原比例；改变比例请使用画布大小' }
       const error = dimensionError(action.width, action.height)
@@ -843,16 +1019,20 @@ export function editorReducer(state: EditorState, action: EditorAction): EditorS
       return commit(state, { ...resizedDocument(state, action.width, action.height, action.mode, action.anchor), documentBackground: action.background ?? state.documentBackground, notice: action.mode === 'canvas' ? '已调整画布大小，超出边缘的内容已裁切，可撤销' : '已缩放全部图像内容，可撤销' })
     }
     case 'import-image': {
+      if (action.removal) {
+        const removed = editorReducer(state, action.removal)
+        if (removed.layers === state.layers) return state
+        const added = editorReducer(removed, { ...action, removal: undefined })
+        if (added.selectedLayerId !== action.id) return state
+        return { ...added, undoStack: removed.undoStack, notice: '已将选区剪切到新图层' }
+      }
       const error = action.width !== undefined && action.height !== undefined ? dimensionError(action.width, action.height) : null
       if (error) return { ...state, notice: error }
-      const auto = action.autoSize && action.width && action.height
-      const importedState = auto ? resizedDocument(state, action.width!, action.height!, 'canvas', 'top-left') : state
-
       const historyItem = { id: action.id, label: `导入 · ${action.name}`, tone: 'original' as const }
-      return commit(state, { ...importedState, selectedCanvasTargets: [], layers: [{ inputProfile: action.inputProfile, contentWidth: auto ? action.width : state.documentWidth, contentHeight: auto ? action.height : state.documentHeight, id: action.id, name: action.name, className: 'layer-art', visible: true, opacity: 100, blendMode: '正常', source: action.source }, ...importedState.layers], selectedLayerId: action.id, selectedLayerIds: [action.id], history: [...state.history, historyItem], selectedHistoryId: action.id, notice: `已导入 ${action.name}` })
+      return commit(state, { ...state, selectionVisible: action.clearSelection ? false : state.selectionVisible, selectedCanvasTargets: [], layers: [{ inputProfile: action.inputProfile, ...(action.rasterBounds ? { rasterBounds: action.rasterBounds } : {}), contentWidth: state.documentWidth, contentHeight: state.documentHeight, id: action.id, name: action.name, className: 'layer-art', visible: true, opacity: 100, blendMode: '正常', source: action.source }, ...state.layers], selectedLayerId: action.id, selectedLayerIds: [action.id], history: [...state.history, historyItem], selectedHistoryId: action.id, notice: action.clearSelection ? '已粘贴图片到新图层' : `已导入 ${action.name}` })
     }
-    case 'undo': { const previous = state.undoStack.at(-1); if (!previous) return { ...state, notice: '没有可撤销的操作' }; return { ...state, ...previous, undoStack: state.undoStack.slice(0, -1), redoStack: [...state.redoStack, snapshot(state)], notice: '已撤销' } }
-    case 'redo': { const next = state.redoStack.at(-1); if (!next) return { ...state, notice: '没有可重做的操作' }; return { ...state, ...next, undoStack: [...state.undoStack, snapshot(state)], redoStack: state.redoStack.slice(0, -1), notice: '已重做' } }
+    case 'undo': { const previous = state.undoStack.at(-1); if (!previous) return { ...state, notice: '没有可撤销的操作' }; return { ...state, ...previous, solo:previous.solo, floatingSelection: previous.floatingSelection, undoStack: state.undoStack.slice(0, -1), redoStack: [...state.redoStack, {...historySnapshot(state),operation:previous.operation}], notice: '已撤销' } }
+    case 'redo': { const next = state.redoStack.at(-1); if (!next) return { ...state, notice: '没有可重做的操作' }; return { ...state, ...next, solo:next.solo, floatingSelection: next.floatingSelection, undoStack: [...state.undoStack, {...historySnapshot(state),operation:next.operation}], redoStack: state.redoStack.slice(0, -1), notice: '已重做' } }
     default: return state
   }
 }
@@ -872,18 +1052,19 @@ function DocumentSessionProvider({ document, dispatchWorkspace, children }: { do
   const dispatch = useCallback((action: EditorAction) => dispatchWorkspace({ type: 'edit', id: document.id, action }), [document.id, dispatchWorkspace])
   const value = useMemo(() => ({ state, dispatch, curveDraft, setCurveDraft, documentId: document.id, viewInitialized: !!document.viewInitialized }), [state, dispatch, curveDraft, document.id, document.viewInitialized])
   if(state.rasterPreviewOnly)return <EditorContext.Provider value={value}>{children?<RasterProjectPreview state={state}/>:null}</EditorContext.Provider>
-  return <EditorContext.Provider value={value}><LayerStyleEditorProvider active={!!children}><SmartFilterEditorProvider active={!!children}><ComposerDraftProvider documentId={document.id}><ResultDeliveryProvider><ImageGenerationProvider state={state} documentId={document.id} dispatch={dispatch}>{children}</ImageGenerationProvider></ResultDeliveryProvider></ComposerDraftProvider></SmartFilterEditorProvider></LayerStyleEditorProvider></EditorContext.Provider>
+  return <EditorContext.Provider value={value}><ToolWorkspaceProvider><LayerStyleEditorProvider active={!!children}><SmartFilterEditorProvider active={!!children}><ComposerDraftProvider documentId={document.id}><ResultDeliveryProvider><ImageGenerationProvider state={state} documentId={document.id} dispatch={dispatch} generationCanvas={document.generationCanvas}>{children}</ImageGenerationProvider></ResultDeliveryProvider></ComposerDraftProvider></SmartFilterEditorProvider></LayerStyleEditorProvider></ToolWorkspaceProvider></EditorContext.Provider>
 }
-export function EditorProvider({ children }: { children: ReactNode }) {
+export function withEditorPreferences(state: EditorState): EditorState {
   const storedComposer = readComposerPreferences()
-  const [workspace, dispatchWorkspace] = useReducer(workspaceReducer, undefined, () => createDocumentWorkspace({
-    ...structuredClone(initialEditorState),
-    toolOptions: { ...initialEditorState.toolOptions, ...(readStoredTextColor() ? { textColor: readStoredTextColor() } : {}) },
+  const textColor = readStoredTextColor()
+  return {
+    ...state,
+    toolOptions: { ...state.toolOptions, ...(textColor ? { textColor } : {}) },
     recentColors: readRecentColors(),
-    composerMode: storedComposer.mode ?? initialEditorState.composerMode,
-    composerSourceId: storedComposer.sourceId ?? initialEditorState.composerSourceId,
+    composerMode: storedComposer.mode ?? state.composerMode,
+    composerSourceId: storedComposer.sourceId ?? state.composerSourceId,
     composerParameters: {
-      ...initialEditorState.composerParameters,
+      ...state.composerParameters,
       ...(storedComposer.model ? { model: storedComposer.model } : {}),
       ...(storedComposer.ratio ? { ratio: storedComposer.ratio } : {}),
       ...(storedComposer.size ? { size: storedComposer.size } : {}),
@@ -891,22 +1072,34 @@ export function EditorProvider({ children }: { children: ReactNode }) {
       ...(storedComposer.strength ? { strength: storedComposer.strength } : {}),
       count: storedComposer.count ?? readGenerationCount(),
     },
-  }))
-  const state = workspace.documents.find(document => document.id === workspace.activeId)!.state
+  }
+}
+
+export function EditorProvider({ children, emptyState }: { children: ReactNode; emptyState?: ReactNode }) {
+  const [workspace, dispatchWorkspace] = useReducer(workspaceReducer, undefined, () => emptyState
+    ? { documents: [], activeId: '' }
+    : createDocumentWorkspace(withEditorPreferences(structuredClone(initialEditorState))))
+  const state = workspace.documents.find(document => document.id === workspace.activeId)?.state
   const chooseCloudImage = useCallback((model: string) => {
-    dispatchWorkspace({ type: 'edit', id: workspace.activeId, action: { type: 'set-default-composer-model', sourceId: 'draivio-cloud', model } })
+    if (workspace.activeId) dispatchWorkspace({ type: 'edit', id: workspace.activeId, action: { type: 'set-default-composer-model', sourceId: 'draivio-cloud', model } })
+    else saveComposerPreferences({ sourceId: 'draivio-cloud', model })
   }, [workspace.activeId])
   useCloudModelDefaults(chooseCloudImage)
-  useEffect(() => { saveGenerationCount(state.composerParameters.count) }, [state.composerParameters.count])
-  useEffect(() => { saveComposerPreferences({ mode: state.composerMode, sourceId: state.composerSourceId, ...state.composerParameters }) }, [state.composerMode, state.composerSourceId, state.composerParameters])
+  const count = state?.composerParameters.count
+  const composerMode = state?.composerMode, sourceId = state?.composerSourceId, parameters = state?.composerParameters
+  const recentColors = state?.recentColors, textColor = state?.toolOptions.textColor
+  useEffect(() => { if (count) saveGenerationCount(count) }, [count])
+  useEffect(() => { if (parameters) saveComposerPreferences({ mode: composerMode, sourceId, ...parameters }) }, [composerMode, sourceId, parameters])
   useEffect(() => {
-    try { window.localStorage.setItem('draivio-recent-colors', JSON.stringify(state.recentColors)) } catch { /* Storage can be disabled in private/webview contexts. */ }
-  }, [state.recentColors])
+    if (!recentColors) return
+    try { window.localStorage.setItem('draivio-recent-colors', JSON.stringify(recentColors)) } catch { /* Storage can be disabled in private/webview contexts. */ }
+  }, [recentColors])
   useEffect(() => {
-    const color = state.toolOptions.textColor
-    if (typeof color !== 'string' || !/^#[0-9a-f]{6}$/i.test(color)) return
-    try { window.localStorage.setItem('draivio-text-color', color.toLowerCase()) } catch { /* Storage can be disabled in private/webview contexts. */ }
-  }, [state.toolOptions.textColor])
-  return <DocumentWorkspaceProvider workspace={workspace} dispatch={dispatchWorkspace}>{workspace.documents.map(document => <DocumentSessionProvider key={document.id} document={document} dispatchWorkspace={dispatchWorkspace}>{document.id === workspace.activeId ? children : null}</DocumentSessionProvider>)}</DocumentWorkspaceProvider>
+    if (typeof textColor !== 'string' || !/^#[0-9a-f]{6}$/i.test(textColor)) return
+    try { window.localStorage.setItem('draivio-text-color', textColor.toLowerCase()) } catch { /* Storage can be disabled in private/webview contexts. */ }
+  }, [textColor])
+  return <DocumentWorkspaceProvider workspace={workspace} dispatch={dispatchWorkspace}>
+    {workspace.documents.length ? workspace.documents.map(document => <DocumentSessionProvider key={document.id} document={document} dispatchWorkspace={dispatchWorkspace}>{document.id === workspace.activeId ? children : null}</DocumentSessionProvider>) : emptyState}
+  </DocumentWorkspaceProvider>
 }
 export function useEditor() { const context = useContext(EditorContext); if (!context) throw new Error('useEditor must be used within EditorProvider'); return context }

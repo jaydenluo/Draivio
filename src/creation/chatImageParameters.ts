@@ -1,12 +1,14 @@
 import type { ComposerParameters, EditorState } from '../state/editor'
 import { outputFormats, type OutputRatio } from './outputFormats'
 import { dimensionError } from '../document/documentGeometry'
-import { getModelsForSource, getRuntimeConnections } from './modelSources'
+import { getModelsForSource, getRuntimeConnections, resolveSourceImageModel } from './modelSources'
+import { cloudAccount } from '../account/cloudAccount'
+import { OFFICIAL_CLOUD_ID } from '../account/cloudModels'
 import { resolveGenerationOptions } from './generationOptions'
 import { negotiateGenerativeRoute } from '../ai/tools/generativeTools'
 
 export type ImageOverrides = { count?: number; ratio?: OutputRatio; size?: string; model?: string; quality?: 'auto'|'low'|'medium'|'high'; strength?: number }
-export type ChatImageTask = { sendSize: boolean; sourceId: string; parameters: ComposerParameters; overrides: ImageOverrides; quality?: ImageOverrides['quality']; defaults: ComposerParameters }
+export type ChatImageTask = { sendSize: boolean; sourceId: string; modelCode: string; parameters: ComposerParameters; overrides: ImageOverrides; quality?: ImageOverrides['quality']; defaults: ComposerParameters }
 export function parseImageOverrides(value: unknown): ImageOverrides {
  if(value===undefined)return {}
  if(!value||typeof value!=='object'||Array.isArray(value))throw new Error('图片参数格式无效')
@@ -66,12 +68,18 @@ export function prepareChatImageTask(state: EditorState, mode:'generate'|'edit',
   sourceId=choices[0].sourceId;parameters.model=choices[0].model.displayName
  }
  const connection=getRuntimeConnections().find(c=>c.id===sourceId&&c.enabled)
- const model=getModelsForSource(sourceId).find(m=>m.displayName===parameters.model)?.code
- if(!connection||!model)throw new Error('请先在聊天框配置可用的图片模型')
+ const model = resolveSourceImageModel(sourceId, parameters.model)?.code
+ if (!connection || !model) {
+  if (sourceId === OFFICIAL_CLOUD_ID) {
+   if (!cloudAccount.getSnapshot().authenticated) throw new Error('请先登录 Draivio 云端账号')
+   if (parameters.model) throw new Error(`云端图片模型「${parameters.model}」当前不可用，请打开图片模型列表刷新后重试`)
+  }
+  throw new Error('请先在聊天框配置可用的图片模型')
+ }
  const options={...resolveGenerationOptions(connection,model),...(overrides.quality?{quality:overrides.quality}:{})}
  if((overrides.size!==undefined||overrides.ratio!==undefined)&&!options.sendSize)throw new Error('此服务不发送尺寸参数，无法保证本次明确的尺寸要求，请更换配置或取消尺寸要求')
  const operation=mode==='generate'?(hasUpload?'reference':'generate'):target==='upload'?'reference':'fill'
  const route=negotiateGenerativeRoute(connection,{model,prompt:state.prompt,count:Number.parseInt(parameters.count,10),size:operation==='fill'?state.composerParameters.size:parameters.size,options,parameters:{...(overrides.strength!==undefined?{strength:overrides.strength}:{}),...(overrides.quality?{quality:overrides.quality}:{})},...(operation!=='generate'?{reference:'local-target'}:{}),...(operation==='fill'?{mask:'local-mask'}:{})},operation)
  for(const key of route.ignoredParameters)if(key in overrides)throw new Error(`图片模型不支持本次明确要求的参数：${key}，未发送请求`)
- return {sendSize:options.sendSize,sourceId,parameters,overrides,quality:overrides.quality,defaults:{...state.composerParameters}}
+ return {sendSize:options.sendSize,sourceId,modelCode:model,parameters,overrides,quality:overrides.quality,defaults:{...state.composerParameters}}
 }

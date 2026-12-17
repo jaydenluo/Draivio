@@ -1,0 +1,4004 @@
+{
+  "schemaVersion": 1,
+  "completed": true,
+  "date": "2026-11-19T00:04:14.051Z",
+  "host": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "release": "25.5.0",
+    "cpus": "Apple M5",
+    "totalMemory": 34359738368
+  },
+  "measurement": "native C libvips API in isolated process; wall includes spawn; native includes vips initialization; RSS native getrusage; warm filesystem unspecified; one sample, no first paint",
+  "results": [
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-1",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 78.17041599999999,
+        "nativeStarted": true,
+        "nativeMs": 40.972,
+        "maxRssBytes": 22773760,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-2",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-2.png",
+      "bytes": 128456,
+      "metrics": {
+        "wallMs": 85.07320899999999,
+        "nativeStarted": true,
+        "nativeMs": 49.86,
+        "maxRssBytes": 24477696,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "wide-strip",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-3",
+      "status": "ready",
+      "metadata": {
+        "width": 65535,
+        "height": 17,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 112.961458,
+        "nativeStarted": true,
+        "nativeMs": 49.315,
+        "maxRssBytes": 22724608,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "wide-strip",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-4",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-4.png",
+      "bytes": 941,
+      "metrics": {
+        "wallMs": 94.34662500000002,
+        "nativeStarted": true,
+        "nativeMs": 54.293,
+        "maxRssBytes": 70942720,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "gray16",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-5",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 1,
+        "format": "ushort",
+        "interpretation": "grey16",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 77.92208299999999,
+        "nativeStarted": true,
+        "nativeMs": 42.655,
+        "maxRssBytes": 22773760,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "gray16",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-6",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-6.png",
+      "bytes": 444,
+      "metrics": {
+        "wallMs": 79.03304199999997,
+        "nativeStarted": true,
+        "nativeMs": 44.763,
+        "maxRssBytes": 24444928,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "striped-small",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-7",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 80.29829199999995,
+        "nativeStarted": true,
+        "nativeMs": 45.347,
+        "maxRssBytes": 23134208,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "striped-small",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-8",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-8.png",
+      "bytes": 94699,
+      "metrics": {
+        "wallMs": 80.13254199999994,
+        "nativeStarted": true,
+        "nativeMs": 45.954,
+        "maxRssBytes": 24150016,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-9",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 74.81179099999997,
+        "nativeStarted": true,
+        "nativeMs": 40.97,
+        "maxRssBytes": 22773760,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-10",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-10.png",
+      "bytes": 1102459,
+      "metrics": {
+        "wallMs": 217.46625000000006,
+        "nativeStarted": true,
+        "nativeMs": 180.849,
+        "maxRssBytes": 92520448,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-11",
+      "status": "ready",
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 100.69583299999988,
+        "nativeStarted": true,
+        "nativeMs": 56.87,
+        "maxRssBytes": 23166976,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-12",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-12.png",
+      "bytes": 764236,
+      "metrics": {
+        "wallMs": 190.56100000000015,
+        "nativeStarted": true,
+        "nativeMs": 144.991,
+        "maxRssBytes": 84836352,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-13",
+      "status": "ready",
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 76.12824999999998,
+        "nativeStarted": true,
+        "nativeMs": 43.353,
+        "maxRssBytes": 23101440,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-14",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-14.png",
+      "bytes": 6428,
+      "metrics": {
+        "wallMs": 239.26708299999996,
+        "nativeStarted": true,
+        "nativeMs": 202.272,
+        "maxRssBytes": 50135040,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-15",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 72.60562499999992,
+        "nativeStarted": true,
+        "nativeMs": 39.861,
+        "maxRssBytes": 22806528,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-16",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-16.png",
+      "bytes": 617260,
+      "metrics": {
+        "wallMs": 2597.3782920000003,
+        "nativeStarted": true,
+        "nativeMs": 2559.822,
+        "maxRssBytes": 302514176,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-17",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 69.96558399999958,
+        "nativeStarted": true,
+        "nativeMs": 38.166,
+        "maxRssBytes": 22790144,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-18",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-18.png",
+      "bytes": 857105,
+      "metrics": {
+        "wallMs": 927.2703330000004,
+        "nativeStarted": true,
+        "nativeMs": 887.651,
+        "maxRssBytes": 206176256,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "50mb-gray",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-19",
+      "status": "ready",
+      "metadata": {
+        "width": 10000,
+        "height": 5000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 79.6299169999993,
+        "nativeStarted": true,
+        "nativeMs": 42.328,
+        "maxRssBytes": 23068672,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "50mb-gray",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-20",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-20.png",
+      "bytes": 3627,
+      "metrics": {
+        "wallMs": 152.65791699999954,
+        "nativeStarted": true,
+        "nativeMs": 118.214,
+        "maxRssBytes": 46120960,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-21",
+      "status": "ready",
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 74.78858299999956,
+        "nativeStarted": true,
+        "nativeMs": 40.766,
+        "maxRssBytes": 23068672,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-22",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-22.png",
+      "bytes": 3930,
+      "metrics": {
+        "wallMs": 310.5350840000001,
+        "nativeStarted": true,
+        "nativeMs": 271.666,
+        "maxRssBytes": 72908800,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-23",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 79.87737500000003,
+        "nativeStarted": true,
+        "nativeMs": 45.537,
+        "maxRssBytes": 24363008,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-24",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-24.png",
+      "bytes": 1039394,
+      "metrics": {
+        "wallMs": 162.133417,
+        "nativeStarted": true,
+        "nativeMs": 125.381,
+        "maxRssBytes": 57638912,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-25",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 106.45216600000003,
+        "nativeStarted": true,
+        "nativeMs": 55.768,
+        "maxRssBytes": 24150016,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-26",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-26.png",
+      "bytes": 1039394,
+      "metrics": {
+        "wallMs": 198.75170900000012,
+        "nativeStarted": true,
+        "nativeMs": 163.614,
+        "maxRssBytes": 81477632,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "invalid",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready",
+        "failed"
+      ],
+      "id": "job-27",
+      "status": "failed",
+      "code": 65,
+      "killedSignal": null,
+      "error": "unsupported loader: none\n",
+      "metrics": {
+        "wallMs": 74.35641699999996,
+        "nativeStarted": false,
+        "partialBytesAtTermination": 0
+      }
+    },
+    {
+      "assetId": "invalid",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "failed"
+      ],
+      "id": "job-28",
+      "status": "failed",
+      "code": 65,
+      "killedSignal": null,
+      "error": "unsupported loader: none\n",
+      "metrics": {
+        "wallMs": 70.70587500000056,
+        "nativeStarted": false,
+        "partialBytesAtTermination": 0
+      }
+    },
+    {
+      "assetId": "truncated",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready",
+        "failed"
+      ],
+      "id": "job-29",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 72.12795800000004,
+        "nativeStarted": true,
+        "nativeMs": 39.77,
+        "maxRssBytes": 22839296,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "truncated",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "failed"
+      ],
+      "id": "job-30",
+      "status": "failed",
+      "code": 1,
+      "killedSignal": null,
+      "error": "LI_STARTED native-operation\n\n(process:52643): VIPS-WARNING **: 08:04:20.783: not enough data\n\n(process:52643): VIPS-WARNING **: 08:04:20.784: error in tile 0 x 0\nvipspng: libpng read error\nvips2png: unable to write to target /tmp/draivio-engine-results/job-30.png.partial\n\nLI_METRICS {\"nativeMs\":40.769,\"maxRssBytes\":24084480,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n",
+      "metrics": {
+        "wallMs": 72.78904200000034,
+        "nativeStarted": true,
+        "nativeMs": 40.769,
+        "maxRssBytes": 24084480,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7",
+        "partialBytesAtTermination": 0
+      }
+    },
+    {
+      "assetId": "empty",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready",
+        "failed"
+      ],
+      "id": "job-31",
+      "status": "failed",
+      "code": 1,
+      "killedSignal": null,
+      "error": "\n(process:52644): VIPS-WARNING **: 08:04:20.855: read gave 1 warnings\n\n(process:52644): VIPS-WARNING **: 08:04:20.856: VipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\n\nLI_STARTED native-operation\n\n(process:52644): VIPS-WARNING **: 08:04:20.856: read gave 1 warnings\n\n(process:52644): VIPS-WARNING **: 08:04:20.856: VipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\n\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\n\nLI_METRICS {\"nativeMs\":42.358,\"maxRssBytes\":24035328,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n",
+      "metrics": {
+        "wallMs": 73.99770900000021,
+        "nativeStarted": true,
+        "nativeMs": 42.358,
+        "maxRssBytes": 24035328,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7",
+        "partialBytesAtTermination": 0
+      }
+    },
+    {
+      "assetId": "empty",
+      "op": "thumbnail",
+      "edge": 1024,
+      "expectedStatuses": [
+        "failed"
+      ],
+      "id": "job-32",
+      "status": "failed",
+      "code": 1,
+      "killedSignal": null,
+      "error": "\n(process:52662): VIPS-WARNING **: 08:04:20.930: read gave 1 warnings\n\n(process:52662): VIPS-WARNING **: 08:04:20.930: VipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\n\nLI_STARTED native-operation\n\n(process:52662): VIPS-WARNING **: 08:04:20.933: read gave 1 warnings\n\n(process:52662): VIPS-WARNING **: 08:04:20.933: VipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\n\n\n(process:52662): VIPS-WARNING **: 08:04:20.933: read gave 1 warnings\n\n(process:52662): VIPS-WARNING **: 08:04:20.933: VipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\n\n\n(process:52662): VIPS-WARNING **: 08:04:20.933: read gave 1 warnings\n\n(process:52662): VIPS-WARNING **: 08:04:20.933: VipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\n\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\nVipsJpeg: premature end of JPEG image\nVipsJpeg: JPEG datastream contains no image\n\nLI_METRICS {\"nativeMs\":41.436,\"maxRssBytes\":24100864,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n",
+      "metrics": {
+        "wallMs": 74.3105000000005,
+        "nativeStarted": true,
+        "nativeMs": 41.436,
+        "maxRssBytes": 24100864,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7",
+        "partialBytesAtTermination": 0
+      }
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-33",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-33.tiff",
+      "bytes": 7096988,
+      "metrics": {
+        "wallMs": 3422.3323330000003,
+        "nativeStarted": true,
+        "nativeMs": 3383.64,
+        "maxRssBytes": 44236800,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-34",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 79.46720800000003,
+        "nativeStarted": true,
+        "nativeMs": 43.138,
+        "maxRssBytes": 23101440,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-35",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-35.png",
+      "bytes": 131838,
+      "metrics": {
+        "wallMs": 86.97270800000115,
+        "nativeStarted": true,
+        "nativeMs": 54.773,
+        "maxRssBytes": 25526272,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-256",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-36",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-36.png",
+      "bytes": 18182,
+      "metrics": {
+        "wallMs": 76.47729199999958,
+        "nativeStarted": true,
+        "nativeMs": 43.945,
+        "maxRssBytes": 24477696,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-37",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-37.tiff",
+      "bytes": 3973790,
+      "metrics": {
+        "wallMs": 2085.4522500000003,
+        "nativeStarted": true,
+        "nativeMs": 2053.081,
+        "maxRssBytes": 51871744,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-38",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 89.88716699999895,
+        "nativeStarted": true,
+        "nativeMs": 48.58,
+        "maxRssBytes": 23150592,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-39",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-39.png",
+      "bytes": 131838,
+      "metrics": {
+        "wallMs": 89.69999999999891,
+        "nativeStarted": true,
+        "nativeMs": 55.349,
+        "maxRssBytes": 26066944,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-512",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-40",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-40.png",
+      "bytes": 18182,
+      "metrics": {
+        "wallMs": 76.82675000000017,
+        "nativeStarted": true,
+        "nativeMs": 43.823,
+        "maxRssBytes": 25657344,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-41",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-41.tiff",
+      "bytes": 2238050,
+      "metrics": {
+        "wallMs": 1156.2622499999998,
+        "nativeStarted": true,
+        "nativeMs": 1122.549,
+        "maxRssBytes": 70156288,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-42",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 75.91208300000108,
+        "nativeStarted": true,
+        "nativeMs": 41.72,
+        "maxRssBytes": 23166976,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-43",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-43.png",
+      "bytes": 131838,
+      "metrics": {
+        "wallMs": 89.2319580000003,
+        "nativeStarted": true,
+        "nativeMs": 55.391,
+        "maxRssBytes": 28688384,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif-1024",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-44",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-44.png",
+      "bytes": 18182,
+      "metrics": {
+        "wallMs": 84.71329199999855,
+        "nativeStarted": true,
+        "nativeMs": 47.393,
+        "maxRssBytes": 30228480,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-45",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-45.tiff",
+      "bytes": 7096988,
+      "metrics": {
+        "wallMs": 3324.557334000001,
+        "nativeStarted": true,
+        "nativeMs": 3289.819,
+        "maxRssBytes": 69681152,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-46",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 81.45858299999963,
+        "nativeStarted": true,
+        "nativeMs": 46.641,
+        "maxRssBytes": 23150592,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-47",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-47.png",
+      "bytes": 131838,
+      "metrics": {
+        "wallMs": 102.80916699999943,
+        "nativeStarted": true,
+        "nativeMs": 63.804,
+        "maxRssBytes": 25575424,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-256",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-48",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-48.png",
+      "bytes": 18182,
+      "metrics": {
+        "wallMs": 86.94425000000047,
+        "nativeStarted": true,
+        "nativeMs": 45.54,
+        "maxRssBytes": 24297472,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-49",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-49.tiff",
+      "bytes": 3973790,
+      "metrics": {
+        "wallMs": 1997.555666999997,
+        "nativeStarted": true,
+        "nativeMs": 1964.55,
+        "maxRssBytes": 76185600,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-50",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 74.1281659999986,
+        "nativeStarted": true,
+        "nativeMs": 40.975,
+        "maxRssBytes": 23101440,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-51",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-51.png",
+      "bytes": 131838,
+      "metrics": {
+        "wallMs": 84.27529199999844,
+        "nativeStarted": true,
+        "nativeMs": 51.582,
+        "maxRssBytes": 25985024,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-512",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-52",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-52.png",
+      "bytes": 18182,
+      "metrics": {
+        "wallMs": 77.66666700000133,
+        "nativeStarted": true,
+        "nativeMs": 44.574,
+        "maxRssBytes": 25509888,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-53",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-53.tiff",
+      "bytes": 2238050,
+      "metrics": {
+        "wallMs": 1248.9448340000017,
+        "nativeStarted": true,
+        "nativeMs": 1213.913,
+        "maxRssBytes": 94076928,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-54",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 6,
+        "icc": true
+      },
+      "metrics": {
+        "wallMs": 131.317708999999,
+        "nativeStarted": true,
+        "nativeMs": 92.88,
+        "maxRssBytes": 23183360,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-55",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-55.png",
+      "bytes": 131838,
+      "metrics": {
+        "wallMs": 103.77258299999812,
+        "nativeStarted": true,
+        "nativeMs": 52.224,
+        "maxRssBytes": 28508160,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive-1024",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-56",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-56.png",
+      "bytes": 18182,
+      "metrics": {
+        "wallMs": 81.47266700000182,
+        "nativeStarted": true,
+        "nativeMs": 48.254,
+        "maxRssBytes": 30162944,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-57",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-57.tiff",
+      "bytes": 384570,
+      "metrics": {
+        "wallMs": 297.8955410000017,
+        "nativeStarted": true,
+        "nativeMs": 263.209,
+        "maxRssBytes": 47841280,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-58",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 74.99520800000028,
+        "nativeStarted": true,
+        "nativeMs": 41.586,
+        "maxRssBytes": 23150592,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-59",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-59.png",
+      "bytes": 253967,
+      "metrics": {
+        "wallMs": 88.25987499999974,
+        "nativeStarted": true,
+        "nativeMs": 52.712,
+        "maxRssBytes": 25493504,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-256",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-60",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-60.png",
+      "bytes": 32976,
+      "metrics": {
+        "wallMs": 77.21725000000151,
+        "nativeStarted": true,
+        "nativeMs": 43.615,
+        "maxRssBytes": 24035328,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-61",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-61.tiff",
+      "bytes": 237030,
+      "metrics": {
+        "wallMs": 296.2202909999978,
+        "nativeStarted": true,
+        "nativeMs": 261.668,
+        "maxRssBytes": 56475648,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-62",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 76.98570800000016,
+        "nativeStarted": true,
+        "nativeMs": 41.416,
+        "maxRssBytes": 23150592,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-63",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-63.png",
+      "bytes": 253967,
+      "metrics": {
+        "wallMs": 86.5482090000005,
+        "nativeStarted": true,
+        "nativeMs": 51.194,
+        "maxRssBytes": 26263552,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-512",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-64",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-64.png",
+      "bytes": 32976,
+      "metrics": {
+        "wallMs": 87.57766700000138,
+        "nativeStarted": true,
+        "nativeMs": 52.401,
+        "maxRssBytes": 25559040,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-65",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-65.tiff",
+      "bytes": 164830,
+      "metrics": {
+        "wallMs": 308.5375000000022,
+        "nativeStarted": true,
+        "nativeMs": 270.217,
+        "maxRssBytes": 81854464,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-66",
+      "status": "ready",
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 74.46820800000205,
+        "nativeStarted": true,
+        "nativeMs": 40.514,
+        "maxRssBytes": 23134208,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-67",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-67.png",
+      "bytes": 253967,
+      "metrics": {
+        "wallMs": 88.57154199999786,
+        "nativeStarted": true,
+        "nativeMs": 55.214,
+        "maxRssBytes": 29507584,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "8mp-alpha-1024",
+      "op": "region",
+      "region": {
+        "x": 3871,
+        "y": 1935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-68",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-68.png",
+      "bytes": 32976,
+      "metrics": {
+        "wallMs": 80.99420800000007,
+        "nativeStarted": true,
+        "nativeMs": 44.948,
+        "maxRssBytes": 31522816,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-69",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-69.tiff",
+      "bytes": 1258010,
+      "metrics": {
+        "wallMs": 846.4694579999996,
+        "nativeStarted": true,
+        "nativeMs": 811.253,
+        "maxRssBytes": 60047360,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-70",
+      "status": "ready",
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 75.11483299999963,
+        "nativeStarted": true,
+        "nativeMs": 40.676,
+        "maxRssBytes": 23199744,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-71",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-71.png",
+      "bytes": 187172,
+      "metrics": {
+        "wallMs": 79.5905419999981,
+        "nativeStarted": true,
+        "nativeMs": 46.494,
+        "maxRssBytes": 25133056,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-256",
+      "op": "region",
+      "region": {
+        "x": 7871,
+        "y": 3935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-72",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-72.png",
+      "bytes": 24512,
+      "metrics": {
+        "wallMs": 74.30691699999807,
+        "nativeStarted": true,
+        "nativeMs": 41.749,
+        "maxRssBytes": 24068096,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-73",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-73.tiff",
+      "bytes": 788322,
+      "metrics": {
+        "wallMs": 744.2722500000018,
+        "nativeStarted": true,
+        "nativeMs": 709.289,
+        "maxRssBytes": 75202560,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-74",
+      "status": "ready",
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 90.80095899999651,
+        "nativeStarted": true,
+        "nativeMs": 51.374,
+        "maxRssBytes": 23134208,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-75",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-75.png",
+      "bytes": 187172,
+      "metrics": {
+        "wallMs": 130.53679199999897,
+        "nativeStarted": true,
+        "nativeMs": 67.927,
+        "maxRssBytes": 25690112,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-512",
+      "op": "region",
+      "region": {
+        "x": 7871,
+        "y": 3935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-76",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-76.png",
+      "bytes": 24512,
+      "metrics": {
+        "wallMs": 85.6037499999984,
+        "nativeStarted": true,
+        "nativeMs": 47.75,
+        "maxRssBytes": 24690688,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-77",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-77.tiff",
+      "bytes": 529790,
+      "metrics": {
+        "wallMs": 734.1807090000002,
+        "nativeStarted": true,
+        "nativeMs": 688.959,
+        "maxRssBytes": 103432192,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-78",
+      "status": "ready",
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 79.56137500000114,
+        "nativeStarted": true,
+        "nativeMs": 41.468,
+        "maxRssBytes": 23134208,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-79",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-79.png",
+      "bytes": 187172,
+      "metrics": {
+        "wallMs": 84.51629099999991,
+        "nativeStarted": true,
+        "nativeMs": 51.256,
+        "maxRssBytes": 28016640,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "32mp-rgb-1024",
+      "op": "region",
+      "region": {
+        "x": 7871,
+        "y": 3935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-80",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-80.png",
+      "bytes": 24512,
+      "metrics": {
+        "wallMs": 76.40566699999908,
+        "nativeStarted": true,
+        "nativeMs": 44.273,
+        "maxRssBytes": 29523968,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-81",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-81.tiff",
+      "bytes": 668548,
+      "metrics": {
+        "wallMs": 1012.101749999998,
+        "nativeStarted": true,
+        "nativeMs": 978.092,
+        "maxRssBytes": 39731200,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-82",
+      "status": "ready",
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 77.82920899999954,
+        "nativeStarted": true,
+        "nativeMs": 42.445,
+        "maxRssBytes": 23216128,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-83",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-83.png",
+      "bytes": 893,
+      "metrics": {
+        "wallMs": 78.22854200000074,
+        "nativeStarted": true,
+        "nativeMs": 43.052,
+        "maxRssBytes": 24018944,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-256",
+      "op": "region",
+      "region": {
+        "x": 9871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-84",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-84.png",
+      "bytes": 478,
+      "metrics": {
+        "wallMs": 76.60687500000131,
+        "nativeStarted": true,
+        "nativeMs": 42.344,
+        "maxRssBytes": 23838720,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-85",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-85.tiff",
+      "bytes": 643848,
+      "metrics": {
+        "wallMs": 758.7178329999988,
+        "nativeStarted": true,
+        "nativeMs": 725.009,
+        "maxRssBytes": 46219264,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-86",
+      "status": "ready",
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 75.40729199999987,
+        "nativeStarted": true,
+        "nativeMs": 40.771,
+        "maxRssBytes": 23117824,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-87",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-87.png",
+      "bytes": 893,
+      "metrics": {
+        "wallMs": 76.92820800000118,
+        "nativeStarted": true,
+        "nativeMs": 43.151,
+        "maxRssBytes": 24363008,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-512",
+      "op": "region",
+      "region": {
+        "x": 9871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-88",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-88.png",
+      "bytes": 478,
+      "metrics": {
+        "wallMs": 74.83541699999842,
+        "nativeStarted": true,
+        "nativeMs": 40.834,
+        "maxRssBytes": 23724032,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-89",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-89.tiff",
+      "bytes": 418112,
+      "metrics": {
+        "wallMs": 990.7967910000007,
+        "nativeStarted": true,
+        "nativeMs": 956.13,
+        "maxRssBytes": 59867136,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-90",
+      "status": "ready",
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 85.18000000000029,
+        "nativeStarted": true,
+        "nativeMs": 44.451,
+        "maxRssBytes": 23150592,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-91",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-91.png",
+      "bytes": 893,
+      "metrics": {
+        "wallMs": 86.29100000000108,
+        "nativeStarted": true,
+        "nativeMs": 48.713,
+        "maxRssBytes": 25952256,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "100mp-gray-1024",
+      "op": "region",
+      "region": {
+        "x": 9871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-92",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-92.png",
+      "bytes": 478,
+      "metrics": {
+        "wallMs": 91.59158399999797,
+        "nativeStarted": true,
+        "nativeMs": 53.705,
+        "maxRssBytes": 25116672,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-93",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-93.tiff",
+      "bytes": 1321830,
+      "metrics": {
+        "wallMs": 1710.7139580000003,
+        "nativeStarted": true,
+        "nativeMs": 1666.098,
+        "maxRssBytes": 52019200,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-94",
+      "status": "ready",
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 83.06775000000198,
+        "nativeStarted": true,
+        "nativeMs": 45.264,
+        "maxRssBytes": 23166976,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-95",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-95.png",
+      "bytes": 893,
+      "metrics": {
+        "wallMs": 76.88995799999975,
+        "nativeStarted": true,
+        "nativeMs": 42.99,
+        "maxRssBytes": 24346624,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-256",
+      "op": "region",
+      "region": {
+        "x": 19871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-96",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-96.png",
+      "bytes": 478,
+      "metrics": {
+        "wallMs": 76.73470799999996,
+        "nativeStarted": true,
+        "nativeMs": 43.144,
+        "maxRssBytes": 23904256,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-97",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-97.tiff",
+      "bytes": 1281020,
+      "metrics": {
+        "wallMs": 1663.707833999997,
+        "nativeStarted": true,
+        "nativeMs": 1629.451,
+        "maxRssBytes": 63504384,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-98",
+      "status": "ready",
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 78.4498339999991,
+        "nativeStarted": true,
+        "nativeMs": 43.15,
+        "maxRssBytes": 23265280,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-99",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-99.png",
+      "bytes": 893,
+      "metrics": {
+        "wallMs": 84.64600000000064,
+        "nativeStarted": true,
+        "nativeMs": 46.517,
+        "maxRssBytes": 24379392,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-512",
+      "op": "region",
+      "region": {
+        "x": 19871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-100",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-100.png",
+      "bytes": 478,
+      "metrics": {
+        "wallMs": 96.36712500000431,
+        "nativeStarted": true,
+        "nativeMs": 59.159,
+        "maxRssBytes": 24526848,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-101",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-101.tiff",
+      "bytes": 820368,
+      "metrics": {
+        "wallMs": 1557.7339589999974,
+        "nativeStarted": true,
+        "nativeMs": 1517.799,
+        "maxRssBytes": 86720512,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-102",
+      "status": "ready",
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "bands": 1,
+        "format": "uchar",
+        "interpretation": "b-w",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 77.35116700000071,
+        "nativeStarted": true,
+        "nativeMs": 41.899,
+        "maxRssBytes": 23134208,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-103",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-103.png",
+      "bytes": 893,
+      "metrics": {
+        "wallMs": 75.68875000000116,
+        "nativeStarted": true,
+        "nativeMs": 43.292,
+        "maxRssBytes": 25968640,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "200mb-gray-1024",
+      "op": "region",
+      "region": {
+        "x": 19871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-104",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-104.png",
+      "bytes": 478,
+      "metrics": {
+        "wallMs": 75.44937499999651,
+        "nativeStarted": true,
+        "nativeMs": 43.076,
+        "maxRssBytes": 24805376,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-105",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-105.tiff",
+      "bytes": 14062026,
+      "metrics": {
+        "wallMs": 8807.446166000002,
+        "nativeStarted": true,
+        "nativeMs": 8765.637,
+        "maxRssBytes": 180600832,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-106",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 81.67550000000483,
+        "nativeStarted": true,
+        "nativeMs": 43.253,
+        "maxRssBytes": 23248896,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-107",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-107.png",
+      "bytes": 253967,
+      "metrics": {
+        "wallMs": 89.24295900000288,
+        "nativeStarted": true,
+        "nativeMs": 54.016,
+        "maxRssBytes": 25853952,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-256",
+      "op": "region",
+      "region": {
+        "x": 29871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-108",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-108.png",
+      "bytes": 30188,
+      "metrics": {
+        "wallMs": 81.25841599999694,
+        "nativeStarted": true,
+        "nativeMs": 46.017,
+        "maxRssBytes": 24985600,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-109",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-109.tiff",
+      "bytes": 8601674,
+      "metrics": {
+        "wallMs": 8403.072458000002,
+        "nativeStarted": true,
+        "nativeMs": 8363.011,
+        "maxRssBytes": 242221056,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-110",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 88.06483299999672,
+        "nativeStarted": true,
+        "nativeMs": 46.45,
+        "maxRssBytes": 23199744,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-111",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-111.png",
+      "bytes": 253967,
+      "metrics": {
+        "wallMs": 102.00745900000038,
+        "nativeStarted": true,
+        "nativeMs": 58.822,
+        "maxRssBytes": 26443776,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-512",
+      "op": "region",
+      "region": {
+        "x": 29871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-112",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-112.png",
+      "bytes": 30188,
+      "metrics": {
+        "wallMs": 92.50812500000029,
+        "nativeStarted": true,
+        "nativeMs": 55.53,
+        "maxRssBytes": 25149440,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-113",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-113.tiff",
+      "bytes": 5894602,
+      "metrics": {
+        "wallMs": 8217.859458000006,
+        "nativeStarted": true,
+        "nativeMs": 8167.172,
+        "maxRssBytes": 368541696,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-114",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 88.61991699999635,
+        "nativeStarted": true,
+        "nativeMs": 45.086,
+        "maxRssBytes": 23166976,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-115",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-115.png",
+      "bytes": 253967,
+      "metrics": {
+        "wallMs": 88.37100000000646,
+        "nativeStarted": true,
+        "nativeMs": 54.653,
+        "maxRssBytes": 29573120,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "300mp-alpha-1024",
+      "op": "region",
+      "region": {
+        "x": 29871,
+        "y": 9935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-116",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-116.png",
+      "bytes": 30188,
+      "metrics": {
+        "wallMs": 89.05487499999435,
+        "nativeStarted": true,
+        "nativeMs": 49.854,
+        "maxRssBytes": 29114368,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb",
+      "op": "cache",
+      "tileSize": 256,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-117",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-117.tiff",
+      "bytes": 23117232,
+      "metrics": {
+        "wallMs": 15157.654459000005,
+        "nativeStarted": true,
+        "nativeMs": 15113.745,
+        "maxRssBytes": 141967360,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-256",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-118",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 80.34054099999776,
+        "nativeStarted": true,
+        "nativeMs": 42.157,
+        "maxRssBytes": 23199744,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-256",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-119",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-119.png",
+      "bytes": 187172,
+      "metrics": {
+        "wallMs": 81.35112500000105,
+        "nativeStarted": true,
+        "nativeMs": 47.105,
+        "maxRssBytes": 25542656,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-256",
+      "op": "region",
+      "region": {
+        "x": 29871,
+        "y": 19935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-120",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-120.png",
+      "bytes": 22414,
+      "metrics": {
+        "wallMs": 94.62283399999433,
+        "nativeStarted": true,
+        "nativeMs": 57.533,
+        "maxRssBytes": 24969216,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb",
+      "op": "cache",
+      "tileSize": 512,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-121",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-121.tiff",
+      "bytes": 14534350,
+      "metrics": {
+        "wallMs": 13415.611208000002,
+        "nativeStarted": true,
+        "nativeMs": 13376.222,
+        "maxRssBytes": 188710912,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-512",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-122",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 84.63445800000045,
+        "nativeStarted": true,
+        "nativeMs": 44.281,
+        "maxRssBytes": 23183360,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-512",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-123",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-123.png",
+      "bytes": 187172,
+      "metrics": {
+        "wallMs": 86.68070900000748,
+        "nativeStarted": true,
+        "nativeMs": 50.99,
+        "maxRssBytes": 25853952,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-512",
+      "op": "region",
+      "region": {
+        "x": 29871,
+        "y": 19935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-124",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-124.png",
+      "bytes": 22414,
+      "metrics": {
+        "wallMs": 77.06387499999255,
+        "nativeStarted": true,
+        "nativeMs": 41.944,
+        "maxRssBytes": 25739264,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb",
+      "op": "cache",
+      "tileSize": 1024,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-125",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-125.tiff",
+      "bytes": 9808520,
+      "metrics": {
+        "wallMs": 13186.633375000005,
+        "nativeStarted": true,
+        "nativeMs": 13148.543,
+        "maxRssBytes": 284262400,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-1024",
+      "op": "metadata",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-126",
+      "status": "ready",
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "bands": 3,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 76.96141699999862,
+        "nativeStarted": true,
+        "nativeMs": 41.335,
+        "maxRssBytes": 23199744,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-1024",
+      "op": "region",
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 256,
+        "height": 256
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-127",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-127.png",
+      "bytes": 187172,
+      "metrics": {
+        "wallMs": 81.88766600000963,
+        "nativeStarted": true,
+        "nativeMs": 50.171,
+        "maxRssBytes": 28131328,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "600mp-rgb-1024",
+      "op": "region",
+      "region": {
+        "x": 29871,
+        "y": 19935,
+        "width": 129,
+        "height": 65
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-128",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-128.png",
+      "bytes": 22414,
+      "metrics": {
+        "wallMs": 75.15329099999508,
+        "nativeStarted": true,
+        "nativeMs": 43.004,
+        "maxRssBytes": 27443200,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "region",
+      "region": {
+        "x": 3,
+        "y": 5,
+        "width": 97,
+        "height": 61
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-129",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-129.png",
+      "bytes": 21145,
+      "metrics": {
+        "wallMs": 80.85675000000629,
+        "nativeStarted": true,
+        "nativeMs": 46.627,
+        "maxRssBytes": 23740416,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "export",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-130",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-130.png",
+      "bytes": 128456,
+      "metrics": {
+        "wallMs": 82.73558299998695,
+        "nativeStarted": true,
+        "nativeMs": 49.952,
+        "maxRssBytes": 24215552,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "source-sha256-after",
+      "sha256": "34cb8d55c122640a29f2ca462838b5d37dc7d778ede21a376c767bc4dd0406dd",
+      "bytes": 128220
+    },
+    {
+      "assetId": "gray16",
+      "op": "region",
+      "region": {
+        "x": 3,
+        "y": 5,
+        "width": 97,
+        "height": 61
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-131",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-131.png",
+      "bytes": 366,
+      "metrics": {
+        "wallMs": 77.77966699999524,
+        "nativeStarted": true,
+        "nativeMs": 43.644,
+        "maxRssBytes": 23625728,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "gray16",
+      "op": "export",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-132",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-132.png",
+      "bytes": 606,
+      "metrics": {
+        "wallMs": 73.65808399999514,
+        "nativeStarted": true,
+        "nativeMs": 40.12,
+        "maxRssBytes": 23494656,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "gray16",
+      "op": "source-sha256-after",
+      "sha256": "7cb54202a06c89a71ad2bd54122d2be24499c7f4f43f8316672ccf591234feaf",
+      "bytes": 395
+    },
+    {
+      "assetId": "striped-small",
+      "op": "region",
+      "region": {
+        "x": 3,
+        "y": 5,
+        "width": 97,
+        "height": 61
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-133",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-133.png",
+      "bytes": 15856,
+      "metrics": {
+        "wallMs": 75.42170800000895,
+        "nativeStarted": true,
+        "nativeMs": 42.79,
+        "maxRssBytes": 23904256,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "striped-small",
+      "op": "export",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-134",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-134.png",
+      "bytes": 94699,
+      "metrics": {
+        "wallMs": 79.31133399999817,
+        "nativeStarted": true,
+        "nativeMs": 46.163,
+        "maxRssBytes": 24117248,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "striped-small",
+      "op": "source-sha256-after",
+      "sha256": "bb7f5d725a7df94f274c80737235c007462b3eb8c5280a280bd9b8236192f714",
+      "bytes": 100631
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "region",
+      "region": {
+        "x": 3,
+        "y": 5,
+        "width": 97,
+        "height": 61
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-135",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-135.png",
+      "bytes": 11447,
+      "metrics": {
+        "wallMs": 96.43941700000141,
+        "nativeStarted": true,
+        "nativeMs": 62.744,
+        "maxRssBytes": 57065472,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "export",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-136",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-136.png",
+      "bytes": 1210983,
+      "metrics": {
+        "wallMs": 226.5681659999973,
+        "nativeStarted": true,
+        "nativeMs": 191.527,
+        "maxRssBytes": 38928384,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "baseline-icc-exif",
+      "op": "source-sha256-after",
+      "sha256": "a35da9f4c04dd7c65a3bf8b81b103adf6f5d68de23ae184c2a4ca69229964dae",
+      "bytes": 809981
+    },
+    {
+      "assetId": "progressive",
+      "op": "region",
+      "region": {
+        "x": 3,
+        "y": 5,
+        "width": 97,
+        "height": 61
+      },
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-137",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-137.png",
+      "bytes": 11447,
+      "metrics": {
+        "wallMs": 135.70587499999965,
+        "nativeStarted": true,
+        "nativeMs": 95.004,
+        "maxRssBytes": 80756736,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive",
+      "op": "export",
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-138",
+      "status": "ready",
+      "path": "/tmp/draivio-engine-results/job-138.png",
+      "bytes": 1210983,
+      "metrics": {
+        "wallMs": 240.62970799999312,
+        "nativeStarted": true,
+        "nativeMs": 204.602,
+        "maxRssBytes": 62685184,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "progressive",
+      "op": "source-sha256-after",
+      "sha256": "9d7fd1d2324940bf88fbb914fcca869c34296e7827cb16a1d1e1bb663f2f240e",
+      "bytes": 551816
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 0,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-139",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 76.25458300000173,
+        "nativeStarted": true,
+        "nativeMs": 42.38,
+        "maxRssBytes": 22773760,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 1,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-140",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 74.5062079999916,
+        "nativeStarted": true,
+        "nativeMs": 39.6,
+        "maxRssBytes": 22757376,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 2,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-141",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 72.83516699999745,
+        "nativeStarted": true,
+        "nativeMs": 39.563,
+        "maxRssBytes": 22790144,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 3,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-142",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 73.52983300000778,
+        "nativeStarted": true,
+        "nativeMs": 40.961,
+        "maxRssBytes": 22806528,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 4,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-143",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 80.30158400000073,
+        "nativeStarted": true,
+        "nativeMs": 43.633,
+        "maxRssBytes": 22806528,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 5,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-144",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 78.51633300000685,
+        "nativeStarted": true,
+        "nativeMs": 43.343,
+        "maxRssBytes": 22822912,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 6,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-145",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 73.0547910000023,
+        "nativeStarted": true,
+        "nativeMs": 39.862,
+        "maxRssBytes": 22822912,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 7,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-146",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 73.8265420000098,
+        "nativeStarted": true,
+        "nativeMs": 41.765,
+        "maxRssBytes": 22806528,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 8,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-147",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 71.54562499999884,
+        "nativeStarted": true,
+        "nativeMs": 38.932,
+        "maxRssBytes": 22773760,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    },
+    {
+      "assetId": "odd-alpha",
+      "op": "metadata",
+      "overheadSample": 9,
+      "expectedStatuses": [
+        "ready"
+      ],
+      "id": "job-148",
+      "status": "ready",
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "bands": 4,
+        "format": "uchar",
+        "interpretation": "srgb",
+        "orientation": 1,
+        "icc": false
+      },
+      "metrics": {
+        "wallMs": 71.99708400000236,
+        "nativeStarted": true,
+        "nativeMs": 38.79,
+        "maxRssBytes": 22806528,
+        "inputBlocks": 0,
+        "outputBlocks": 0,
+        "vipsVersion": "8.18.7"
+      },
+      "code": 0,
+      "killedSignal": null
+    }
+  ],
+  "nativeFfiLoop": {
+    "iterations": 100,
+    "exitCode": 0,
+    "stdout": "{\"width\":257,\"height\":129,\"bands\":4,\"format\":\"uchar\",\"interpretation\":\"srgb\",\"orientation\":1,\"icc\":false}",
+    "stderr": "LI_STARTED native-operation\n\nLI_METRICS {\"nativeMs\":54.742,\"maxRssBytes\":22888448,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n"
+  }
+}

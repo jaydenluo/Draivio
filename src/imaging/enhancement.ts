@@ -1,8 +1,27 @@
+import type { SegmentationModel } from '../models/modelCatalog'
 import type { PixelImage } from '../canvas/rasterTools'
+import { interpolatePixels, type Interpolation } from './interpolation'
 
-function validate(image: PixelImage, factor = 1) {
+export const BASIC_UPSCALE_FACTORS = [2, 4, 6, 8, 10] as const
+export type BasicUpscaleFactor = (typeof BASIC_UPSCALE_FACTORS)[number]
+
+export type CanvasEnhancement =
+  | { kind: 'cutout'; model: 'basic' }
+  | { kind: 'cutout'; model: SegmentationModel; endpoint: string }
+  | { kind: 'upscale'; model: 'basic'; scale: BasicUpscaleFactor; targetWidth?: number; targetHeight?: number; interpolation?: Interpolation }
+
+export function applySubjectAlpha(image: PixelImage, alpha: Uint8Array): PixelImage {
+  if (alpha.length !== image.width * image.height) throw new Error('主体蒙版尺寸与图像不匹配')
+  const data = new Uint8ClampedArray(image.data)
+  for (let index = 0; index < alpha.length; index++) {
+    const offset = index * 4 + 3
+    data[offset] = Math.round(data[offset] * alpha[index] / 255)
+  }
+  return { ...image, data }
+}
+
+function validate(image: PixelImage) {
   if (!Number.isInteger(image.width) || !Number.isInteger(image.height) || image.width < 1 || image.height < 1 || image.data.length !== image.width * image.height * 4) throw new Error('图像像素数据无效')
-  if (!Number.isInteger(factor) || factor < 1 || factor > 4) throw new Error('放大倍数必须是 1–4')
 }
 
 export function removeBackground(image: PixelImage, tolerance = 24): PixelImage {
@@ -26,9 +45,17 @@ export function removeBackground(image: PixelImage, tolerance = 24): PixelImage 
   return { ...image, data }
 }
 
-export function upscalePixels(image: PixelImage, factor: 2 | 4): PixelImage {
-  validate(image, factor)
-  const width = image.width * factor; const height = image.height * factor; const data = new Uint8ClampedArray(width * height * 4)
-  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const source = (Math.floor(y / factor) * image.width + Math.floor(x / factor)) * 4; const target = (y * width + x) * 4; data.set(image.data.slice(source, source + 4), target) }
+export function upscalePixels(image: PixelImage, factor: BasicUpscaleFactor, interpolation: Interpolation = 'nearest'): PixelImage {
+  if (!BASIC_UPSCALE_FACTORS.includes(factor)) throw new Error('放大倍数必须为 2、4、6、8 或 10')
+  return resizePixels(image, image.width * factor, image.height * factor, interpolation)
+}
+
+export function resizePixels(image: PixelImage, width: number, height: number, interpolation: Interpolation = 'nearest'): PixelImage {
+  validate(image)
+  if (!Number.isInteger(width) || !Number.isInteger(height) || width < 1 || height < 1 || width > 16384 || height > 16384) throw new Error('目标分辨率必须是 1–16384 的整数')
+  if (width === image.width && height === image.height) return { width, height, data: new Uint8ClampedArray(image.data) }
+  if (interpolation !== 'nearest') return interpolatePixels(image, width, height, interpolation)
+  const data = new Uint8ClampedArray(width * height * 4)
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) { const source = (Math.floor(y * image.height / height) * image.width + Math.floor(x * image.width / width)) * 4; const target = (y * width + x) * 4; data.set(image.data.slice(source, source + 4), target) }
   return { width, height, data }
 }

@@ -31,7 +31,7 @@ export function artworkIdentity(value: unknown): string {
 // Selection, view, tool preferences and loading/cache state do not modify artwork.
 const ARTWORK_FIELDS = ['documentWidth','documentHeight','documentBackground','pixelFormat','colorModel','colorManagement','proofSettings','cmykRaster','cmykProfile','layers','brushStrokes','canvasTexts','canvasShapes','layerMasks','sceneOrder','smartObjectSources','artboards'] as const
 export function artworkRevision(state: EditorState, layers=state.layers): string {
-  return artworkIdentity(ARTWORK_FIELDS.map(key=>key==='layers'?layers:(state as unknown as Record<string,unknown>)[key]))
+  return artworkIdentity(ARTWORK_FIELDS.map(key=>key==='layers'?layers:key==='colorModel'?(state.colorModel??'rgb'):(state as unknown as Record<string,unknown>)[key]))
 }
 export function savedContentIdentity(state: EditorState): string {
   // These project records are persistent, but do not invalidate a rendering/AI basis.

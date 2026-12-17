@@ -69,7 +69,13 @@ export function getAvailableSources(kind: 'image' | 'text' = 'image'): ModelSour
   }))]
 }
 export function isSourceUsable(sourceId: string, modelName: string) {
-  return getAvailableSources().some((source) => source.id === sourceId && source.enabled !== false && source.models.some((model) => model.displayName === modelName))
+  return !!resolveSourceImageModel(sourceId, modelName)
+}
+
+export function resolveSourceImageModel(sourceId: string, modelName: string): SourceModel | undefined {
+  const source = getAvailableSources().find(source => source.id === sourceId && source.enabled !== false)
+  return source?.models.find(model => model.code === modelName) ??
+    source?.models.find(model => model.displayName === modelName)
 }
 export async function updateConnections(next: ServiceConnection[]) {
   if (!ready) throw new Error('配置尚未读取完成')

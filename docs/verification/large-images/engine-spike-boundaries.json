@@ -1,0 +1,31 @@
+{
+  "source": "/tmp/draivio-engine-boundaries/float32.tiff",
+  "sourceSha256": "0a8cfcf402751aa2dbb86a3f3378932f608d3665a897d668a9024a47f2ef5e05",
+  "precision": "float32 lossless TIFF cache exact pixel bytes; implicit PNG downgrade rejected",
+  "results": [
+    {
+      "op": "metadata",
+      "exitCode": 0,
+      "stdout": "{\"width\":37,\"height\":19,\"bands\":1,\"format\":\"float\",\"interpretation\":\"b-w\",\"orientation\":1,\"icc\":false}",
+      "stderr": "LI_STARTED native-operation\n\nLI_METRICS {\"nativeMs\":47.493,\"maxRssBytes\":23085056,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n"
+    },
+    {
+      "op": "cache",
+      "exitCode": 0,
+      "stdout": "",
+      "stderr": "LI_STARTED native-operation\n\nLI_METRICS {\"nativeMs\":54.361,\"maxRssBytes\":25362432,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n"
+    },
+    {
+      "op": "export",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "LI_STARTED native-operation\nexport: PNG export requires uchar/ushort; high-depth float conversion must be explicit\n\nLI_METRICS {\"nativeMs\":44.049,\"maxRssBytes\":23085056,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n"
+    },
+    {
+      "op": "region",
+      "exitCode": 1,
+      "stdout": "",
+      "stderr": "LI_STARTED native-operation\nregion: PNG working region requires uchar/ushort; float uses TIFF/native typed region sink\n\nLI_METRICS {\"nativeMs\":41.623,\"maxRssBytes\":23019520,\"inputBlocks\":0,\"outputBlocks\":0,\"vipsVersion\":\"8.18.7\"}\n"
+    }
+  ]
+}

@@ -1,10 +1,75 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, expect, test, vi } from 'vitest'
 import { AppShell } from '../app/AppShell'
 import { EditorProvider, useEditor } from '../state/editor'
+import { testMaskedIO } from '../ai/maskedEdit/testIO'
+import { resultDimensions } from '../creation/resultImage'
+import * as pixelIO from '../ai/maskedEdit/workflow'
 import * as rasterTools from './rasterTools'
 
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+  localStorage.removeItem('draivio-upscale-model')
+})
+
+test.each([2, 4, 6, 8, 10, 'target'] as const)('applies basic upscale %s to the document, including hidden layers', async (size) => {
+  vi.spyOn(pixelIO, 'decodePixels').mockImplementation(testMaskedIO.decode)
+  vi.spyOn(pixelIO, 'encodePixels').mockImplementation(testMaskedIO.encode)
+  render(<EditorProvider><AppShell /><UpscaleFixture /></EditorProvider>)
+  fireEvent.click(screen.getByText('load upscale fixture'))
+  const readState = () => JSON.parse(screen.getByTestId('upscale-state').textContent!)
+  const before = readState()
+
+  fireEvent.click(screen.getByRole('button', { name: '工具组：超分' }))
+  fireEvent.click(screen.getByRole('button', { name: /模型：ESPCN/ }))
+  fireEvent.click(screen.getByRole('menuitemradio', { name: '算法放大' }))
+  const width = size === 'target' ? 180 : 120 * size
+  const height = size === 'target' ? 140 : 80 * size
+  if (size === 'target') {
+    fireEvent.click(screen.getByRole('button', { name: '目标分辨率' }))
+    fireEvent.click(screen.getByRole('checkbox', { name: '保持宽高比' }))
+    fireEvent.change(screen.getByRole('spinbutton', { name: '目标宽度' }), { target: { value: width } })
+    fireEvent.change(screen.getByRole('spinbutton', { name: '目标高度' }), { target: { value: height } })
+  } else {
+    fireEvent.click(screen.getByRole('button', { name: size + '×' }))
+  }
+  fireEvent.click(screen.getByRole('button', { name: '执行' }))
+
+  await waitFor(() => expect(readState()).toMatchObject({ documentWidth: width, documentHeight: height }))
+  const after = readState()
+  expect(after.artboards[0]).toMatchObject({ width, height })
+  expect(after.aiResults).toEqual(before.aiResults)
+  expect(after.undoStack).toHaveLength(before.undoStack.length + 1)
+  expect(after.layers.map((layer: { id: string }) => layer.id)).toEqual(['photo', 'hidden'])
+  expect(after.layers[1]).toMatchObject({ visible: false, opacity: 70 })
+  expect(resultDimensions(after.layers[0].source)).toEqual({ width: width / 10, height: height / 10 })
+  const hidden = await testMaskedIO.decode(after.layers[1].source)
+  expect(hidden).toMatchObject({ width: width / 20, height: height / 20 })
+  expect(hidden.data.slice(0, 4)).toEqual(Uint8ClampedArray.of(80, 80, 80, 80))
+
+  fireEvent.click(screen.getByText('undo upscale fixture'))
+  expect(readState()).toMatchObject({ documentWidth: 120, documentHeight: 80, layers: before.layers })
+})
+
+function UpscaleFixture() {
+  const { state, dispatch } = useEditor()
+  const layer = (id: string, width: number, height: number, visible: boolean, opacity: number) => ({
+    id, name: id, className: 'layer-art', kind: 'image' as const, visible, opacity, blendMode: '正常',
+    source: testMaskedIO.encode({ width, height, data: new Uint8ClampedArray(width * height * 4).fill(80) }),
+  })
+  return <>
+    <button onClick={() => dispatch({
+      type: 'restore-project',
+      document: { documentWidth: 120, documentHeight: 80, layers: [
+        layer('photo', 12, 8, true, 100), layer('hidden', 6, 4, false, 70),
+      ], selectedLayerId: 'hidden', selectedLayerIds: ['hidden'], aiResults: [], canvasShapes: [] },
+    })}>load upscale fixture</button>
+    <button onClick={() => dispatch({ type: 'undo' })}>undo upscale fixture</button>
+    <output data-testid="upscale-state">{JSON.stringify(state)}</output>
+  </>
+}
 
 test('routes WebKit trackpad pinch to the canvas while preventing page zoom', () => {
   render(<EditorProvider><AppShell /></EditorProvider>)
@@ -77,7 +142,7 @@ test('cancels an in-flight healing gesture at non-default zoom and rotation with
   expect(after.layers).toEqual(before.layers)
   expect(after.undoStack).toEqual(before.undoStack)
   expect(after.history).toEqual(before.history)
-  expect(screen.queryByRole('dialog', { name: '确认修复结果' })).toBeNull()
+  expect(screen.queryByRole('group', { name: '确认修复结果' })).toBeNull()
   expect(screen.queryByText('修复完成，已写入当前图层，可撤销')).toBeNull()
 })
 
@@ -100,7 +165,7 @@ test('clones document pixels through pointer input with transformed layer, 200% 
   fireEvent.pointerDown(artboard, { pointerId: 1, clientX: 100, clientY: 40, altKey: true, button: 0 })
   fireEvent.pointerDown(artboard, { pointerId: 2, clientX: 100, clientY: 160, button: 0 })
   fireEvent.pointerUp(artboard, { pointerId: 2, clientX: 100, clientY: 160, button: 0 })
-  await screen.findByRole('dialog', { name: '确认修复结果' })
+  await screen.findByRole('group', { name: '确认修复结果' })
   expect(input?.width).toBe(120); expect(input?.height).toBe(80)
   expect(output!.data[3]).toBe(0)
   expect(Array.from(output!.data.slice((40 * 120 + 30) * 4, (40 * 120 + 30) * 4 + 4))).toEqual([0, 0, 0, 0])
@@ -135,6 +200,6 @@ test('clone alignment and patch sampling controls update the options actually co
   expect(JSON.parse(screen.getByTestId('retouch-state').textContent!).toolOptions.cloneAligned).toBe(false)
   fireEvent.click(screen.getByRole('button', { name: '打开工具组菜单：擦除/修复' }))
   fireEvent.click(screen.getByRole('menuitem', { name: '修补工具' }))
-  fireEvent.change(screen.getByRole('combobox', { name: '采样范围' }), { target: { value: 'below' } })
+  chooseDropdownOption(screen.getByRole('combobox', { name: '采样范围' }), 'below')
   expect(JSON.parse(screen.getByTestId('retouch-state').textContent!).toolOptions.sampleScope).toBe('below')
 })

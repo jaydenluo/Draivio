@@ -1,6 +1,8 @@
-import type { ModelId } from './modelCatalog'
+import { MODEL_CATALOG, type ModelId } from './modelCatalog'
 
-export type ModelStatus = 'uninstalled' | 'queued' | 'downloading' | 'verifying' | 'installed' | 'paused' | 'failed' | 'outdated'
+export const MODEL_INSTALLATION_CHANGED = 'draivio:model-installation-changed'
+
+export type ModelStatus = 'uninstalled' | 'queued' | 'preparing' | 'downloading' | 'verifying' | 'installed' | 'paused' | 'failed' | 'outdated'
 export type ModelRecord = { modelId: ModelId; status: ModelStatus; downloadedBytes: number; totalBytes: number; error?: string }
 export type ModelState = Record<ModelId, ModelRecord>
 export type ModelAction =
@@ -12,13 +14,11 @@ export type ModelAction =
   | { type: 'fail'; modelId: ModelId; error: string }
   | { type: 'reset'; modelId: ModelId }
 
-export const initialModelState = (): ModelState => ({
-  u2net: { modelId: 'u2net', status: 'uninstalled', downloadedBytes: 0, totalBytes: 176_000_000 },
-  u2netp: { modelId: 'u2netp', status: 'uninstalled', downloadedBytes: 0, totalBytes: 5_000_000 },
-  'rmbg-2.0': { modelId: 'rmbg-2.0', status: 'uninstalled', downloadedBytes: 0, totalBytes: 1_100_000_000 },
-  'realesrgan-x4plus': { modelId: 'realesrgan-x4plus', status: 'uninstalled', downloadedBytes: 0, totalBytes: 65_000_000 },
-  'realesrgan-anime': { modelId: 'realesrgan-anime', status: 'uninstalled', downloadedBytes: 0, totalBytes: 18_000_000 },
-})
+export const initialModelState = (): ModelState => Object.fromEntries(
+  MODEL_CATALOG.map(({ id, sizeBytes }) => [
+    id, { modelId: id, status: 'uninstalled', downloadedBytes: 0, totalBytes: sizeBytes },
+  ]),
+) as ModelState
 
 export function modelReducer(state: ModelState, action: ModelAction): ModelState {
   const current = state[action.modelId]

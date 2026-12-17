@@ -1,3 +1,4 @@
+import { SelectField } from '../ui/SelectField'
 import { Checkbox } from '../ui/Checkbox'
 import { DialogTitlebar } from '../ui/DialogTitlebar'
 import { capabilitiesFor } from '../ai/providers/modelCapabilities'
@@ -65,8 +66,8 @@ export function ServiceSourceEditor({ initialConnection, isExisting, onClose }: 
   return <SettingsDialog label={isExisting ? '编辑服务来源' : '添加服务来源'} onClose={onClose} className="service-source-editor">
     <DialogTitlebar title={isExisting ? '编辑服务来源' : '添加服务来源'} closeLabel="关闭来源编辑" onClose={onClose} />
       <form onSubmit={(event) => { event.preventDefault(); save() }}><div className="service-editor-scroll"><fieldset disabled={busy}>
-        <label>平台<select value={draft.provider} onChange={(event) => { setDraft({ ...switchProtocol(draft, providerProtocols[event.target.value]), provider: event.target.value }) }}>{Object.keys(providerProtocols).map(provider => <option key={provider}>{provider}</option>)}</select></label>
-        <label>协议<select value={draft.protocol} onChange={(event) => { setDraft(switchProtocol(draft, event.target.value as ImageProtocol)) }}>{imageProtocols.map(protocol => <option key={protocol.id} value={protocol.id}>{protocol.label}</option>)}</select></label>
+        <label>平台<SelectField value={draft.provider} onValueChange={value => { setDraft({ ...switchProtocol(draft, providerProtocols[value]), provider: value }) }}>{Object.keys(providerProtocols).map(provider => <option key={provider}>{provider}</option>)}</SelectField></label>
+        <label>协议<SelectField value={draft.protocol} onValueChange={value => { setDraft(switchProtocol(draft, value as ImageProtocol)) }}>{imageProtocols.map(protocol => <option key={protocol.id} value={protocol.id}>{protocol.label}</option>)}</SelectField></label>
         <label>名称<input value={draft.name} onChange={(event) => { setDraft({ ...draft, name: event.target.value }); setConfirmDelete(false) }} placeholder="个人 / 工作" /></label>
         <label>地址<input value={draft.baseUrl} onChange={(event) => { setDraft({ ...draft, baseUrl: event.target.value }) }} placeholder="https://…/v1" autoComplete="off" /></label>
         <label>密钥<span className="service-key-field"><input aria-label="密钥" type={showKey ? 'text' : 'password'} value={draft.apiKey} onChange={(event) => { setDraft({ ...draft, apiKey: event.target.value }) }} autoComplete="off" spellCheck={false} /><button type="button" aria-label={showKey ? '隐藏密钥' : '显示密钥'} onClick={() => setShowKey(!showKey)}>{showKey ? '隐藏' : '显示'}</button></span></label>
@@ -83,10 +84,10 @@ export function ServiceSourceEditor({ initialConnection, isExisting, onClose }: 
             return <div className="service-model-row" key={model}>
               <label className="service-model-option"><Checkbox aria-label={`使用模型 ${model}`} checked={enabled} onChange={event => setModelText((event.target.checked ? [...selectedModels, model] : selectedModels.filter(item => item !== model)).join(', '))} /><span title={model}>{model}</span></label>
               {enabled && textProtocol ? <div className="service-model-usage">
-                <select aria-label={`${model} 用途`} value={capability.text ? capability.image ? 'both' : 'text' : capability.image ? 'image' : 'unknown'} onChange={event => {
-                  const text = ['text', 'both'].includes(event.target.value)
-                  setDraft({ ...draft, modelCapabilities: { ...draft.modelCapabilities, [model]: { image: ['image', 'both'].includes(event.target.value), text, vision: text && capability.vision } } })
-                }}><option value="unknown">未分类</option><option value="image">图片</option><option value="text">推理</option><option value="both">图片与推理</option></select>
+                <SelectField aria-label={`${model} 用途`} value={capability.text ? capability.image ? 'both' : 'text' : capability.image ? 'image' : 'unknown'} onValueChange={value => {
+                  const text = ['text', 'both'].includes(value)
+                  setDraft({ ...draft, modelCapabilities: { ...draft.modelCapabilities, [model]: { image: ['image', 'both'].includes(value), text, vision: text && capability.vision } } })
+                }}><option value="unknown">未分类</option><option value="image">图片</option><option value="text">推理</option><option value="both">图片与推理</option></SelectField>
                 {capability.text ? <label className="service-model-vision"><Checkbox aria-label={`${model} 支持看图`} checked={capability.vision} onChange={event => setDraft({ ...draft, modelCapabilities: { ...draft.modelCapabilities, [model]: { ...capability, vision: event.target.checked } } })} />支持看图</label> : null}
               </div> : null}
             </div>

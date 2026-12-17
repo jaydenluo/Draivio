@@ -1,0 +1,58 @@
+TAP version 13
+# Subtest: native metadata probes dimensions and alpha without returning image bytes
+ok 1 - native metadata probes dimensions and alpha without returning image bytes
+  ---
+  duration_ms: 960.478084
+  type: 'test'
+  ...
+# Subtest: native region preserves exact edge dimensions and publishes only completed output
+ok 2 - native region preserves exact edge dimensions and publishes only completed output
+  ---
+  duration_ms: 81.187208
+  type: 'test'
+  ...
+# Subtest: worker rejects invalid identifiers and unbounded regions before decoding
+ok 3 - worker rejects invalid identifiers and unbounded regions before decoding
+  ---
+  duration_ms: 0.54225
+  type: 'test'
+  ...
+# Subtest: real large decode timeout kills native worker and removes incomplete outputs
+ok 4 - real large decode timeout kills native worker and removes incomplete outputs
+  ---
+  duration_ms: 259.503584
+  type: 'test'
+  ...
+# Subtest: real running decode cancellation has a distinct terminal state and cleanup
+ok 5 - real running decode cancellation has a distinct terminal state and cleanup
+  ---
+  duration_ms: 259.170666
+  type: 'test'
+  ...
+# Subtest: resource resolver accepts only exact session result tokens and checks revisions
+ok 6 - resource resolver accepts only exact session result tokens and checks revisions
+  ---
+  duration_ms: 0.508458
+  type: 'test'
+  ...
+# Subtest: missing native runtime reports unavailable without claiming cancellation or decode failure
+ok 7 - missing native runtime reports unavailable without claiming cancellation or decode failure
+  ---
+  duration_ms: 3.150625
+  type: 'test'
+  ...
+# Subtest: truncated real PNG preview is rejected rather than publishing synthesized pixels
+ok 8 - truncated real PNG preview is rejected rather than publishing synthesized pixels
+  ---
+  duration_ms: 79.11925
+  type: 'test'
+  ...
+1..8
+# tests 8
+# suites 0
+# pass 8
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1700.029

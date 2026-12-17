@@ -54,6 +54,6 @@ test('an inward corner drag shrinks the actual text before committing and can be
   expect(JSON.parse(screen.getByTestId('text-transform-state').textContent!)[0].fontSize).toBe(24)
   fireEvent.pointerUp(corner, { pointerId: 3, clientX: 190, clientY: 185, button: 0 })
   expect(JSON.parse(screen.getByTestId('text-transform-state').textContent!)[0].fontSize).toBeCloseTo(12)
-  fireEvent.click(within(screen.getByRole('toolbar', { name: '快捷操作' })).getByRole('button', { name: '撤销' }))
+  fireEvent.click(within(screen.getByRole('region', { name: '主画布' })).getByRole('button', { name: '撤销' }))
   expect(sceneText).toHaveAttribute('font-size', '24')
 })

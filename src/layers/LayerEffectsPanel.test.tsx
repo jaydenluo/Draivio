@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { fireEvent, render, screen, within } from '@testing-library/react'
 import { expect, it, vi } from 'vitest'
 import { useLayerStyleEditor } from './LayerStyleEditor'
@@ -106,10 +107,10 @@ it('resets extended effect fields as well as the original parameters',()=>{
  render(<EditorProvider><Harness/></EditorProvider>);open()
  fireEvent.click(screen.getByRole('checkbox',{name:'渐变叠加启用'}))
  fireEvent.click(screen.getByLabelText('反向渐变'))
- fireEvent.change(screen.getByLabelText('渐变类型'),{target:{value:'radial'}})
+ chooseDropdownOption(screen.getByLabelText('渐变类型'), 'radial')
  fireEvent.change(screen.getByLabelText('渐变缩放'),{target:{value:'160'}})
  fireEvent.click(screen.getByRole('button',{name:'重置渐变叠加'}))
  expect(screen.getByLabelText('反向渐变')).not.toBeChecked()
- expect(screen.getByLabelText('渐变类型')).toHaveValue('linear')
+ expect(screen.getByLabelText('渐变类型')).toHaveProperty('value', 'linear')
  expect(screen.getByLabelText('渐变缩放')).toHaveValue(100)
 })

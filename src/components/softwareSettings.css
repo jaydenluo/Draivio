@@ -11,8 +11,8 @@
 .software-settings h3 { margin:6px 0 13px;font-size:14px;font-weight:600;color:var(--text); }
 .software-settings label,.software-settings p.software-settings-label { display:block;margin:0 0 7px;color:var(--muted);font-size:12px; }
 .software-settings label.software-settings-row { display:grid;grid-template-columns:minmax(100px,1fr) minmax(0,1.7fr);align-items:center;gap:8px; }
-.software-settings :is(input:not([type=checkbox],[type=radio],[type=range]),select) { display:block;box-sizing:border-box;min-width:0;width:100%;padding:7px 8px;border:1px solid var(--ink-700);border-radius:5px;background:var(--ink-900);color:var(--text);font-size:12px; }
-.software-settings :is(input,select,button):focus-visible { outline:1px solid var(--sky);outline-offset:1px; }
+.software-settings :is(input:not([type=checkbox],[type=radio],[type=range]),.select-field-trigger) { display:block;box-sizing:border-box;min-width:0;width:100%;padding:7px 8px;border:1px solid var(--ink-700);border-radius:5px;background:var(--ink-900);color:var(--text);font-size:12px; }
+.software-settings :is(input,button):focus-visible { outline:1px solid var(--sky);outline-offset:1px; }
 .software-settings p { margin:11px 0;color:var(--muted);font-size:11px;line-height:1.7; }
 .software-settings .software-settings-path { padding:9px 10px;margin:0;border:1px solid var(--ink-700);border-radius:6px;color:var(--text); }
 .software-settings-actions { display:flex;gap:8px;margin:10px 0 14px; }

@@ -15,7 +15,17 @@ it('creates an independent candidate with original source and stale-result prote
  const persisted=decodeProject(await encodeProject(candidate,{id:'doc',name:'restoration'})).document
  expect(persisted.aiResults?.[0].request?.reference?.source).toBe(source)
  const adopted=editorReducer(candidate,{type:'adopt-ai-result-as-layer',id:result.id});expect(adopted.layers).toHaveLength(2);expect(adopted.layers[0]).toMatchObject({contentWidth:8,contentHeight:4});expect(editorReducer({...candidate,documentWidth:3},{type:'adopt-ai-result-as-layer',id:result.id}).layers).toHaveLength(1);expect(editorReducer(candidate,{type:'replace-layer-with-ai-result',targetId:'art',resultId:result.id}).layers).toEqual(s.layers);expect(editorReducer(adopted,{type:'undo'}).layers).toEqual(s.layers)
- expect(editorReducer({...s,documentWidth:3},{type:'add-ai-result',result}).aiResults).toHaveLength(0)
+ const stale = editorReducer({...s,documentWidth:3},{type:'add-ai-result',result,applyToCanvas:true})
+ expect(stale.layers).toEqual(s.layers)
+ expect(stale.aiResults).toEqual([result])
+ expect(stale.notice).toContain('文档内容已更改')
+})
+it('rejects an oversized target before running inference', async () => {
+ const infer = vi.fn()
+ await expect(generateRestoration(state(), 'doc', {
+  scale: 2, mode: 'size', backend: 'fixture', targetSize: { width: 16384, height: 16384 },
+ }, infer, { io: testMaskedIO })).rejects.toThrow('渲染预算')
+ expect(infer).not.toHaveBeenCalled()
 })
 it('rejects missing backend, locks, and mode/scale mismatch without mutation',async()=>{
  const infer=vi.fn(async tile=>tile),s=state();await expect(generateRestoration(s,'doc',{scale:2,mode:'size',backend:''},infer,{io:testMaskedIO})).rejects.toThrow('后端')

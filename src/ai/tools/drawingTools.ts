@@ -10,6 +10,7 @@ export type DrawingToolName = 'brush' | 'fill' | 'gradient-fill' | 'path-boolean
 export type DrawingToolArgs = {
   layerId: string; points?: BrushPoint[]; size?: number; hardness?: number; opacity?: number; flow?: number; smoothing?: number; color?: string; mode?: BrushStroke['mode'];
   selection?: Selection; shape?: CanvasShape; sourceIds?: string[]; booleanMode?: 'union'|'difference'|'intersect'|'exclude'
+  endColor?: string; direction?: 'left-to-right' | 'right-to-left' | 'top-to-bottom' | 'bottom-to-top'
 }
 const finite = (n: unknown, label: string) => { if (typeof n !== 'number' || !Number.isFinite(n)) throw new Error(`${label}必须是有限数字`); return n }
 function target(state: EditorState, id: string) { const layer = state.layers.find(l => l.id === id); if (!layer) throw new Error('目标图层不存在'); if (effectiveLayerState(state.layers,id).locked) throw new Error('目标图层已锁定'); if(layer.transform||layerParentId(state.layers,id))throw new Error('绘画适配仅支持未变换的根图层');return layer }
@@ -41,7 +42,25 @@ export function validateDrawingTool(state: EditorState, name: DrawingToolName, a
 export function drawingToolAction(state: EditorState, name: DrawingToolName, args: DrawingToolArgs): EditorAction {
  validateDrawingTool(state,name,args)
  if(name==='brush') return {type:'commit-brush-stroke',stroke:{id:crypto.randomUUID(),layerId:args.layerId,mode:args.mode??'paint',points:points(args.points),size:args.size??16,hardness:args.hardness??100,opacity:args.opacity??100,flow:args.flow??100,smoothing:args.smoothing??0,color:args.color??'#000000'}}
- if(name==='fill'||name==='gradient-fill') return {type:'add-shape',shape:{id:crypto.randomUUID(),layerId:args.layerId,kind:name==='fill'?'fill':'gradient',rect:structuredClone(state.selection.rect),color:args.color??'#000000',endColor:name==='gradient-fill'?'#ffffff':undefined,strokeWidth:0,selection:structuredClone(state.selection)}}
+ if (name === 'fill' || name === 'gradient-fill') {
+  const rect = structuredClone(state.selection.rect)
+  const shape: CanvasShape = {
+   id:crypto.randomUUID(),layerId:args.layerId,kind:name==='fill'?'fill':'gradient',
+   rect,color:args.color??'#000000',strokeWidth:0,selection:structuredClone(state.selection),
+  }
+  if (name === 'gradient-fill') {
+   shape.endColor = args.endColor ?? '#ffffff'
+   if (args.direction) {
+    const vertical = args.direction === 'top-to-bottom' || args.direction === 'bottom-to-top'
+    const reversed = args.direction === 'right-to-left' || args.direction === 'bottom-to-top'
+    const start = {x:rect.x,y:rect.y}
+    const end = {x:rect.x+(vertical?0:rect.width),y:rect.y+(vertical?rect.height:0)}
+    shape.from = reversed ? end : start
+    shape.to = reversed ? start : end
+   }
+  }
+  return {type:'add-shape',shape}
+ }
  const [left,right]=args.sourceIds!; const shape:CanvasShape={id:crypto.randomUUID(),layerId:args.layerId,kind:'boolean',rect:{x:0,y:0,width:100,height:100},color:args.color??'#000000',strokeWidth:0,boolean:{left:state.canvasShapes.find(s=>s.id===left)!.path!,right:state.canvasShapes.find(s=>s.id===right)!.path!,mode:args.booleanMode??'union',sourceIds:[left,right]}}; return {type:'combine-shapes',shape,sourceIds:[left,right]}
 }
 export function applyDrawingTool(state: EditorState,name: DrawingToolName,args: DrawingToolArgs): EditorState { return editorReducer(state,drawingToolAction(state,name,args)) }

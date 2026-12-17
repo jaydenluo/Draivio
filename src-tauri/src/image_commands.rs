@@ -3,8 +3,48 @@ use crate::{
     image_assets::{AssetError, ImageAssets, Resource},
     image_protocol,
 };
+use base64::{engine::general_purpose::STANDARD, Engine};
 use serde::Serialize;
+use std::io::Read;
 use tauri::Manager;
+
+enum PickedImage {
+    Native(crate::image_assets::Asset),
+    Webp(serde_json::Value),
+}
+
+fn read_picked_webp(path: &std::path::Path) -> Result<serde_json::Value, AssetError> {
+    const LIMIT: u64 = 16 * 1024 * 1024;
+    let error = |code: &str, message: &str| AssetError {
+        code: code.into(),
+        message: message.into(),
+    };
+    let unreadable = || error("input_unavailable", "无法读取 WebP 文件");
+    let file = std::fs::File::open(path).map_err(|_| unreadable())?;
+    let metadata = file.metadata().map_err(|_| unreadable())?;
+    if !metadata.is_file() {
+        return Err(unreadable());
+    }
+    let oversized = || error("input_budget", "WebP 兼容导入上限为 16 MiB");
+    if metadata.len() > LIMIT {
+        return Err(oversized());
+    }
+    let mut bytes = Vec::new();
+    file.take(LIMIT + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| unreadable())?;
+    if bytes.len() as u64 > LIMIT {
+        return Err(oversized());
+    }
+    if bytes.get(..4) != Some(b"RIFF") || bytes.get(8..12) != Some(b"WEBP") {
+        return Err(error("decode_invalid", "文件不是有效的 WebP，或文件已损坏"));
+    }
+    Ok(serde_json::json!({
+        "kind": "webp",
+        "name": path.file_name().unwrap_or_default().to_string_lossy(),
+        "base64": STANDARD.encode(bytes),
+    }))
+}
 #[derive(Serialize)]
 #[serde(rename_all = "camelCase")]
 struct TransportResource {
@@ -93,18 +133,32 @@ pub async fn image_asset_pick(
 ) -> Result<Option<serde_json::Value>, AssetError> {
     let service = state.inner().clone();
     let generation = service.generation();
-    let asset = tauri::async_runtime::spawn_blocking(move || {
+    let picked = tauri::async_runtime::spawn_blocking(move || {
         let Some(path) = rfd::FileDialog::new()
-            .add_filter("Images", &["jpg", "jpeg", "png", "tif", "tiff"])
+            .set_title("选择图片")
+            .add_filter("Images", &["jpg", "jpeg", "png", "webp", "tif", "tiff"])
             .pick_file()
         else {
             return Ok(None);
         };
-        service.import_for_generation(path, generation).map(Some)
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("webp"))
+        {
+            return read_picked_webp(&path).map(|webp| Some(PickedImage::Webp(webp)));
+        }
+        service
+            .import_for_generation(path, generation)
+            .map(|asset| Some(PickedImage::Native(asset)))
     })
     .await
     .map_err(|_| AssetError::new("worker_crashed"))??;
-    asset.map(|a| asset_transport(&window, a)).transpose()
+    picked
+        .map(|item| match item {
+            PickedImage::Webp(webp) => Ok(webp),
+            PickedImage::Native(asset) => asset_transport(&window, asset),
+        })
+        .transpose()
 }
 #[tauri::command]
 pub async fn image_asset_snapshot(
@@ -179,6 +233,22 @@ pub fn image_asset_dispose(
 ) -> Result<(), AssetError> {
     state.dispose(&asset_id, &lease)
 }
+#[tauri::command]
+pub async fn image_asset_read_original_chunk(
+    state: tauri::State<'_, ImageAssets>,
+    resource_url: String,
+    offset: u64,
+    length: u64,
+) -> Result<tauri::ipc::Response, AssetError> {
+    let service = state.inner().clone();
+    tauri::async_runtime::spawn_blocking(move || {
+        image_protocol::read_original_chunk(&service, &resource_url, offset, length)
+            .map(tauri::ipc::Response::new)
+    })
+    .await
+    .map_err(|_| AssetError::new("resource_unavailable"))?
+}
+
 pub fn protocol<R: tauri::Runtime>(
     context: tauri::UriSchemeContext<'_, R>,
     request: tauri::http::Request<Vec<u8>>,
@@ -323,4 +393,32 @@ pub async fn image_resource_claim_import(
     tauri::async_runtime::spawn_blocking(move || service.claim_import(&owner, &reference))
         .await
         .map_err(|_| AssetError::new("worker_crashed"))?
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn webp_picker_preserves_original_bytes_and_filename() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("透明.WEBP");
+        let encoded = "UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw==";
+        std::fs::write(&path, STANDARD.decode(encoded).unwrap()).unwrap();
+        let picked = read_picked_webp(&path).unwrap();
+        assert_eq!(picked["kind"], "webp");
+        assert_eq!(picked["name"], "透明.WEBP");
+        assert_eq!(picked["base64"], encoded);
+    }
+
+    #[test]
+    fn webp_picker_rejects_invalid_headers_and_oversized_files() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("invalid.webp");
+        std::fs::write(&path, b"not a WebP").unwrap();
+        assert_eq!(read_picked_webp(&path).unwrap_err().code, "decode_invalid");
+        let file = std::fs::OpenOptions::new().write(true).open(&path).unwrap();
+        file.set_len(16 * 1024 * 1024 + 1).unwrap();
+        assert_eq!(read_picked_webp(&path).unwrap_err().code, "input_budget");
+    }
 }

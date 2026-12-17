@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { ExportDialog } from './ExportDialog'
@@ -12,6 +12,7 @@ describe('ExportDialog', () => {
   it('keeps the compact controls and disables selection without a selection', () => {
     render(<ExportDialog open svgSource={() => '<svg/>'} documentWidth={800} documentHeight={600} hasSelection={false} onClose={vi.fn()} />)
     expect(screen.getByLabelText('格式')).toBeInTheDocument()
+    fireEvent.click(screen.getByLabelText('范围'))
     expect(screen.getByRole('option', { name: /选区/ })).toBeDisabled()
     expect(screen.getByDisplayValue('800')).toBeInTheDocument()
   })
@@ -27,7 +28,7 @@ describe('ExportDialog', () => {
 it('validates stored preferences and defaults PNG to transparency', () => {
   localStorage.setItem('draivio-export-settings', JSON.stringify({ format: 'evil', width: -10, height: 'bad', lockRatio: 'bad' }))
   render(<ExportDialog open svgSource={() => '<svg/>'} documentWidth={800} documentHeight={600} hasSelection onClose={vi.fn()} />)
-  expect(screen.getByLabelText('格式')).toHaveValue('png')
+  expect(screen.getByLabelText('格式')).toHaveProperty('value', 'png')
   expect(screen.getByLabelText(/宽度/)).toHaveValue(800)
   expect(screen.getByLabelText(/高度/)).toHaveValue(600)
   localStorage.clear()
@@ -35,7 +36,8 @@ it('validates stored preferences and defaults PNG to transparency', () => {
 it('switches selection dimensions and locks to its own ratio', async () => {
   const user = userEvent.setup()
   render(<ExportDialog open svgSource={() => '<svg/>'} documentWidth={800} documentHeight={600} selectionWidth={200} selectionHeight={100} hasSelection onClose={vi.fn()} />)
-  await user.selectOptions(screen.getByLabelText('范围'), 'selection')
+  await user.click(screen.getByLabelText('范围'))
+  await user.click(screen.getByRole('option', { name: /选区/ }))
   expect(screen.getByLabelText(/宽度/)).toHaveValue(200)
   expect(screen.getByLabelText(/高度/)).toHaveValue(100)
   await user.clear(screen.getByLabelText(/宽度/))

@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-18",
+  "status": "ready_for_review",
+  "summary": "浏览器生图confirm替换为可拖动应用弹窗，增加持久化下次不再提示，异步等待隔离重复/过期请求。",
+  "changedFiles": [
+    "src/creation/GenerationConfirmation.tsx",
+    "src/creation/generationConfirmation.css",
+    "src/creation/GenerationConfirmation.test.tsx",
+    "src/creation/ImageGeneration.tsx",
+    "src/creation/ImageGeneration.test.tsx",
+    "src/ai/maskedEdit/provider.test.tsx",
+    "src/creation/OutputFormat.test.tsx",
+    "src/creation/Inspector.test.tsx",
+    "docs/superpowers/plans/2026-11-18-generation-confirmation.md"
+  ],
+  "tests": [
+    {
+      "command": "npx vitest run src/creation/GenerationConfirmation.test.tsx src/creation/ImageGeneration.test.tsx src/ai/maskedEdit/provider.test.tsx src/creation/OutputFormat.test.tsx src/creation/Inspector.test.tsx src/creation/ImageGeneration.consent.test.ts src/ai/execution/generationJobs.test.ts --maxWorkers=2 --testTimeout=20000 --reporter=json --outputFile=/tmp/draivio-generation-confirm-results.json",
+      "result": "42/42 passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "vibeplan check",
+      "result": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed",
+      "exitCode": 0
+    }
+  ],
+  "browserEvidence": [
+    "真实API来源的生成前确认窗口显示正常",
+    "标题拖动实时位移40px 20px",
+    "勾选后取消不保存，重开仍未选中",
+    "右上角关闭正常",
+    "Portal挂载body"
+  ],
+  "screenshot": "docs/verification/2026-11-18-generation-confirmation.png",
+  "remainingIssues": [
+    "未原生打包；保留既有构建包体积与导入警告",
+    "未进行真实付费调用；发送和重试由模拟服务测试覆盖"
+  ],
+  "commit": null
+}

@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import { fireEvent, render, screen } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
 import { createSelection } from '../canvas/selectionGeometry'
@@ -27,20 +28,24 @@ describe('SelectionRefinePanel', () => {
     const onPreviewModeChange = vi.fn<(mode: SelectionRefinePreviewMode) => void>()
     renderPanel({ onPreviewModeChange })
 
-    fireEvent.click(screen.getByRole('button', { name: '黑底预览' }))
+    chooseDropdownOption(screen.getByLabelText('预览模式'), 'black')
 
     expect(onPreviewModeChange).toHaveBeenCalledWith('black')
-    expect(screen.getByRole('dialog', { name: '选择并遮住工作区' })).toBeInTheDocument()
+    chooseDropdownOption(screen.getByLabelText('预览模式'), 'mask')
+    expect(onPreviewModeChange).toHaveBeenLastCalledWith('mask')
+    chooseDropdownOption(screen.getByLabelText('预览模式'), 'original')
+    expect(onPreviewModeChange).toHaveBeenLastCalledWith('original')
+    expect(screen.getByRole('group', { name: '选择并遮住工作区' })).toBeInTheDocument()
   })
 
   it('applies the refined selection as a layer mask', () => {
     const onApply = vi.fn()
     renderPanel({ onApply })
 
-    fireEvent.click(screen.getByRole('radio', { name: '输出为图层蒙版' }))
+    chooseDropdownOption(screen.getByLabelText('输出'), 'mask')
     fireEvent.click(screen.getByRole('button', { name: '应用' }))
 
-    expect(onApply).toHaveBeenCalledWith(selection, 'mask', { smooth: 0, shift: 0, feather: 0, density: 100, decontaminate: 0, colorCorrection: true })
+    expect(onApply).toHaveBeenCalledWith(selection, 'mask', expect.objectContaining({ contrast: 0 }))
   })
 
   it('changes brush mode and size for edge refinement', () => {
@@ -49,7 +54,7 @@ describe('SelectionRefinePanel', () => {
     renderPanel({ onBrushModeChange, onBrushSizeChange })
 
     fireEvent.click(screen.getByRole('button', { name: '减去选区' }))
-    fireEvent.change(screen.getByRole('slider', { name: '画笔大小' }), { target: { value: '140' } })
+    fireEvent.change(screen.getByRole('spinbutton', { name: '画笔大小' }), { target: { value: '140' } })
 
     expect(onBrushModeChange).toHaveBeenCalledWith('subtract')
     expect(onBrushSizeChange).toHaveBeenCalledWith(140)
@@ -70,8 +75,8 @@ describe('SelectionRefinePanel', () => {
 it('keeps advanced options collapsed and sends their draft changes for preview', () => {
  const onParametersChange = vi.fn()
  renderPanel({ onParametersChange })
- expect(screen.queryByRole('slider', { name: '平滑' })).toBeNull()
- screen.getByText('高级边缘调整').closest('details')!.open = true
- fireEvent.change(screen.getByRole('slider', { name: '平滑' }), { target: { value: '5' } })
+ expect(screen.queryByRole('spinbutton', { name: '平滑' })).toBeNull()
+ fireEvent.click(screen.getByRole('button', { name: '边缘参数' }))
+ fireEvent.change(screen.getByRole('spinbutton', { name: '平滑' }), { target: { value: '5' } })
  expect(onParametersChange).toHaveBeenLastCalledWith(expect.objectContaining({ smooth: 5 }))
 })

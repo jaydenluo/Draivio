@@ -1,0 +1,59 @@
+{
+  "status": "ready_for_review",
+  "summary": "移除默认固定局部选区，切工具不创建／复活选区；取消选择统一为可撤销命令，并取消进行中的选区草稿。",
+  "changedFiles": [
+    "src/state/editor.tsx",
+    "src/commands/editorCommands.ts",
+    "src/tools/useToolShortcuts.ts",
+    "src/components/ToolOptionsBar.tsx",
+    "src/canvas/SelectionLifecycle.test.tsx",
+    "src/test/selectionFixture.ts",
+    "src/canvas/CanvasViewport.test.tsx",
+    "src/canvas/CanvasObjectTools.test.tsx",
+    "src/canvas/SelectionOverlay.test.tsx",
+    "src/canvas/ToolInteraction.test.tsx",
+    "src/components/AppShell.test.tsx",
+    "src/components/ButtonAudit.test.tsx",
+    "src/creation/ModelGuide.test.tsx",
+    "src/ai/context/editorContext.test.ts",
+    "src/canvas/CanvasLiveMovement.test.tsx",
+    "src/canvas/CanvasTextTool.test.tsx"
+  ],
+  "tests": {
+    "command": "npx vitest run src/canvas/CanvasLiveMovement.test.tsx src/canvas/CanvasObjectTools.test.tsx src/canvas/CanvasTextTool.test.tsx src/canvas/CanvasViewport.test.tsx src/canvas/SelectionLifecycle.test.tsx src/canvas/SelectionOverlay.test.tsx src/canvas/ToolInteraction.test.tsx src/canvas/moveTargets.test.ts src/commands/ApplicationMenu.test.tsx src/commands/shortcuts.test.ts src/components/AppShell.test.tsx src/components/ButtonAudit.test.tsx src/components/ToolOptionsBar.test.tsx src/creation/ModelGuide.test.tsx src/state/editor.test.tsx src/tools/useToolShortcuts.test.tsx src/ai/e2e/workflows.test.tsx src/ai/context/editorContext.test.ts src/ai/vision/SemanticSelectionWorkspace.test.tsx src/ai/tools/editorTools.test.ts src/ai/tools/selectionTools.test.ts --reporter=json --outputFile=/tmp/draivio-default-selection-final.json",
+    "exitCode": 0,
+    "passed": 152,
+    "failed": 0,
+    "files": 21
+  },
+  "checks": [
+    {
+      "command": "npm run build",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "exitCode": 0
+    },
+    {
+      "command": "vibeplan check",
+      "exitCode": 0
+    }
+  ],
+  "browserVerification": [
+    "初始文档无选区",
+    "恢复旧文档后取消现有固定选区",
+    "切换蒙版／选区工具不复活旧框",
+    "手动创建真实选区",
+    "Cmd+D 取消",
+    "Cmd+Z 恢复",
+    "回到选择工具后无蓝框"
+  ],
+  "screenshot": "docs/verification/2026-11-18-default-selection.png",
+  "limitations": [
+    "保留已保存项目的真实选区，不批量清空。旧项目残留的演示选区可手动取消。",
+    "测试有 JSDOM canvas 未实现提示；构建保留已有包大小／动态导入告警。",
+    "Vibe Plan 未登录；本轮无云任务 ID，以本地记录交付，未提交／推送。"
+  ],
+  "remainingIssues": []
+}

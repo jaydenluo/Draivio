@@ -1,8 +1,9 @@
+import { SelectField } from '../../ui/SelectField'
 import { Checkbox } from '../../ui/Checkbox'
-import { createPortal } from 'react-dom'
 import { useEffect,useMemo,useRef,useState } from 'react'
 import { useEditor } from '../../state/editor'
-import { FloatingSurface } from '../../ui/FloatingSurface'
+import { ToolWorkspaceContent } from '../../components/ToolWorkspace'
+import { NumericScrubber } from '../../components/NumericScrubber'
 import { expansionFromAnchor,expansionFromEdges,tilePlan,type Edges } from './geometry'
 import { generateOutpaint } from './workflow'
 import { maskedEditCapability } from '../../creation/imageEditCapabilities'
@@ -14,7 +15,7 @@ import { contextPreviewSvg } from '../context/editorPreview'
 import type { DocumentAnchor } from '../../document/documentGeometry'
 const anchors:DocumentAnchor[]=['top-left','top','top-right','left','center','right','bottom-left','bottom','bottom-right']
 const labels=['左上','上','右上','左','中心','右','左下','下','右下']
-export function OutpaintButton(){const [open,setOpen]=useState(false);return <><button onClick={()=>setOpen(true)}>生成扩展</button>{open?createPortal(<OutpaintDialog onClose={()=>setOpen(false)}/>,document.body):null}</>}
+export function OutpaintButton(){const [open,setOpen]=useState(false);return open ? <OutpaintDialog onClose={()=>setOpen(false)}/> : <button type="button" onClick={()=>setOpen(true)}>生成扩展</button>}
 export function OutpaintDialog({onClose}:{onClose:()=>void}){
  const {state,dispatch,documentId}=useEditor(),latest=useRef({state,documentId});latest.current={state,documentId}
  const margin=Math.max(1,Math.round(Math.min(state.documentWidth,state.documentHeight)*.15))
@@ -49,19 +50,33 @@ export function OutpaintDialog({onClose}:{onClose:()=>void}){
   }catch(e){if(mounted.current)setError(controller.signal.aborted?'扩图已取消，原画布未改变':e instanceof Error?e.message:'扩图失败，原画布未改变')}
   finally{if(mounted.current){setBusy(false);dispatch({type:'set-generating',value:false});setApproved(false)}}
  }
- return <FloatingSurface role="dialog" aria-label="生成扩展" title="生成扩展" onClose={cancel} style={{width:600,maxWidth:'95vw',maxHeight:'90vh',overflow:'auto'}}>
-  <p>原图保持原始像素。拖动蓝色边框调整四边，或输入最终尺寸；确认调用数量后才上传并请求模型。</p>
-  <fieldset disabled={busy}><legend>扩展范围</legend><label>最终宽度<input aria-label="扩图最终宽度" type="number" min={state.documentWidth} max={16384} value={expansion?.width??state.documentWidth+edges.left+edges.right} onChange={e=>chooseSize(Number(e.target.value),expansion?.height??state.documentHeight)}/></label><label>最终高度<input aria-label="扩图最终高度" type="number" min={state.documentHeight} max={16384} value={expansion?.height??state.documentHeight+edges.top+edges.bottom} onChange={e=>chooseSize(expansion?.width??state.documentWidth,Number(e.target.value))}/></label>
-  <label>常用比例<select aria-label="扩图常用比例" defaultValue="free" onChange={e=>{if(e.target.value==='free')return;const [a,b]=e.target.value.split(':').map(Number),ratio=a/b;let width=Math.max(state.documentWidth+2,expansion?.width??state.documentWidth),height=Math.ceil(width/ratio);if(height<state.documentHeight){height=state.documentHeight;width=Math.ceil(height*ratio)}chooseSize(width,height)}}><option value="free">自由</option>{['1:1','4:3','3:4','16:9','9:16'].map(r=><option key={r}>{r}</option>)}</select></label>
-  <label>原图锚点<select aria-label="扩图原图锚点" value={anchor} onChange={e=>chooseSize(expansion?.width??state.documentWidth,expansion?.height??state.documentHeight,e.target.value as DocumentAnchor)}>{anchors.map((a,i)=><option key={a} value={a}>{labels[i]}</option>)}</select></label>
-  {(['left','right','top','bottom'] as const).map((edge,i)=><label key={edge}>{['左边距','右边距','上边距','下边距'][i]}<input aria-label={`扩图${['左','右','上','下'][i]}边距`} type="number" min={0} max={16384} value={edges[edge]} onChange={e=>{setEdges({...edges,[edge]:Math.max(0,Math.round(Number(e.target.value)||0))});invalidate()}}/></label>)}</fieldset>
-  {expansion?<svg aria-label="扩图拖拽预览" viewBox={`-12 -12 ${expansion.width+24} ${expansion.height+24}`} style={{width:'100%',height:260,background:'#222',touchAction:'none'}} onPointerMove={e=>{const d=drag.current;if(!d||busy)return;const dx=Math.round((e.clientX-d.clientX)*d.scaleX),dy=Math.round((e.clientY-d.clientY)*d.scaleY),next={...d.edges};if(d.edge.includes('left'))next.left=Math.max(0,d.edges.left-dx);if(d.edge.includes('right'))next.right=Math.max(0,d.edges.right+dx);if(d.edge.includes('top'))next.top=Math.max(0,d.edges.top-dy);if(d.edge.includes('bottom'))next.bottom=Math.max(0,d.edges.bottom+dy);setEdges(next);invalidate()}} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
+ return <><ToolWorkspaceContent><div className="tool-workspace-row" role="group" aria-label="生成扩展">
+  <button type="button" onClick={cancel}>{busy?'停止扩图':'取消扩图'}</button>
+  <button type="button" className="tool-workspace-apply" onClick={()=>void run()} disabled={!approved||!capability||locked||!!validation||busy||state.isGenerating}>生成扩图候选</button>
+  <label title="失败或重试不会自动增加请求"><Checkbox aria-label="确认扩图上传与调用数" disabled={busy||!capability||!!validation} checked={approved} onChange={e=>setApproved(e.target.checked)}/>确认上传及 {plan.length} 次可能计费的调用</label>
+  {!capability?<span role="alert">请在 AI 输入框选择支持蒙版编辑的模型</span>:null}
+  {locked?<span role="alert">目标或所属组已锁定，请先解锁</span>:null}
+  {validation||error?<span role="alert">{error||validation}</span>:null}
+  {progress?<span role="status">{progress}</span>:null}
+  <NumericScrubber label="最终宽度" ariaLabel="扩图最终宽度" min={state.documentWidth} max={16384} unit="px" disabled={busy}
+    value={state.documentWidth+edges.left+edges.right} onChange={width=>chooseSize(width,state.documentHeight+edges.top+edges.bottom)} />
+  <NumericScrubber label="最终高度" ariaLabel="扩图最终高度" min={state.documentHeight} max={16384} unit="px" disabled={busy}
+    value={state.documentHeight+edges.top+edges.bottom} onChange={height=>chooseSize(state.documentWidth+edges.left+edges.right,height)} />
+  <label>常用比例<SelectField aria-label="扩图常用比例" disabled={busy} defaultValue="free" onValueChange={value => {
+    if(value==='free')return
+    const [a,b]=value.split(':').map(Number), ratio=a/b
+    let width=Math.max(state.documentWidth+2,expansion?.width??state.documentWidth), height=Math.ceil(width/ratio)
+    if(height<state.documentHeight){height=state.documentHeight;width=Math.ceil(height*ratio)}
+    chooseSize(width,height)
+  }}><option value="free">自由</option>{['1:1','4:3','3:4','16:9','9:16'].map(r=><option key={r}>{r}</option>)}</SelectField></label>
+  <label>原图锚点<SelectField aria-label="扩图原图锚点" disabled={busy} value={anchor} onValueChange={value => chooseSize(expansion?.width??state.documentWidth,expansion?.height??state.documentHeight,value as DocumentAnchor)}>{anchors.map((a,i)=><option key={a} value={a}>{labels[i]}</option>)}</SelectField></label>
+  {(['left','right','top','bottom'] as const).map((edge,i)=><NumericScrubber key={edge} label={['左边距','右边距','上边距','下边距'][i]}
+    ariaLabel={`扩图${['左','右','上','下'][i]}边距`} value={edges[edge]} max={16384} unit="px" disabled={busy}
+    onChange={value=>{setEdges({...edges,[edge]:Math.round(value)});invalidate()}} />)}
+  <output aria-label="扩图调用计划">最终 {expansion?.width??'—'} × {expansion?.height??'—'} px · 原图偏移 {expansion?.x??0}, {expansion?.y??0} · 端点上限 {limit}px · 重叠 {overlap}px · 预计 {plan.length} 次调用</output>
+ </div></ToolWorkspaceContent>
+ {expansion?<ToolWorkspaceContent target="preview"><svg aria-label="扩图拖拽预览" viewBox={`-12 -12 ${expansion.width+24} ${expansion.height+24}`} className="tool-workspace-preview-image" width={expansion.width+24} height={expansion.height+24} style={{aspectRatio:`${expansion.width+24} / ${expansion.height+24}`}} onPointerMove={e=>{const d=drag.current;if(!d||busy)return;const dx=Math.round((e.clientX-d.clientX)*d.scaleX),dy=Math.round((e.clientY-d.clientY)*d.scaleY),next={...d.edges};if(d.edge.includes('left'))next.left=Math.max(0,d.edges.left-dx);if(d.edge.includes('right'))next.right=Math.max(0,d.edges.right+dx);if(d.edge.includes('top'))next.top=Math.max(0,d.edges.top-dy);if(d.edge.includes('bottom'))next.bottom=Math.max(0,d.edges.bottom+dy);setEdges(next);invalidate()}} onPointerUp={()=>{drag.current=null}} onPointerCancel={()=>{drag.current=null}}>
    <rect width={expansion.width} height={expansion.height} fill="#345"/><image href={source} x={expansion.x} y={expansion.y} width={state.documentWidth} height={state.documentHeight}/><rect x={expansion.x} y={expansion.y} width={state.documentWidth} height={state.documentHeight} stroke="#fff" fill="none"/>
    {plan.map((t,i)=><rect key={i} x={t.x} y={t.y} width={t.width} height={t.height} fill="none" stroke="#9ac" strokeDasharray="4 4"/>)}
-   {(['left','right','top','bottom','right-bottom'] as const).map(edge=><rect key={edge} data-outpaint-edge={edge} aria-label={`拖动扩图${edge}`} x={edge.includes('right')?expansion!.width-5:edge==='top'||edge==='bottom'?expansion!.width/2-5:-5} y={edge.includes('bottom')?expansion!.height-5:edge==='left'||edge==='right'?expansion!.height/2-5:-5} width={10} height={10} fill="#53b8ff" style={{cursor:'nwse-resize'}} onPointerDown={e=>{if(busy)return;const svg=e.currentTarget.ownerSVGElement!,r=svg.getBoundingClientRect();svg.setPointerCapture?.(e.pointerId);drag.current={edge,clientX:e.clientX,clientY:e.clientY,scaleX:(expansion!.width+24)/(r.width||expansion!.width+24),scaleY:(expansion!.height+24)/(r.height||expansion!.height+24),edges:{...edges}}}}/>)}</svg>:null}
-  <output aria-label="扩图调用计划">最终 {expansion?.width??'—'} × {expansion?.height??'—'} px · 原图偏移 {expansion?.x??0}, {expansion?.y??0} · 端点上限 {limit}px · 重叠 {overlap}px · 预计 {plan.length} 次调用</output>
-  {!capability?<p role="alert">当前模型没有已验证的蒙版编辑能力，请在 AI 输入框选择支持蒙版的模型。</p>:null}{locked?<p role="alert">目标或所属组已锁定，请先解锁。</p>:null}{validation||error?<p role="alert">{error||validation}</p>:null}
-  <label><Checkbox aria-label="确认扩图上传与调用数" disabled={busy||!capability||!!validation} checked={approved} onChange={e=>setApproved(e.target.checked)}/>确认上传原图，并提交上述 {plan.length} 次可能计费的编辑请求；失败或重试不会自动增加请求。</label>
-  <button onClick={()=>void run()} disabled={!approved||!capability||locked||!!validation||busy||state.isGenerating}>生成扩图候选</button><button onClick={cancel}>{busy?'停止扩图':'取消扩图'}</button>{progress?<p role="status">{progress}</p>:null}
- </FloatingSurface>
+   {(['left','right','top','bottom','right-bottom'] as const).map(edge=><rect key={edge} data-outpaint-edge={edge} aria-label={`拖动扩图${edge}`} x={edge.includes('right')?expansion!.width-5:edge==='top'||edge==='bottom'?expansion!.width/2-5:-5} y={edge.includes('bottom')?expansion!.height-5:edge==='left'||edge==='right'?expansion!.height/2-5:-5} width={10} height={10} fill="#53b8ff" style={{cursor:'nwse-resize'}} onPointerDown={e=>{if(busy)return;const svg=e.currentTarget.ownerSVGElement!,r=svg.getBoundingClientRect();svg.setPointerCapture?.(e.pointerId);drag.current={edge,clientX:e.clientX,clientY:e.clientY,scaleX:(expansion!.width+24)/(r.width||expansion!.width+24),scaleY:(expansion!.height+24)/(r.height||expansion!.height+24),edges:{...edges}}}}/>)}</svg></ToolWorkspaceContent>:null}</>
 }

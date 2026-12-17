@@ -16,12 +16,13 @@ function setup(overrides:Record<string,unknown>={}){
   if(command==='image_asset_pick')return structuredClone(asset)
   if(command==='image_asset_start'){op=args!.operation as string;return job()}
   if(command==='image_asset_job')return job()
+  if(command==='image_asset_read_original_chunk')return png.slice().buffer
   if(command==='image_asset_snapshot')return {...asset,rasterRef:{assetId:asset.assetId,revision:1}}
   function job(){return {protocolVersion:1,jobId:op,assetId:asset.assetId,revision:1,phase:'ready',contentHash:null,error:null,resource:{resourceId:op,session:asset.session,assetId:asset.assetId,revision:1,role:op,mime:'image/png',bytes:png.length,width:400,height:200,coordinateSpace:op==='preview'?'display':'source',resourceUrl:`https://native/${op}`,displayTransformHash:op==='preview'?'display':null}}}
  })
  class DecodedImage{naturalWidth=200;naturalHeight=400;onload?:()=>void;set src(value:string){if(value)queueMicrotask(()=>this.onload?.())}}
  vi.stubGlobal('Image',DecodedImage)
- vi.stubGlobal('fetch',vi.fn(async()=>new Response(png,{status:206,headers:{'Content-Range':`bytes 0-${png.length-1}/${png.length}`}})))
+ vi.stubGlobal('fetch',vi.fn(async()=>{ throw new TypeError('Load failed') }))
  const rendered=render(<EditorProvider><ImageImportControl/><Probe/></EditorProvider>)
  fireEvent(window,new CustomEvent(COMMAND_EVENT,{detail:'importImage'}))
  return rendered
@@ -32,8 +33,9 @@ it('uses native production picker and imports original bytes, never the display 
  expect(screen.getByTestId('document')).toHaveTextContent('500 × 625 · 0')
  await waitFor(()=>expect(screen.getByRole('button',{name:'导入'})).not.toBeDisabled())
  fireEvent.click(screen.getByRole('button',{name:'导入'}))
- await waitFor(()=>expect(screen.getByTestId('document')).toHaveTextContent('200 × 400 · 1 · data:image/png;base64,'))
- expect(fetch).toHaveBeenCalledWith('https://native/original',expect.anything())
+ await waitFor(()=>expect(screen.getByTestId('document')).toHaveTextContent('500 × 625 · 1 · data:image/png;base64,'))
+ expect(transport).toHaveBeenCalledWith('image_asset_read_original_chunk', { resourceUrl:'https://native/original', offset:0, length:png.length })
+ expect(fetch).not.toHaveBeenCalled()
  expect(screen.getByTestId('document')).not.toHaveTextContent('https://native/preview')
  await waitFor(()=>expect(transport).toHaveBeenCalledWith('image_asset_dispose',expect.objectContaining({assetId:asset.assetId})))
  expect(transport).toHaveBeenCalledWith('image_resource_replace_root',{owner:{kind:'transaction',id:`import:${asset.assetId}`},references:[]})
@@ -97,7 +99,7 @@ it('keeps the preview importer in a body Portal with header-only dragging and re
  drag(titlebar.querySelector('strong')??titlebar,1,50,30)
  expect(dialog.style.translate).toBe('50px 30px')
  drag(close,2,100,100)
- drag(screen.getByLabelText('导入尺寸'),3,100,100)
+ drag(screen.getByLabelText('导入色彩策略'),3,100,100)
  drag(screen.getByAltText('原生显示预览（不用于编辑）'),4,100,100)
  expect(dialog.style.translate).toBe('50px 30px')
  drag(titlebar,5,10000,10000)
@@ -143,4 +145,21 @@ it('reserves preview and phase geometry before a delayed preview arrives',async(
  expect(dialog.style.translate).toBe('0px -92px')
  fireEvent.click(screen.getByRole('button',{name:'关闭导入图片'}))
  expect(screen.getByTestId('document')).toHaveTextContent('500 × 625 · 0')
+})
+
+it('opens the import dialog for a WebP from the desktop picker', async () => {
+  setup({image_asset_pick:{kind:'webp',name:'透明.webp',base64:'UklGRhoAAABXRUJQVlA4TA4AAAAvAAAAAAcQEf0PRET/Aw=='}})
+  expect(await screen.findByRole('dialog',{name:'导入图片'})).toHaveTextContent('透明.webp')
+  fireEvent.click(screen.getByRole('button',{name:'导入'}))
+  await waitFor(()=>expect(screen.getByTestId('document')).toHaveTextContent('data:image/webp;base64,'))
+  expect(transport).not.toHaveBeenCalledWith('image_asset_start',expect.anything())
+})
+
+it('keeps native picker errors visible in the import dialog', async () => {
+  setup({image_asset_pick:()=>{throw {code:'decode_invalid',message:'WebP 文件损坏'}}})
+  const dialog=await screen.findByRole('dialog',{name:'导入图片'})
+  expect(dialog).toHaveTextContent('WebP 文件损坏')
+  expect(screen.getByRole('button',{name:/浏览器兼容导入/})).toBeEnabled()
+  fireEvent.click(screen.getByRole('button',{name:'关闭导入图片'}))
+  expect(dialog).not.toBeInTheDocument()
 })

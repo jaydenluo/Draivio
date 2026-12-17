@@ -30,6 +30,17 @@ it('places relative to stable target IDs and moves whole subtrees',()=>{
  const s=fixture(),n=editorReducer(s,{type:'place-layer',id:'b',targetId:'a',placement:'before'})
  expect(n.layers.map(l=>l.id)).toEqual(['b','a','g'])
 })
+it('places after a group without skipping root siblings when stored descendants are interleaved',()=>{
+ const s=fixture()
+ const [a,g,b]=s.layers
+ s.layers=[a,{...g,children:['child'],collapsed:true},b,{...a,id:'child',groupId:'g'}]
+ const next=editorReducer(s,{type:'place-layer',id:'a',targetId:'g',placement:'after'})
+ expect(next.layers.map(layer=>layer.id)).toEqual(['g','child','a','b'])
+ expect(next.layers[0].collapsed).toBe(true)
+ const same=editorReducer(next,{type:'place-layer',id:'a',targetId:'g',placement:'after'})
+ expect(same).toBe(next)
+ expect(editorReducer(next,{type:'undo'}).layers).toEqual(s.layers)
+})
 it('disabled masks preserve data, undo and rendering output while staying editable',()=>{
  const s=fixture();s.layerMasks={a:{strokes:[],inverted:false,applied:true,selection:createSelection('rectangle',{x:0,y:0,width:50,height:100})}}
  const n=editorReducer(s,{type:'update-layer-mask',id:'a',operation:'toggle'})

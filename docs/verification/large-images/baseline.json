@@ -1,0 +1,4052 @@
+{
+  "schemaVersion": 1,
+  "recordedAt": "2026-11-19T00:04:35.086Z",
+  "environment": {
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v22.23.1",
+    "os": "25.5.0",
+    "cpu": "Apple M5",
+    "totalMemoryBytes": 34359738368,
+    "python": "Python 3.9.6",
+    "decoder": "Pillow isolated subprocess",
+    "cachePolicy": "No application cache; OS cache uncontrolled; no cache flush performed"
+  },
+  "manifestSha256": "82c9a8d02f9de91b93bffe77d93ed06a55a41f52029319c4bf13f854f14df8e0",
+  "validation": {
+    "valid": true,
+    "errors": []
+  },
+  "scope": "JPEG/PNG/single-page TIFF; standalone header/decode baseline only",
+  "performanceVerdict": "not_run: UI first-paint/edit/roundtrip targets need application instrumentation",
+  "rows": [
+    {
+      "fixture": "odd-alpha",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 12.027457999999998,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 12.027457999999998, \"peakRssBytes\": 17924096, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 12.027457999999998,
+      "peakRssBytes": 17924096,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 231.94404200000002
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 11.301666000000003,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 11.301666000000003, \"peakRssBytes\": 17727488, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 11.301666000000003,
+      "peakRssBytes": 17727488,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 180.90979200000004
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.866000000000001,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.866000000000001, \"peakRssBytes\": 17727488, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 10.866000000000001,
+      "peakRssBytes": 17727488,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 181.77737500000012
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 21.298291000000003,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 21.298291000000003, \"peakRssBytes\": 18120704, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 21.298291000000003,
+      "peakRssBytes": 18120704,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 193.54441599999996
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 13.545375000000012,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 13.545375000000012, \"peakRssBytes\": 18006016, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 13.545375000000012,
+      "peakRssBytes": 18006016,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 297.31666700000005
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 11.029582999999995,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 11.029582999999995, \"peakRssBytes\": 17891328, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 11.029582999999995,
+      "peakRssBytes": 17891328,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 182.65112499999987
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "odd-alpha",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.554292,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.554292, \"peakRssBytes\": 17760256, \"metadata\": {\"width\": 65535, \"height\": 17, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 10.554292,
+      "peakRssBytes": 17760256,
+      "metadata": {
+        "width": 65535,
+        "height": 17,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 169.04829199999995
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.180415999999997,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.180415999999997, \"peakRssBytes\": 17563648, \"metadata\": {\"width\": 65535, \"height\": 17, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 10.180415999999997,
+      "peakRssBytes": 17563648,
+      "metadata": {
+        "width": 65535,
+        "height": 17,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 170.39174999999977
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 17.161167,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 17.161167, \"peakRssBytes\": 17825792, \"metadata\": {\"width\": 65535, \"height\": 17, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 17.161167,
+      "peakRssBytes": 17825792,
+      "metadata": {
+        "width": 65535,
+        "height": 17,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 186.90537500000028
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 11.619458999999999,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 11.619458999999999, \"peakRssBytes\": 22691840, \"metadata\": {\"width\": 65535, \"height\": 17, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 11.619458999999999,
+      "peakRssBytes": 22691840,
+      "metadata": {
+        "width": 65535,
+        "height": 17,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 175.17533400000002
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 12.705082999999998,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 12.705082999999998, \"peakRssBytes\": 22773760, \"metadata\": {\"width\": 65535, \"height\": 17, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 12.705082999999998,
+      "peakRssBytes": 22773760,
+      "metadata": {
+        "width": 65535,
+        "height": 17,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 173.71870799999988
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 13.392999999999995,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 13.392999999999995, \"peakRssBytes\": 22626304, \"metadata\": {\"width\": 65535, \"height\": 17, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 13.392999999999995,
+      "peakRssBytes": 22626304,
+      "metadata": {
+        "width": 65535,
+        "height": 17,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 380.358792
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "wide-strip",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "gray16",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.145042,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.145042, \"peakRssBytes\": 17580032, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"I;16\"}}\n",
+      "stderr": "",
+      "operationMs": 10.145042,
+      "peakRssBytes": 17580032,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "I;16"
+      },
+      "processWallMs": 171.683
+    },
+    {
+      "fixture": "gray16",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.181292000000001,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.181292000000001, \"peakRssBytes\": 17563648, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"I;16\"}}\n",
+      "stderr": "",
+      "operationMs": 10.181292000000001,
+      "peakRssBytes": 17563648,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "I;16"
+      },
+      "processWallMs": 163.2409590000002
+    },
+    {
+      "fixture": "gray16",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 9.635042000000004,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 9.635042000000004, \"peakRssBytes\": 17580032, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"I;16\"}}\n",
+      "stderr": "",
+      "operationMs": 9.635042000000004,
+      "peakRssBytes": 17580032,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "I;16"
+      },
+      "processWallMs": 161.21950000000015
+    },
+    {
+      "fixture": "gray16",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 9.676333000000001,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 9.676333000000001, \"peakRssBytes\": 17629184, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"I;16\"}}\n",
+      "stderr": "",
+      "operationMs": 9.676333000000001,
+      "peakRssBytes": 17629184,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "I;16"
+      },
+      "processWallMs": 161.03637500000013
+    },
+    {
+      "fixture": "gray16",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.759499999999997,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.759499999999997, \"peakRssBytes\": 17891328, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"I;16\"}}\n",
+      "stderr": "",
+      "operationMs": 10.759499999999997,
+      "peakRssBytes": 17891328,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "I;16"
+      },
+      "processWallMs": 164.80166699999972
+    },
+    {
+      "fixture": "gray16",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 11.387875,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 11.387875, \"peakRssBytes\": 17924096, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"I;16\"}}\n",
+      "stderr": "",
+      "operationMs": 11.387875,
+      "peakRssBytes": 17924096,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "I;16"
+      },
+      "processWallMs": 176.5404169999997
+    },
+    {
+      "fixture": "gray16",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "gray16",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "gray16",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "gray16",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "gray16",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "gray16",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "gray16",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 39.522124999999996,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 39.522124999999996, \"peakRssBytes\": 21544960, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 39.522124999999996,
+      "peakRssBytes": 21544960,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 203.2624579999997
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 36.440250000000006,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 36.440250000000006, \"peakRssBytes\": 21807104, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 36.440250000000006,
+      "peakRssBytes": 21807104,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 199.35225000000082
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 37.249292000000004,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 37.249292000000004, \"peakRssBytes\": 21708800, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 37.249292000000004,
+      "peakRssBytes": 21708800,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 195.859375
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 36.373416,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 36.373416, \"peakRssBytes\": 21790720, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 36.373416,
+      "peakRssBytes": 21790720,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 229.22512499999993
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 38.180875,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 38.180875, \"peakRssBytes\": 21676032, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 38.180875,
+      "peakRssBytes": 21676032,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 208.8042089999999
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 39.2605,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 39.2605, \"peakRssBytes\": 21643264, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 39.2605,
+      "peakRssBytes": 21643264,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 219.70058400000016
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "striped-small",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 9.901541,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 9.901541, \"peakRssBytes\": 17743872, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 9.901541,
+      "peakRssBytes": 17743872,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 177.27654100000018
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.499042,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.499042, \"peakRssBytes\": 17711104, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 10.499042,
+      "peakRssBytes": 17711104,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 174.609375
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 12.775291000000008,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 12.775291000000008, \"peakRssBytes\": 17793024, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 12.775291000000008,
+      "peakRssBytes": 17793024,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 237.52741700000024
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 29.136084,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 29.136084, \"peakRssBytes\": 49922048, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 29.136084,
+      "peakRssBytes": 49922048,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 188.54420899999968
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 27.748292000000006,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 27.748292000000006, \"peakRssBytes\": 49987584, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 27.748292000000006,
+      "peakRssBytes": 49987584,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 183.12816600000042
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 28.578583,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 28.578583, \"peakRssBytes\": 50036736, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 28.578583,
+      "peakRssBytes": 50036736,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 185.48270799999955
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "8mp-alpha",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 41.332167000000005,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 41.332167000000005, \"peakRssBytes\": 23035904, \"metadata\": {\"width\": 8000, \"height\": 4000, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 41.332167000000005,
+      "peakRssBytes": 23035904,
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 204.7791670000006
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 37.501625,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 37.501625, \"peakRssBytes\": 22986752, \"metadata\": {\"width\": 8000, \"height\": 4000, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 37.501625,
+      "peakRssBytes": 22986752,
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 196.50741700000071
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 39.311625,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 39.311625, \"peakRssBytes\": 22822912, \"metadata\": {\"width\": 8000, \"height\": 4000, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 39.311625,
+      "peakRssBytes": 22822912,
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 190.9984999999997
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 295.15066599999994,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 295.15066599999994, \"peakRssBytes\": 151617536, \"metadata\": {\"width\": 8000, \"height\": 4000, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 295.15066599999994,
+      "peakRssBytes": 151617536,
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 484.10604200000034
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 107.228708,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 107.228708, \"peakRssBytes\": 151142400, \"metadata\": {\"width\": 8000, \"height\": 4000, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 107.228708,
+      "peakRssBytes": 151142400,
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 299.66399999999976
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 94.77187500000001,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 94.77187500000001, \"peakRssBytes\": 151158784, \"metadata\": {\"width\": 8000, \"height\": 4000, \"format\": \"TIFF\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 94.77187500000001,
+      "peakRssBytes": 151158784,
+      "metadata": {
+        "width": 8000,
+        "height": 4000,
+        "format": "TIFF",
+        "mode": "RGB"
+      },
+      "processWallMs": 282.7936659999996
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "32mp-rgb",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 51.30620899999999,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 51.30620899999999, \"peakRssBytes\": 25149440, \"metadata\": {\"width\": 10000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 51.30620899999999,
+      "peakRssBytes": 25149440,
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 231.29708400000072
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 45.04575,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 45.04575, \"peakRssBytes\": 24870912, \"metadata\": {\"width\": 10000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 45.04575,
+      "peakRssBytes": 24870912,
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 205.328207999999
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 93.98554200000001,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 93.98554200000001, \"peakRssBytes\": 24985600, \"metadata\": {\"width\": 10000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 93.98554200000001,
+      "peakRssBytes": 24985600,
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 359.7420839999995
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 10000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 271.06208399999923
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 10000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 244.070208000001
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 10000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 10000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 206.41549999999916
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "100mp-gray",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.973582999999994,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.973582999999994, \"peakRssBytes\": 17563648, \"metadata\": {\"width\": 30000, \"height\": 10000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 10.973582999999994,
+      "peakRssBytes": 17563648,
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 171.010542
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.388166999999997,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.388166999999997, \"peakRssBytes\": 17743872, \"metadata\": {\"width\": 30000, \"height\": 10000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 10.388166999999997,
+      "peakRssBytes": 17743872,
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 182.7856670000001
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 9.568667000000003,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 9.568667000000003, \"peakRssBytes\": 17727488, \"metadata\": {\"width\": 30000, \"height\": 10000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 9.568667000000003,
+      "peakRssBytes": 17727488,
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 161.50229200000103
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 30000, \"height\": 10000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 170.26000000000022
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 30000, \"height\": 10000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 163.19829199999913
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 30000, \"height\": 10000, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 30000,
+        "height": 10000,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "processWallMs": 200.58716599999934
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "300mp-alpha",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.362917,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.362917, \"peakRssBytes\": 17743872, \"metadata\": {\"width\": 30000, \"height\": 20000, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 10.362917,
+      "peakRssBytes": 17743872,
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 169.92875000000095
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.005917000000004,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.005917000000004, \"peakRssBytes\": 17940480, \"metadata\": {\"width\": 30000, \"height\": 20000, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 10.005917000000004,
+      "peakRssBytes": 17940480,
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 239.15012500000012
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 10.450750000000001,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.450750000000001, \"peakRssBytes\": 17661952, \"metadata\": {\"width\": 30000, \"height\": 20000, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 10.450750000000001,
+      "peakRssBytes": 17661952,
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 170.29354199999943
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 30000, \"height\": 20000, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 180.296875
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 30000, \"height\": 20000, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 165.02908299999945
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 30000, \"height\": 20000, \"format\": \"PNG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 30000,
+        "height": 20000,
+        "format": "PNG",
+        "mode": "RGB"
+      },
+      "processWallMs": 345.29162500000166
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "600mp-rgb",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 50.1015,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 50.1015, \"peakRssBytes\": 23052288, \"metadata\": {\"width\": 10000, \"height\": 5000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 50.1015,
+      "peakRssBytes": 23052288,
+      "metadata": {
+        "width": 10000,
+        "height": 5000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 219.82574999999997
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 39.695083999999994,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 39.695083999999994, \"peakRssBytes\": 23461888, \"metadata\": {\"width\": 10000, \"height\": 5000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 39.695083999999994,
+      "peakRssBytes": 23461888,
+      "metadata": {
+        "width": 10000,
+        "height": 5000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 219.292875000001
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 39.331583,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 39.331583, \"peakRssBytes\": 23150592, \"metadata\": {\"width\": 10000, \"height\": 5000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 39.331583,
+      "peakRssBytes": 23150592,
+      "metadata": {
+        "width": 10000,
+        "height": 5000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 204.27708399999938
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 10000, \"height\": 5000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 10000,
+        "height": 5000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 210.82241700000122
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 10000, \"height\": 5000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 10000,
+        "height": 5000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 201.07420900000034
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 10000, \"height\": 5000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 10000,
+        "height": 5000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 197.61733300000014
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "50mb-gray",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 44.158167,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 44.158167, \"peakRssBytes\": 24903680, \"metadata\": {\"width\": 20000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 44.158167,
+      "peakRssBytes": 24903680,
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 217.78649999999834
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 46.245333,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 46.245333, \"peakRssBytes\": 24903680, \"metadata\": {\"width\": 20000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 46.245333,
+      "peakRssBytes": 24903680,
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 200.9872919999998
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 47.678292,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 47.678292, \"peakRssBytes\": 25198592, \"metadata\": {\"width\": 20000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "operationMs": 47.678292,
+      "peakRssBytes": 25198592,
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 225.54529100000036
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 20000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 205.01033300000017
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 20000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 221.68029100000058
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "not_run",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"not_run\", \"reason\": \"decode exceeds explicit 32MP baseline budget\", \"metadata\": {\"width\": 20000, \"height\": 10000, \"format\": \"TIFF\", \"mode\": \"L\"}}\n",
+      "stderr": "",
+      "reason": "decode exceeds explicit 32MP baseline budget",
+      "metadata": {
+        "width": 20000,
+        "height": 10000,
+        "format": "TIFF",
+        "mode": "L"
+      },
+      "processWallMs": 205.5254160000004
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "200mb-gray",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 13.792832999999998,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 13.792832999999998, \"peakRssBytes\": 18251776, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 13.792832999999998,
+      "peakRssBytes": 18251776,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 168.88841700000012
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 16.255666999999995,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 16.255666999999995, \"peakRssBytes\": 18546688, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 16.255666999999995,
+      "peakRssBytes": 18546688,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 362.02108299999963
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 15.585792000000001,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 15.585792000000001, \"peakRssBytes\": 18415616, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 15.585792000000001,
+      "peakRssBytes": 18415616,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 196.10008299999936
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 32.816458000000004,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 32.816458000000004, \"peakRssBytes\": 50757632, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 32.816458000000004,
+      "peakRssBytes": 50757632,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 205.3594580000008
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 30.440333999999993,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 30.440333999999993, \"peakRssBytes\": 50823168, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 30.440333999999993,
+      "peakRssBytes": 50823168,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 192.34079200000087
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 30.865167,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 30.865167, \"peakRssBytes\": 50888704, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 30.865167,
+      "peakRssBytes": 50888704,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 219.64804200000071
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "baseline-icc-exif",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "progressive",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 15.553709000000007,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 15.553709000000007, \"peakRssBytes\": 18481152, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 15.553709000000007,
+      "peakRssBytes": 18481152,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 178.34166600000026
+    },
+    {
+      "fixture": "progressive",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 13.466083000000003,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 13.466083000000003, \"peakRssBytes\": 18366464, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 13.466083000000003,
+      "peakRssBytes": 18366464,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 175.98229199999878
+    },
+    {
+      "fixture": "progressive",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 14.990958999999998,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 14.990958999999998, \"peakRssBytes\": 18448384, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 14.990958999999998,
+      "peakRssBytes": 18448384,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 200.41662499999984
+    },
+    {
+      "fixture": "progressive",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 57.745584,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 57.745584, \"peakRssBytes\": 75038720, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 57.745584,
+      "peakRssBytes": 75038720,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 230.54562500000065
+    },
+    {
+      "fixture": "progressive",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 56.05183399999999,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 56.05183399999999, \"peakRssBytes\": 74956800, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 56.05183399999999,
+      "peakRssBytes": 74956800,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 215.21700000000055
+    },
+    {
+      "fixture": "progressive",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": 55.749458000000004,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 55.749458000000004, \"peakRssBytes\": 74940416, \"metadata\": {\"width\": 4000, \"height\": 2000, \"format\": \"JPEG\", \"mode\": \"RGB\"}}\n",
+      "stderr": "",
+      "operationMs": 55.749458000000004,
+      "peakRssBytes": 74940416,
+      "metadata": {
+        "width": 4000,
+        "height": 2000,
+        "format": "JPEG",
+        "mode": "RGB"
+      },
+      "processWallMs": 207.34649999999965
+    },
+    {
+      "fixture": "progressive",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "progressive",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "progressive",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "progressive",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "progressive",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "progressive",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "progressive",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "invalid",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>\", \"operationMs\": 37.884834000000005}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>",
+      "operationMs": 37.884834000000005,
+      "expectedRejection": true,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 201.00204200000007
+    },
+    {
+      "fixture": "invalid",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>\", \"operationMs\": 35.038}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>",
+      "operationMs": 35.038,
+      "expectedRejection": true,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 233.50533299999734
+    },
+    {
+      "fixture": "invalid",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>\", \"operationMs\": 91.42175}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>",
+      "operationMs": 91.42175,
+      "expectedRejection": true,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 305.22720800000025
+    },
+    {
+      "fixture": "invalid",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>\", \"operationMs\": 35.932792}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>",
+      "operationMs": 35.932792,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 224.52208299999984
+    },
+    {
+      "fixture": "invalid",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>\", \"operationMs\": 33.74566699999999}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>",
+      "operationMs": 33.74566699999999,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 193.4835000000021
+    },
+    {
+      "fixture": "invalid",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>\", \"operationMs\": 33.2265}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/invalid.png'>",
+      "operationMs": 33.2265,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 185.40266600000177
+    },
+    {
+      "fixture": "invalid",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "invalid",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "invalid",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "invalid",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "invalid",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "invalid",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "invalid",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "truncated",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.296292, \"peakRssBytes\": 17596416, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 10.296292,
+      "peakRssBytes": 17596416,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "expectedRejection": false,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 170.09720899999957
+    },
+    {
+      "fixture": "truncated",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 9.207167000000002, \"peakRssBytes\": 17563648, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 9.207167000000002,
+      "peakRssBytes": 17563648,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "expectedRejection": false,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 160.33950000000186
+    },
+    {
+      "fixture": "truncated",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 0,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"passed\", \"operationMs\": 10.949292, \"peakRssBytes\": 17743872, \"metadata\": {\"width\": 257, \"height\": 129, \"format\": \"PNG\", \"mode\": \"RGBA\"}}\n",
+      "stderr": "",
+      "operationMs": 10.949292,
+      "peakRssBytes": 17743872,
+      "metadata": {
+        "width": 257,
+        "height": 129,
+        "format": "PNG",
+        "mode": "RGBA"
+      },
+      "expectedRejection": false,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 170.78250000000116
+    },
+    {
+      "fixture": "truncated",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"OSError: image file is truncated\", \"operationMs\": 10.284291000000001}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "OSError: image file is truncated",
+      "operationMs": 10.284291000000001,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 168.86704199999804
+    },
+    {
+      "fixture": "truncated",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"OSError: image file is truncated\", \"operationMs\": 10.40825}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "OSError: image file is truncated",
+      "operationMs": 10.40825,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 176.18841699999757
+    },
+    {
+      "fixture": "truncated",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"OSError: image file is truncated\", \"operationMs\": 8.976083999999995}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "OSError: image file is truncated",
+      "operationMs": 8.976083999999995,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 165.92695900000035
+    },
+    {
+      "fixture": "truncated",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "truncated",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "truncated",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "truncated",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "truncated",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "truncated",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "truncated",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "empty",
+      "stage": "inspect",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>\", \"operationMs\": 35.638749999999995}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>",
+      "operationMs": 35.638749999999995,
+      "expectedRejection": true,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 193.47520900000018
+    },
+    {
+      "fixture": "empty",
+      "stage": "inspect",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>\", \"operationMs\": 37.309792}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>",
+      "operationMs": 37.309792,
+      "expectedRejection": true,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 195.6011249999974
+    },
+    {
+      "fixture": "empty",
+      "stage": "inspect",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>\", \"operationMs\": 33.13962500000001}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>",
+      "operationMs": 33.13962500000001,
+      "expectedRejection": true,
+      "validationScope": "header only; successful header inspection does not validate image payload",
+      "processWallMs": 187.98670800000036
+    },
+    {
+      "fixture": "empty",
+      "stage": "decode",
+      "run": 0,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>\", \"operationMs\": 35.807041999999996}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>",
+      "operationMs": 35.807041999999996,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 188.04658299999937
+    },
+    {
+      "fixture": "empty",
+      "stage": "decode",
+      "run": 1,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>\", \"operationMs\": 35.27725}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>",
+      "operationMs": 35.27725,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 191.32387500000186
+    },
+    {
+      "fixture": "empty",
+      "stage": "decode",
+      "run": 2,
+      "cache": "fresh decoder process; OS cache uncontrolled (no cold-cache claim)",
+      "outcome": "passed",
+      "ms": null,
+      "exitCode": 2,
+      "signal": null,
+      "timedOut": false,
+      "stdout": "{\"outcome\": \"failed\", \"errorKind\": \"decode_rejected\", \"error\": \"UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>\", \"operationMs\": 35.45625}\n",
+      "stderr": "",
+      "errorKind": "decode_rejected",
+      "error": "UnidentifiedImageError: cannot identify image file <_io.BufferedReader name='/tmp/draivio-large-images/empty.jpg'>",
+      "operationMs": 35.45625,
+      "expectedRejection": true,
+      "validationScope": "full decode must reject malformed input",
+      "processWallMs": 202.37866600000052
+    },
+    {
+      "fixture": "empty",
+      "stage": "T_firstPreview",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "empty",
+      "stage": "T_fitQuality",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "empty",
+      "stage": "T_100PercentViewport",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "empty",
+      "stage": "T_editReady",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "empty",
+      "stage": "projectSave",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "empty",
+      "stage": "recovery",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    },
+    {
+      "fixture": "empty",
+      "stage": "export",
+      "outcome": "not_run",
+      "reason": "No instrumented desktop WebView/application observation in this CLI baseline"
+    }
+  ],
+  "summary": {
+    "odd-alpha:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 11.301666000000003,
+      "p95Ms": 12.027457999999998,
+      "maxMs": 12.027457999999998
+    },
+    "odd-alpha:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 13.545375000000012,
+      "p95Ms": 21.298291000000003,
+      "maxMs": 21.298291000000003
+    },
+    "odd-alpha:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "odd-alpha:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "odd-alpha:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "odd-alpha:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "odd-alpha:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "odd-alpha:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "odd-alpha:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "wide-strip:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 10.554292,
+      "p95Ms": 17.161167,
+      "maxMs": 17.161167
+    },
+    "wide-strip:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 12.705082999999998,
+      "p95Ms": 13.392999999999995,
+      "maxMs": 13.392999999999995
+    },
+    "wide-strip:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "wide-strip:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "wide-strip:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "wide-strip:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "wide-strip:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "wide-strip:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "wide-strip:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "gray16:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 10.145042,
+      "p95Ms": 10.181292000000001,
+      "maxMs": 10.181292000000001
+    },
+    "gray16:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 10.759499999999997,
+      "p95Ms": 11.387875,
+      "maxMs": 11.387875
+    },
+    "gray16:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "gray16:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "gray16:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "gray16:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "gray16:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "gray16:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "gray16:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "striped-small:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 37.249292000000004,
+      "p95Ms": 39.522124999999996,
+      "maxMs": 39.522124999999996
+    },
+    "striped-small:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 38.180875,
+      "p95Ms": 39.2605,
+      "maxMs": 39.2605
+    },
+    "striped-small:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "striped-small:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "striped-small:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "striped-small:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "striped-small:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "striped-small:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "striped-small:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "8mp-alpha:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 10.499042,
+      "p95Ms": 12.775291000000008,
+      "maxMs": 12.775291000000008
+    },
+    "8mp-alpha:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 28.578583,
+      "p95Ms": 29.136084,
+      "maxMs": 29.136084
+    },
+    "8mp-alpha:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "8mp-alpha:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "8mp-alpha:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "8mp-alpha:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "8mp-alpha:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "8mp-alpha:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "8mp-alpha:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "32mp-rgb:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 39.311625,
+      "p95Ms": 41.332167000000005,
+      "maxMs": 41.332167000000005
+    },
+    "32mp-rgb:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 107.228708,
+      "p95Ms": 295.15066599999994,
+      "maxMs": 295.15066599999994
+    },
+    "32mp-rgb:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "32mp-rgb:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "32mp-rgb:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "32mp-rgb:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "32mp-rgb:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "32mp-rgb:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "32mp-rgb:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 51.30620899999999,
+      "p95Ms": 93.98554200000001,
+      "maxMs": 93.98554200000001
+    },
+    "100mp-gray:decode": {
+      "attempts": 3,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 3,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "100mp-gray:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 10.388166999999997,
+      "p95Ms": 10.973582999999994,
+      "maxMs": 10.973582999999994
+    },
+    "300mp-alpha:decode": {
+      "attempts": 3,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 3,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "300mp-alpha:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 10.362917,
+      "p95Ms": 10.450750000000001,
+      "maxMs": 10.450750000000001
+    },
+    "600mp-rgb:decode": {
+      "attempts": 3,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 3,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "600mp-rgb:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 39.695083999999994,
+      "p95Ms": 50.1015,
+      "maxMs": 50.1015
+    },
+    "50mb-gray:decode": {
+      "attempts": 3,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 3,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "50mb-gray:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 46.245333,
+      "p95Ms": 47.678292,
+      "maxMs": 47.678292
+    },
+    "200mb-gray:decode": {
+      "attempts": 3,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 3,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "200mb-gray:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "baseline-icc-exif:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 15.585792000000001,
+      "p95Ms": 16.255666999999995,
+      "maxMs": 16.255666999999995
+    },
+    "baseline-icc-exif:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 30.865167,
+      "p95Ms": 32.816458000000004,
+      "maxMs": 32.816458000000004
+    },
+    "baseline-icc-exif:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "baseline-icc-exif:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "baseline-icc-exif:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "baseline-icc-exif:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "baseline-icc-exif:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "baseline-icc-exif:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "baseline-icc-exif:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "progressive:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 14.990958999999998,
+      "p95Ms": 15.553709000000007,
+      "maxMs": 15.553709000000007
+    },
+    "progressive:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": 56.05183399999999,
+      "p95Ms": 57.745584,
+      "maxMs": 57.745584
+    },
+    "progressive:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "progressive:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "progressive:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "progressive:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "progressive:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "progressive:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "progressive:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "invalid:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "truncated:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:inspect": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:decode": {
+      "attempts": 3,
+      "passed": 3,
+      "failed": 0,
+      "not_run": 0,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:T_firstPreview": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:T_fitQuality": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:T_100PercentViewport": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:T_editReady": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:projectSave": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:recovery": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    },
+    "empty:export": {
+      "attempts": 1,
+      "passed": 0,
+      "failed": 0,
+      "not_run": 1,
+      "p50Ms": null,
+      "p95Ms": null,
+      "maxMs": null
+    }
+  }
+}

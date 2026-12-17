@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../test/chooseDropdownOption'
 import {useState} from 'react'
 import {fireEvent,render,screen} from '@testing-library/react'
 import {expect,it} from 'vitest'
@@ -18,7 +19,7 @@ it('edits visual gradient stops, reverse and type with add/delete bounds',()=>{
  fireEvent.keyDown(screen.getByRole('slider',{name:'色标 2'}),{key:'ArrowRight'})
  expect(JSON.parse(screen.getByTestId('effect').textContent!).stops[1].offset).toBe(.51)
  fireEvent.click(screen.getByLabelText('反向渐变'))
- fireEvent.change(screen.getByLabelText('渐变类型'),{target:{value:'radial'}})
+ chooseDropdownOption(screen.getByLabelText('渐变类型'), 'radial')
  expect(JSON.parse(screen.getByTestId('effect').textContent!)).toMatchObject({reverse:true,gradientType:'radial'})
  fireEvent.click(screen.getByRole('button',{name:'删除色标'}));expect(screen.getAllByRole('slider',{name:/色标 \d/})).toHaveLength(2)
  expect(screen.getByRole('button',{name:'删除色标'})).toBeDisabled()

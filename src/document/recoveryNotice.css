@@ -20,8 +20,6 @@
 .recovery-notice-actions .recovery-notice-secondary:hover{background:var(--ink-800,#252c33)}
 .recovery-notice-actions .recovery-notice-primary{background:var(--coral,#ff765f);color:var(--ink-950,#0d1013)}
 .recovery-notice-actions .recovery-notice-primary:hover{background:var(--coral-light,#ff907d)}
-.recovery-notice-actions .recovery-notice-danger{border-color:#f1807866;background:#f180781a;color:#ff9b90}
-.recovery-notice-actions .recovery-notice-danger:hover{background:#f1807830}
 .recovery-notice-entry{display:flex;align-items:center;gap:8px;height:32px;max-width:calc(100vw - 32px);padding:0 11px;border-radius:8px;cursor:pointer}
 .recovery-notice-entry svg{width:15px;height:15px;color:var(--coral,#ff765f)}
 .recovery-notice-entry>span:last-child{margin-left:4px;color:var(--muted,#9ca6af);font-size:17px}

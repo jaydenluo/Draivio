@@ -16,11 +16,13 @@ export type CanvasTextObject = {
 
 type TextTransformGesture = { handle: string; start: SelectionPoint; startClient: { x: number; y: number }; object: CanvasTextObject; bounds: DOMRect | null; size: { width: number; height: number }; moved: boolean; target: HTMLElement; pointerId: number }
 
-export function TextObject({ object, onCommit, selected, onSelect, autoEdit = false, delegateMove = false, moving = false, editOnClick = false, allowMoveOnSelect = false, onPreview, onEditStart, onEditEnd, toPoint, documentWidth = 500, documentHeight = 625 }: { object: CanvasTextObject; onCommit: (object: CanvasTextObject) => void; selected: boolean; onSelect?: () => void; autoEdit?: boolean; delegateMove?: boolean; moving?: boolean; editOnClick?: boolean; allowMoveOnSelect?: boolean; onPreview?: (object: CanvasTextObject | null) => void; onEditStart?: () => void; onEditEnd?: () => void; toPoint?: (x: number, y: number) => SelectionPoint; documentWidth?: number; documentHeight?: number }) {
+export function TextObject({ object, onCommit, selected, onSelect, autoEdit = false, delegateMove = false, moving = false, editOnClick = false, allowMoveOnSelect = false, onPreview, onEditStart, onEditEnd, toPoint, readRenderedBounds, documentWidth = 500, documentHeight = 625 }: { object: CanvasTextObject; onCommit: (object: CanvasTextObject) => void; selected: boolean; onSelect?: () => void; autoEdit?: boolean; delegateMove?: boolean; moving?: boolean; editOnClick?: boolean; allowMoveOnSelect?: boolean; onPreview?: (object: CanvasTextObject | null) => void; onEditStart?: () => void; onEditEnd?: () => void; toPoint?: (x: number, y: number) => SelectionPoint; readRenderedBounds?: (id: string) => DOMRect | undefined; documentWidth?: number; documentHeight?: number }) {
   const [editing, setEditing] = useState(false)
   const [overflow, setOverflow] = useState(false)
   const [draft, setDraft] = useState(object.text)
   const [transformPreview, setTransformPreview] = useState<CanvasTextObject | null>(null)
+  const display = transformPreview ?? object
+  const [renderedBounds, setRenderedBounds] = useState<{ x: number; y: number; width: number; height: number }>()
   const [transforming, setTransforming] = useState(false)
   const transformPreviewRef = useRef<CanvasTextObject | null>(null)
   const input = useRef<HTMLTextAreaElement>(null)
@@ -31,6 +33,23 @@ export function TextObject({ object, onCommit, selected, onSelect, autoEdit = fa
   const selectAllOnFocus = useRef(false)
   const composing = useRef(false)
   const finished = useRef(false)
+  useLayoutEffect(() => {
+    if (editing || !readRenderedBounds) return
+    const measure = () => {
+      const bounds = readRenderedBounds(display.id)
+      if (!bounds || !bounds.width || !bounds.height) { setRenderedBounds(undefined); return }
+      const next = {
+        x: bounds.x - display.x * documentWidth / 100,
+        y: bounds.y - display.y * documentHeight / 100,
+        width: bounds.width, height: bounds.height,
+      }
+      setRenderedBounds(previous => previous && previous.x === next.x && previous.y === next.y &&
+        previous.width === next.width && previous.height === next.height ? previous : next)
+    }
+    measure()
+    document.fonts?.addEventListener?.('loadingdone', measure)
+    return () => document.fonts?.removeEventListener?.('loadingdone', measure)
+  }, [display, documentWidth, documentHeight, editing, readRenderedBounds])
   const resizeEditor = () => {
     const editor = input.current
     if (!editor) return
@@ -67,7 +86,6 @@ export function TextObject({ object, onCommit, selected, onSelect, autoEdit = fa
     if (apply && draft !== object.text) onCommit({ ...object, text: draft })
     onEditEnd?.()
   }
-  const display = transformPreview ?? object
   const pointAt = (x: number, y: number) => toPoint?.(x, y) ?? { x: x / documentWidth * 100, y: y / documentHeight * 100 }
   const down = (handle: string, allowUnselected = false) => (event: React.PointerEvent<HTMLElement>) => {
     if (event.button !== 0 || (!selected && !allowUnselected) || editing || !toPoint) return
@@ -79,8 +97,8 @@ export function TextObject({ object, onCommit, selected, onSelect, autoEdit = fa
     setTransformPreview(null)
     const pointWidth = Math.max(1, ...object.text.split('\n').map(line => Array.from(line).length * object.fontSize * .6))
     const size = {
-      width: root.current?.offsetWidth || (object.layout === 'paragraph' ? object.width ?? 240 : pointWidth),
-      height: root.current?.offsetHeight || (object.layout === 'paragraph' ? object.height ?? object.fontSize * 1.5 : object.text.split('\n').length * object.fontSize * (object.lineHeight ?? 1.4)),
+      width: object.layout === 'paragraph' ? object.width ?? 160 : renderedBounds?.width ?? (root.current?.offsetWidth || pointWidth),
+      height: object.layout === 'paragraph' ? object.height ?? object.fontSize * 1.5 : renderedBounds?.height ?? (root.current?.offsetHeight || object.text.split('\n').length * object.fontSize * (object.lineHeight ?? 1.4)),
     }
     transformGesture.current = { handle, start: pointAt(event.clientX, event.clientY), startClient: { x: event.clientX, y: event.clientY }, object, bounds: root.current?.getBoundingClientRect() ?? null, size, moved: false, target: event.currentTarget, pointerId: event.pointerId }
     event.currentTarget.setPointerCapture?.(event.pointerId)
@@ -146,8 +164,20 @@ export function TextObject({ object, onCommit, selected, onSelect, autoEdit = fa
   })
   const layout = display.layout ?? 'point'
   const lineHeight = display.lineHeight ?? 1.4
-  const previewText = layout === 'paragraph' ? wrapParagraphLines(display.text, display.width ?? 240, display.fontSize, display.letterSpacing ?? 0, display).join('\n') : display.text
-  const style = { left: `${display.x}%`, top: `${display.y}%`, width: layout === 'paragraph' ? `${display.width ?? 240}px` : 'max-content', minHeight: layout === 'paragraph' ? `${display.height ?? display.fontSize * 1.5}px` : undefined, fontFamily: normalizeFontFamily(display.fontFamily), fontSize: display.fontSize, fontWeight: display.fontWeight, color: display.color, textAlign: display.align, lineHeight, letterSpacing: `${display.letterSpacing ?? 0}px`, opacity:(display.opacity??100)/100, transform: `rotate(${display.rotation ?? 0}deg) scale(${display.flipX?-1:1},${display.flipY?-1:1})`, transformOrigin: '0 0' }
+  const previewText = layout === 'paragraph' ? wrapParagraphLines(display.text, display.width ?? 160, display.fontSize, display.letterSpacing ?? 0, display).join('\n') : display.text
+  const pointBounds = layout === 'point' && !editing ? renderedBounds : undefined
+  const pointShift = display.align === 'center' ? '-50%' : display.align === 'right' ? '-100%' : '0px'
+  const translate = pointBounds ? `translate(${pointBounds.x}px, ${pointBounds.y}px)` : layout === 'point' ? `translateX(${pointShift})` : ''
+  const style = {
+    left: `${display.x}%`, top: `${display.y}%`,
+    width: layout === 'paragraph' ? `${display.width ?? 160}px` : pointBounds?.width ?? 'max-content',
+    height: pointBounds?.height,
+    minHeight: layout === 'paragraph' ? `${display.height ?? display.fontSize * 1.5}px` : pointBounds ? 0 : undefined,
+    fontFamily: normalizeFontFamily(display.fontFamily), fontSize: display.fontSize, fontWeight: display.fontWeight,
+    color: display.color, textAlign: display.align, lineHeight, letterSpacing: `${display.letterSpacing ?? 0}px`,
+    opacity: (display.opacity ?? 100) / 100,
+    transform: `rotate(${display.rotation ?? 0}deg) scale(${display.flipX ? -1 : 1},${display.flipY ? -1 : 1}) ${translate}`.trim(), transformOrigin: '0 0',
+  }
   const startEditing = (selectAll = false) => { if (editing) return; finished.current = false; selectAllOnFocus.current = selectAll; setDraft(object.text); onEditStart?.(); setEditing(true) }
   return <div ref={root} data-text-overflow={overflow ? 'true' : undefined} title={overflow ? '文字超出文本框范围' : undefined} className={`canvas-text-object canvas-text-layout-${layout} ${selected ? 'selected' : ''} ${transforming || moving ? 'is-transforming' : ''}`} style={style} onPointerDown={(event) => { movedTransform.current = false; if (delegateMove && !editing) return; if (!editing && (selected || allowMoveOnSelect)) down('move', allowMoveOnSelect)(event); else event.stopPropagation() }} onPointerMove={move} onPointerUp={up} onPointerCancel={cancelTransform} onClick={(event) => { if (delegateMove && (!selected || !editOnClick || event.shiftKey || movedTransform.current)) { movedTransform.current = false; return }; onSelect?.(); if (editOnClick && !movedTransform.current && !(event.target instanceof Element && event.target.closest('button'))) startEditing(); movedTransform.current = false }} onDoubleClick={() => { if (!delegateMove || selected) startEditing(false) }}>
     {editing ? <><span className="canvas-text canvas-text-edit-preview" aria-hidden="true">{draft || '\u200b'}</span><textarea ref={input} rows={1} className="canvas-text-editor" aria-label="编辑画布文字" value={draft} onCompositionStart={() => { composing.current = true }} onCompositionEnd={(event) => { composing.current = false; setDraft(event.currentTarget.value) }} onChange={(event) => setDraft(event.target.value)} onBlur={() => finish(true)} onKeyDown={(event) => {

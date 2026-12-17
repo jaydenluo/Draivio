@@ -3,7 +3,7 @@
 .properties-panel .property-transform-section { border-top:0; padding-top:2px; padding-bottom:10px; }
 .properties-panel .property-section-heading { display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; }
 .properties-panel .property-unit { margin:0; }
-.properties-panel .property-unit select { width:52px; height:22px; padding:0 5px; border:1px solid var(--ink-700); border-radius:4px; background:var(--ink-850); color:var(--muted); font-size:10px; }
+.properties-panel .property-unit .select-field-trigger { width:52px; height:22px; padding:0 5px; border:1px solid var(--ink-700); border-radius:4px; background:var(--ink-850); color:var(--muted); font-size:10px; }
 .properties-panel .property-transform-section .property-grid { gap:5px 12px; }
 .properties-panel .property-transform-section .numeric-scrubber { grid-template-columns:30px minmax(0,1fr); min-height:24px; }
 .properties-panel .property-transform-section .property-rotation { grid-template-columns:30px minmax(0,1fr); }

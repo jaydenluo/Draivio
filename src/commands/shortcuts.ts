@@ -3,14 +3,15 @@ import { TOOL_GROUPS } from '../tools/toolRegistry'
 
 export type CommandDefinition = { id:string; label:string; group:string; shortcut:string }
 const command = (id:string,label:string,group:string,shortcut=''):CommandDefinition => ({id,label,group,shortcut})
-const toolKeys:Record<string,string> = {select:'v','rectangle-select':'m','ellipse-select':'Shift+m','lasso-select':'l','polygon-select':'Shift+l',pen:'p',brush:'b',pencil:'Shift+b',eraser:'e','background-eraser':'Shift+e',healing:'j','clone-stamp':'s',dodge:'o',mask:'q',crop:'c',text:'t',picker:'i',pan:'h',zoom:'z',rotate:'r',shape:'u','shape-ellipse':'Shift+u','gradient-fill':'g',fill:'Shift+g','magic-wand':'w'}
+const toolKeys:Record<string,string> = {select:'Shift+v',move:'v','rectangle-select':'m','ellipse-select':'Shift+m','lasso-select':'l','polygon-select':'Shift+l',pen:'p',brush:'b',pencil:'Shift+b',eraser:'e','background-eraser':'Shift+e',healing:'j','clone-stamp':'s',dodge:'o',mask:'q',crop:'c',text:'t',picker:'i',pan:'h',zoom:'z',rotate:'r',shape:'u','shape-ellipse':'Shift+u','gradient-fill':'g',fill:'Shift+g','magic-wand':'w'}
 export const commands:CommandDefinition[] = [
  command('new','新建','文件','Mod+n'),command('open','打开','文件','Mod+o'),command('importImage','导入图片','文件'),command('save','保存','文件','Mod+s'),command('saveAs','另存为','文件','Mod+Shift+s'),command('close','关闭文档','文件','Mod+w'),command('export','导出','文件','Mod+Alt+Shift+w'),
  command('swapColors','交换前景色与背景色','颜色','x'),command('resetColors','默认前景色与背景色','颜色','d'),command('fillForeground','前景色填充选区 / 整层','编辑','Alt+Backspace'),command('fillBackground','背景色填充选区 / 整层','编辑','Mod+Backspace'),
+ command('cut','剪切','编辑','Mod+x'),command('copy','复制','编辑','Mod+c'),command('copyMerged','合并复制','编辑','Mod+Shift+c'),command('paste','粘贴','编辑','Mod+v'),command('pasteInPlace','原位粘贴','编辑','Mod+Shift+v'),command('cutLayer','通过剪切的图层','图层','Mod+Shift+j'),
  command('undo','撤销','编辑','Mod+z'),command('redo','重做','编辑','Mod+Shift+z'),command('shortcuts','键盘快捷键','编辑','Mod+Alt+Shift+k'),
  command('size','图像大小','图像','Mod+Alt+i'),command('canvasSize','画布大小','图像','Mod+Alt+c'),command('cmyk','文档模式 / CMYK','图像'),command('raw','RAW 显影','图像'),
  command('addLayer','新建图层','图层','Mod+Shift+n'),command('duplicate','复制图层','图层','Mod+j'),command('group','图层编组','图层','Mod+g'),command('ungroup','取消图层编组','图层','Mod+Shift+g'),command('deleteLayer','删除图层','图层',/Mac|iPhone|iPad/.test(navigator.platform)?'Backspace':'Delete'),
- command('all','全部选择','选择','Mod+a'),command('deselect','取消选择','选择','Mod+d'),command('invert','反向选择','选择','Mod+Shift+i'),command('transform','自由变换','编辑','Mod+t'),
+ command('all','全部选择','选择','Mod+a'),command('deselect','取消选择','选择','Mod+d'),command('reselect','重新选择','选择','Mod+Shift+d'),command('invert','反向选择','选择','Mod+Shift+i'),command('transform','自由变换','编辑','Mod+t'),
  command('zoomIn','放大','视图','Mod+='),command('zoomOut','缩小','视图','Mod+-'),command('fit','适合屏幕','视图','Mod+0'),command('actual','实际像素','视图','Mod+1'),command('proof','校样设置','视图'),
  command('layers','图层面板','视图','F7'),command('properties','属性面板','视图'),command('results','AI 结果面板','视图'),command('precision','高精度资源','工具'),command('creative','创作工具','工具'),command('batch','批量处理','工具'),command('artboards','画板管理','工具'),command('sources','服务来源','工具'),
  ...TOOL_GROUPS.flatMap(group=>group.tools.map(tool=>command(`tool:${tool.id}`,tool.label,'工具选择',toolKeys[tool.id]??''))),
@@ -41,7 +42,7 @@ export function isShortcutTextTarget(target:EventTarget|null):boolean {
  let element=target instanceof Element?target:null
  while(element){
    const html=element as HTMLElement
-   if(element.matches('input,textarea,select,[role="textbox"]')||html.isContentEditable||html.contentEditable==='true'||element.hasAttribute('contenteditable')&&element.getAttribute('contenteditable')!=='false')return true
+   if(element.matches('input,textarea,select,[role="combobox"],[role="listbox"],[role="textbox"]')||html.isContentEditable||html.contentEditable==='true'||element.hasAttribute('contenteditable')&&element.getAttribute('contenteditable')!=='false')return true
    element=element.parentElement
  }
  return false

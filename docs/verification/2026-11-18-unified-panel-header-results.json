@@ -1,0 +1,69 @@
+{
+  "summary": "统一停靠面板标题栏，消除属性、图层、AI结果重复标题，保留拖动、折叠、搜索与固定底栏。",
+  "status": "ready_for_review",
+  "outcome": "success",
+  "gitBase": "8455b704e305be877d363234162a4b3754dd262f",
+  "commit": null,
+  "changedFiles": [
+    "src/ui/dock/PanelHeader.tsx",
+    "src/ui/dock/DockWorkspace.tsx",
+    "src/ui/dock/dockWorkspace.css",
+    "src/layers/LayersPanel.tsx",
+    "src/layers/layers-panel.css",
+    "src/layers/PropertiesPanel.tsx",
+    "src/layers/ResultsPanel.tsx",
+    "src/layers/LayerEffectsPanel.tsx",
+    "src/components/Inspector.test.tsx",
+    "src/layers/LayerEffectsPanel.test.tsx",
+    "src/creation/Inspector.test.tsx",
+    "docs/superpowers/plans/2026-11-18-unified-panel-header.md",
+    "docs/superpowers/specs/2026-11-18-unified-panel-header-design.md",
+    "docs/verification/2026-11-18-unified-panel-header.jpg",
+    "docs/verification/2026-11-18-unified-panel-header-results.json"
+  ],
+  "tests": [
+    {
+      "command": "npx vitest run src/components/Inspector.test.tsx src/ui/dock src/layers src/commands src/creation/Inspector.test.tsx src/components/AppShell.test.tsx src/components/AppContextMenu.test.tsx --maxWorkers=2 --testTimeout=20000 --reporter=json --outputFile=/tmp/draivio-header-final.json",
+      "outcome": "passed",
+      "exitCode": 0,
+      "passed": 84,
+      "failed": 0,
+      "log": "/tmp/draivio-header-final.json"
+    },
+    {
+      "command": "npm run build",
+      "outcome": "passed",
+      "exitCode": 0,
+      "log": "/tmp/draivio-header-build-final.log"
+    },
+    {
+      "command": "git diff --check",
+      "outcome": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "vibeplan check",
+      "outcome": "passed",
+      "exitCode": 0,
+      "log": "/tmp/draivio-header-vibe-check.log"
+    }
+  ],
+  "browserChecks": [
+    "单面板标题只显示一次，32px标题栏",
+    "多标签紧凑左排，当前面板工具独立显示",
+    "约240–520px宽度无标题横向溢出",
+    "标签归组和拆分正常，搜索输入节点与值保留",
+    "折叠面板后点击搜索自动展开并聚焦",
+    "标题上下文可以拖动，按钮不会误拖动",
+    "更多菜单打开与Escape关闭",
+    "属性独立滚动且标题固定，图层底栏固定",
+    "空滤镜按需展开和收起"
+  ],
+  "screenshot": "docs/verification/2026-11-18-unified-panel-header.jpg",
+  "risks": [
+    "构建保留现有包体积及静态/动态导入提示",
+    "未验证macOS/Windows原生安装包"
+  ],
+  "remainingIssues": [],
+  "workflowNote": "无本轮Vibe task ID，CLI未登录，维护本地记录；未提交、推送或标记人工验收完成。"
+}

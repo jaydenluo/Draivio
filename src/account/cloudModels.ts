@@ -4,11 +4,12 @@ import type {ImageModelCapabilities} from '../creation/imageEditCapabilities'
 export const OFFICIAL_CLOUD_ID='draivio-cloud'
 export function officialModel(code:string,kind:'image'|'text'):CloudModel|undefined{
  const state=cloudAccount.getSnapshot()
- return state.authenticated?state.models.find(model=>(model.code===code||model.id===code)&&model.availability?.available===true&&model.modality===kind&&(kind==='image'?model.capabilities.includes('image'):model.capabilities.some(cap=>cap==='text'||cap==='chat'))):undefined
+ return state.authenticated?state.models.find(model=>(model.code===code||model.id===code)&&model.availability?.available===true&&model.modality===kind&&(kind==='image'?model.capabilities.some(cap=>cap==='image'||cap==='image-edit'):model.capabilities.some(cap=>cap==='text'||cap==='chat'))):undefined
 }
 export function officialImageCapabilities(model:CloudModel):ImageModelCapabilities{
- // No catalog contract specifies mask semantics and input encoding. Do not infer edits from model names.
- return {generate:!!officialModel(model.code,'image'),edit:false,reference:false,encoding:'base64-json',...(Array.isArray(model.constraints.sizes)&&model.constraints.sizes.every(s=>typeof s==='string')?{sizes:model.constraints.sizes as string[]}:{}),...(Array.isArray(model.constraints.quality)&&model.constraints.quality.every(q=>['auto','low','medium','high'].includes(String(q)))?{quality:model.constraints.quality as ('auto'|'low'|'medium'|'high')[]}: {})}
+ // The gateway accepts OpenAI-style JSON edits. The selected server route determines support.
+ const available = !!officialModel(model.code,'image')
+ return {generate:available,edit:available,reference:available,encoding:'base64-json',...(available ? {maskedEdit:{semantics:'transparent-edit' as const}} : {}),...(Array.isArray(model.constraints.sizes)&&model.constraints.sizes.every(s=>typeof s==='string')?{sizes:model.constraints.sizes as string[]}:{}),...(Array.isArray(model.constraints.quality)&&model.constraints.quality.every(q=>['auto','low','medium','high'].includes(String(q)))?{quality:model.constraints.quality as ('auto'|'low'|'medium'|'high')[]}: {})}
 }
 /** Ephemeral routing metadata; never persist this connection and never expose session credentials. */
 export function getOfficialCloudConnection():ServiceConnection|undefined{

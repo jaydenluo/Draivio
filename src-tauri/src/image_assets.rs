@@ -329,6 +329,7 @@ impl ImageAssets {
         }
         Ok(Admission(self.0.clone()))
     }
+    #[cfg(test)]
     pub fn new(worker: Option<PathBuf>) -> Result<Self> {
         let root = tempfile::Builder::new()
             .prefix("draivio-images-")
@@ -368,6 +369,7 @@ impl ImageAssets {
         self.0.store.claim_import(owner, reference)
     }
     /// Resolve stable identity to a fresh runtime capability after restart.
+    #[cfg(test)]
     pub fn reopen(&self, reference: &RasterReference) -> Result<Asset> {
         self.reopen_for_generation(reference, self.generation())
     }
@@ -446,6 +448,7 @@ impl ImageAssets {
     }
     /// LRU-budget boundary only touches reconstructible resources. Original,
     /// ICC and working-diff files belong exclusively to the durable store.
+    #[cfg(test)]
     pub fn evict_display_cache(&self, target_bytes: u64) -> u64 {
         let mut state = self.0.state.lock().unwrap();
         let mut ids: Vec<_> = state
@@ -480,6 +483,7 @@ impl ImageAssets {
     pub fn generation(&self) -> u64 {
         self.0.generation.load(Ordering::SeqCst)
     }
+    #[cfg(test)]
     pub fn import(&self, path: PathBuf) -> Result<Asset> {
         self.import_for_generation(path, self.generation())
     }

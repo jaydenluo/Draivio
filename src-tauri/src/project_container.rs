@@ -487,6 +487,7 @@ pub fn release(store: &ResourceStore, owner: &str) -> Result<()> {
     store.replace_root(&root, &[]).map_err(failure)?;
     store.replace_blob_root(&root, &[]).map_err(failure)
 }
+#[cfg(test)]
 pub fn open(
     path: &Path,
     store: &Arc<ResourceStore>,

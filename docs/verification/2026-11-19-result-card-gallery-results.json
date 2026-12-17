@@ -1,0 +1,51 @@
+{
+  "tests": {
+    "command": "npm test -- --run src/layers/ResultsPanel.test.tsx src/creation/ResultDelivery.test.tsx src/creation/ImageGeneration.test.tsx src/creation/resultArchive.test.ts --maxWorkers=1 --reporter=json --outputFile=/tmp/draivio-gallery-final-tests.json",
+    "exitCode": 0,
+    "passed": 49,
+    "failed": 0,
+    "files": 4
+  },
+  "build": {
+    "command": "npm run build",
+    "exitCode": 0
+  },
+  "changedFiles": [
+    "src/layers/ResultsPanel.tsx",
+    "src/layers/ResultCardIcon.tsx",
+    "src/layers/ResultsPanel.css",
+    "src/layers/ResultsPanel.test.tsx",
+    "src/styles/theme.css"
+  ],
+  "browser": {
+    "imageDimensions": [
+      [
+        700,
+        700
+      ],
+      [
+        900,
+        520
+      ],
+      [
+        600,
+        900
+      ]
+    ],
+    "panelWidths": [
+      240,
+      320,
+      420
+    ],
+    "naturalRatiosPreserved": true,
+    "horizontalOverflow": false,
+    "paidRequests": 0
+  },
+  "screenshots": [
+    "docs/verification/2026-11-19-result-card-gallery.png",
+    "docs/verification/2026-11-19-result-card-gallery-panel.png"
+  ],
+  "remainingValidation": [
+    "桌面WebView未逐平台实测"
+  ]
+}

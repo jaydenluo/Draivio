@@ -57,6 +57,7 @@ test('keeps a user-drawn region active across tool changes and ignores deselect 
     fireEvent.keyDown(window, { key })
     expect(screen.getByLabelText('局部选区')).toBeInTheDocument()
   }
+  fireEvent.click(screen.getByRole('button', { name: '展开 AI 对话框' }))
   const input = screen.getByRole('textbox', { name: 'AI 操作' })
   input.focus()
   fireEvent.keyDown(input, { key: 'd', metaKey: true })

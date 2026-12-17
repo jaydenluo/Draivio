@@ -15,7 +15,7 @@ test('switches to each documented tool shortcut', () => {
   renderShell()
 
   const shortcuts = [
-    ['V', 'select'],
+    ['V', 'move'],
     ['M', 'rectangle-select'],
     ['L', 'lasso-select'],
     ['P', 'pen'],
@@ -97,16 +97,17 @@ test('maps command shortcuts to undo, redo, and canvas zoom', () => {
   const prompt = screen.getByRole('textbox', { name: 'AI 操作' })
   fireEvent.change(prompt, { target: { value: 'changed' } })
   fireEvent.keyDown(window, { key: 'z', ctrlKey: true })
-  expect(prompt).toHaveValue('一张春日黄昏海报，暖色天空，远山和树影，安静、留白、杂志感')
+  expect(prompt).toHaveValue('')
   fireEvent.keyDown(window, { key: 'z', ctrlKey: true, shiftKey: true })
   expect(prompt).toHaveValue('changed')
 
   fireEvent.keyDown(window, { key: '+', ctrlKey: true })
-  expect(screen.getByText('110%')).toBeInTheDocument()
+  const zoom = screen.getByRole('spinbutton', { name: '画布缩放百分比' })
+  expect(zoom).toHaveValue(110)
   fireEvent.keyDown(window, { key: '-', ctrlKey: true })
-  expect(screen.getByText('100%')).toBeInTheDocument()
+  expect(zoom).toHaveValue(100)
   fireEvent.keyDown(window, { key: '1', ctrlKey: true })
-  expect(screen.getByText('100%')).toBeInTheDocument()
+  expect(zoom).toHaveValue(100)
   fireEvent.keyDown(window, { key: '0', ctrlKey: true })
-  expect(screen.getByText('100%')).toBeInTheDocument()
+  expect(zoom).toHaveValue(100)
 })

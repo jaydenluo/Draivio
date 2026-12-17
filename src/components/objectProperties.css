@@ -6,8 +6,8 @@
 .object-property-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px 10px; align-items:center; }
 .object-property-grid .numeric-scrubber { min-width:0; }
 .object-number,.object-select { display:flex; align-items:center; justify-content:space-between; gap:5px; min-width:0; }
-.object-properties select,.object-properties textarea { min-width:0; border:1px solid var(--ink-700); background:var(--ink-850); color:var(--text); border-radius:4px; font-size:11px; }
-.object-select select { max-width:90px; height:24px; }
+.object-properties .select-field-trigger,.object-properties textarea { min-width:0; border:1px solid var(--ink-700); background:var(--ink-850); color:var(--text); border-radius:4px; font-size:11px; }
+.object-select .select-field-trigger { max-width:90px; height:24px; }
 .object-color { display:flex; align-items:center; gap:4px; min-width:0; }
 .object-color .color-picker-anchor { flex-wrap:wrap; gap:4px; }
 .object-color .color-picker-trigger { min-width:0; width:76px; padding:2px 4px; }
@@ -22,5 +22,13 @@
 .object-properties button:disabled { opacity:.4; cursor:not-allowed; }
 .object-properties-heading > button { align-self:flex-start; border:1px solid var(--ink-700); border-radius:4px; padding:3px 7px; background:transparent; color:var(--muted); font-size:10px; }
 .object-properties-quick .color-picker-trigger { width:78px; }
+.text-font-field .dropdown-field-trigger { width:110px; }
+.text-alignment-controls { display:inline-flex; flex:none; overflow:hidden; border:1px solid var(--ink-700); border-radius:5px; background:var(--ink-850); }
+.text-alignment-controls > button { display:grid; place-items:center; width:24px; height:22px; padding:0; border-radius:0; background:transparent; color:var(--muted); }
+.text-alignment-controls > button + button { border-left:1px solid var(--ink-700); }
+.text-alignment-controls > button:hover:not(:disabled) { color:var(--text); background:var(--ink-800); }
+.text-alignment-controls > button[aria-pressed="true"] { color:var(--sky); background:var(--ink-700); }
+.text-alignment-controls > button:focus-visible { outline:1px solid var(--sky); outline-offset:-2px; }
+.text-alignment-controls > button:disabled { opacity:.42; cursor:not-allowed; }
 .object-property-grid .object-number { gap:4px; }
 .object-properties section > button { font-size:11px; padding:4px 7px; border:1px solid var(--ink-700); border-radius:4px; color:var(--muted); background:var(--ink-850); }

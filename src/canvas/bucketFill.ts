@@ -24,9 +24,11 @@ export function selectionInLayer(state:EditorState, selection:Selection):Selecti
  const convert=(p:SelectionPoint)=>documentPointToLayerLocal(state.layers,state.selectedLayerId,p,state.documentWidth,state.documentHeight)
  const o=convert({x:0,y:0}),x=convert({x:100,y:0}),y=convert({x:0,y:100})
  const matrix:[number,number,number,number,number,number]=[(x.x-o.x)/100,(x.y-o.y)/100,(y.x-o.x)/100,(y.y-o.y)/100,o.x,o.y]
+ if (matrix.every((value, index) => Math.abs(value - (index === 0 || index === 3 ? 1 : 0)) < 1e-9)) return selection
  const r=selection.rect,points=[{x:r.x,y:r.y},{x:r.x+r.width,y:r.y},{x:r.x,y:r.y+r.height},{x:r.x+r.width,y:r.y+r.height}].map(convert)
  const xs=points.map(p=>p.x),ys=points.map(p=>p.y)
- return {...selection,rect:{x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)},path:{type:'affine',source:selection.path,matrix}}
+ const rect={x:Math.min(...xs),y:Math.min(...ys),width:Math.max(...xs)-Math.min(...xs),height:Math.max(...ys)-Math.min(...ys)}
+ return {...selection,rect,path:{type:'affine',source:selection.path,matrix}}
 }
 
 export function fillShapeAt(state:EditorState,point:SelectionPoint){

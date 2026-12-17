@@ -1,0 +1,44 @@
+{
+  "date": "2026-11-18",
+  "status": "ready_for_review",
+  "summary": "按用户新需求移除生成确认，点击直接生成；手动补齐直接执行，保留自动报价及上下文/防重入保护。",
+  "changedFiles": [
+    "src/creation/ImageGeneration.tsx",
+    "src/creation/ImageGeneration.test.tsx",
+    "src/ai/maskedEdit/provider.test.tsx",
+    "src/creation/OutputFormat.test.tsx",
+    "src/creation/Inspector.test.tsx",
+    "docs/superpowers/plans/2026-11-18-generation-confirmation.md"
+  ],
+  "removedFiles": [
+    "src/creation/GenerationConfirmation.tsx",
+    "src/creation/generationConfirmation.css",
+    "src/creation/GenerationConfirmation.test.tsx"
+  ],
+  "tests": [
+    {
+      "command": "npx vitest run src/creation/ImageGeneration.test.tsx src/ai/maskedEdit/provider.test.tsx src/creation/OutputFormat.test.tsx src/creation/Inspector.test.tsx src/creation/ImageGeneration.consent.test.ts src/ai/execution/generationJobs.test.ts --maxWorkers=2 --testTimeout=20000 --reporter=json --outputFile=/tmp/draivio-direct-generation-results.json",
+      "result": "37/37 passed",
+      "exitCode": 0
+    },
+    {
+      "command": "npm run build",
+      "result": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "vibeplan check",
+      "result": "passed",
+      "exitCode": 0
+    },
+    {
+      "command": "git diff --check",
+      "result": "passed",
+      "exitCode": 0
+    }
+  ],
+  "remainingIssues": [
+    "未进行原生打包或真实付费调用；请求由模拟服务回归验证"
+  ],
+  "commit": null
+}

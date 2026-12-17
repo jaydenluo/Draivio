@@ -10,6 +10,8 @@ export type SnapHits = Partial<Record<SnapAxis,SnapHit>>
 export type SnapObject = {id:string;bounds:SnapRect;visible?:boolean}
 export type SnapIndex = Readonly<{x:readonly SnapTarget[];y:readonly SnapTarget[];grid?:Readonly<GridSettings>}>
 export type SnapOptions = {zoomPercent:number;thresholdPx?:number;hysteresisPx?:number;enabled?:boolean;altKey?:boolean;mode:'move'|'resize';handle?:string;previous?:SnapHits}
+export const SNAP_THRESHOLD_PX = 6
+export const SNAP_HYSTERESIS_PX = 2
 const priority:Record<SnapSource,number>={guide:0,canvas:1,object:2,grid:3}
 const finite=(n:number)=>Number.isFinite(n)&&Math.abs(n)<=1e12
 function validateRect(r:SnapRect){if(![r.x,r.y,r.width,r.height].every(finite)||r.width<=0||r.height<=0||![r.x+r.width,r.y+r.height].every(finite))throw new Error('吸附包围盒无效')}
@@ -40,7 +42,7 @@ function anchors(rect:SnapRect,axis:SnapAxis,options:SnapOptions):Array<{anchor:
 /** previous should come from the preceding *unsnapped pointer proposal* in the same gesture. */
 export function snapBounds(index:SnapIndex,rect:SnapRect,options:SnapOptions):{rect:SnapRect;hits:SnapHits;stats:{inspected:number}}{
  validateRect(rect)
- const {zoomPercent,thresholdPx=6,hysteresisPx=2}=options
+ const {zoomPercent,thresholdPx=SNAP_THRESHOLD_PX,hysteresisPx=SNAP_HYSTERESIS_PX}=options
  if(!finite(zoomPercent)||zoomPercent<=0||!finite(thresholdPx)||thresholdPx<0||!finite(hysteresisPx)||hysteresisPx<0||!['move','resize'].includes(options.mode))throw new Error('吸附缩放或阈值无效')
  if(options.mode==='resize'&&!['n','ne','e','se','s','sw','w','nw'].includes(options.handle??''))throw new Error('缩放控制点无效')
  const result={...rect},hits:SnapHits={},stats={inspected:0}

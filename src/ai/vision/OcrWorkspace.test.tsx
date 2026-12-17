@@ -1,3 +1,4 @@
+import { chooseDropdownOption } from '../../test/chooseDropdownOption'
 import {act,fireEvent,render,screen} from '@testing-library/react'
 import {it,expect,vi,afterEach} from 'vitest'
 import {EditorProvider,useEditor} from '../../state/editor'
@@ -20,27 +21,27 @@ it('never trusts fonts.check true for an unknown original font; confirmation res
  fireEvent.click(screen.getByText('取消'))
  // Add an editable text object through the real reducer using the harness below.
  fireEvent.click(screen.getByText('未知字体文字'));fireEvent.click(screen.getByText('识字与文字替换'))
- fireEvent.change(screen.getByLabelText('已有文字层'),{target:{value:'unknown-font-text'}})
+ chooseDropdownOption(screen.getByLabelText('已有文字层'), 'unknown-font-text')
  expect(screen.getByText('预览文字替换')).toBeDisabled()
  expect(document.fonts.check).not.toHaveBeenCalled()
  fireEvent.click(screen.getByLabelText('我确认此字体未验证且可能回退为系统字体'))
  await act(async()=>fireEvent.click(screen.getByText('预览文字替换')))
  expect(screen.getByText('确认替换')).toBeEnabled()
- fireEvent.change(screen.getByLabelText('替代字体'),{target:{value:'serif'}})
+ chooseDropdownOption(screen.getByLabelText('替代字体'), 'serif')
  expect(screen.getByText('确认替换')).toBeDisabled()
- fireEvent.change(screen.getByLabelText('替代字体'),{target:{value:'DefinitelyNotInstalledOCRFamily'}})
+ chooseDropdownOption(screen.getByLabelText('替代字体'), 'DefinitelyNotInstalledOCRFamily')
  expect(screen.getByLabelText('我确认此字体未验证且可能回退为系统字体')).not.toBeChecked()
  expect(screen.getByText('预览文字替换')).toBeDisabled()
  fireEvent.click(screen.getByLabelText('我确认此字体未验证且可能回退为系统字体'))
  fireEvent.click(screen.getByText('取消'));fireEvent.click(screen.getByText('识字与文字替换'))
- fireEvent.change(screen.getByLabelText('已有文字层'),{target:{value:'unknown-font-text'}})
+ chooseDropdownOption(screen.getByLabelText('已有文字层'), 'unknown-font-text')
  expect(screen.getByText('预览文字替换')).toBeDisabled()
 })
 it('requires explicit unverified substitution acknowledgement for OCR preset even when fonts.check succeeds',async()=>{
  setup();Object.defineProperty(document,'fonts',{configurable:true,value:{check:vi.fn(()=>true)}})
  await act(async()=>fireEvent.click(screen.getByText('识别当前图层')))
  fireEvent.click(screen.getByText(/99 · a/));fireEvent.click(screen.getByLabelText('我已核对低置信度文字和位置'))
- fireEvent.change(screen.getByLabelText('替代字体'),{target:{value:'Noto Sans SC'}})
+ chooseDropdownOption(screen.getByLabelText('替代字体'), 'Noto Sans SC')
  expect(screen.getByText('预览文字修补')).toBeDisabled()
  expect(document.fonts.check).not.toHaveBeenCalled()
  fireEvent.click(screen.getByLabelText('我确认此字体未验证且可能回退为系统字体'))
@@ -50,7 +51,7 @@ it('requires explicit unverified substitution acknowledgement for OCR preset eve
  expect(screen.getByText('确认替换')).toBeDisabled()
  expect(screen.getByLabelText('我确认此字体未验证且可能回退为系统字体')).not.toBeChecked()
  fireEvent.click(screen.getByLabelText('我确认此字体未验证且可能回退为系统字体'))
- fireEvent.change(screen.getByLabelText('替代字体'),{target:{value:'Inter'}})
+ chooseDropdownOption(screen.getByLabelText('替代字体'), 'Inter')
  expect(screen.getByText('确认替换')).toBeDisabled()
  expect(screen.getByLabelText('我确认此字体未验证且可能回退为系统字体')).not.toBeChecked()
  expect(screen.getByText('预览文字修补')).toBeDisabled()
