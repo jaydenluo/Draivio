@@ -5,13 +5,27 @@ on:
     tags:
       - 'v*'
   workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing desktop release tag to build
+        required: true
+        type: string
 
 permissions:
   contents: write
 
+concurrency:
+  group: desktop-release-${{ inputs.tag || github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  DRAIVIO_RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
   image-worker:
     uses: ./.github/workflows/image-worker.yml
+    with:
+      source-ref: refs/tags/${{ inputs.tag || github.ref_name }}
 
   macos:
     needs: image-worker
@@ -19,6 +33,8 @@ jobs:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.DRAIVIO_RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -46,8 +62,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: .
-          tagName: ${{ github.ref_name }}
-          releaseName: Draivio ${{ github.ref_name }}
+          tagName: ${{ env.DRAIVIO_RELEASE_TAG }}
+          releaseName: Draivio ${{ env.DRAIVIO_RELEASE_TAG }}
           releaseBody: See the assets below for the macOS and Windows installers.
           releaseDraft: true
           updaterJsonPreferNsis: true
@@ -60,6 +76,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: refs/tags/${{ env.DRAIVIO_RELEASE_TAG }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -85,8 +103,8 @@ jobs:
           TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
         with:
           projectPath: .
-          tagName: ${{ github.ref_name }}
-          releaseName: Draivio ${{ github.ref_name }}
+          tagName: ${{ env.DRAIVIO_RELEASE_TAG }}
+          releaseName: Draivio ${{ env.DRAIVIO_RELEASE_TAG }}
           releaseBody: See the assets below for the macOS and Windows installers.
           releaseDraft: true
           updaterJsonPreferNsis: true

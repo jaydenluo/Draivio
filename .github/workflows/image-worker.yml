@@ -2,6 +2,10 @@ name: Build native image runtime
 
 on:
   workflow_call:
+    inputs:
+      source-ref:
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -22,13 +26,24 @@ jobs:
     runs-on: ${{ matrix.runner }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source-ref || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Install macOS build tools
+        if: runner.os == 'macOS'
+        run: python3 -m pip install 'meson==1.12.1'
+      - name: Install macOS image dependencies
+        if: runner.os == 'macOS'
+        timeout-minutes: 20
+        env:
+          HOMEBREW_NO_AUTO_UPDATE: '1'
+          HOMEBREW_NO_INSTALL_UPGRADE: '1'
+        run: brew install glib expat libpng jpeg-turbo libtiff little-cms2 libexif zlib
       - name: Build macOS runtime
         if: runner.os == 'macOS'
         run: |
-          brew install meson ninja pkgconf glib expat libpng jpeg-turbo libtiff little-cms2 libexif zlib
           python3 src-tauri/image-worker/package-macos.py native-runtime
           python3 src-tauri/image-worker/verify-runtime.py native-runtime
           tar -czf "${{ matrix.target }}.tar.gz" -C native-runtime .
