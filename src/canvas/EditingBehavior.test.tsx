@@ -66,3 +66,23 @@ test('solo, undo and redo still allow restoring the original visibility',()=>{
   const redone=editorReducer(editorReducer(isolated,{type:'undo'}),{type:'redo'})
   expect(editorReducer(redone,solo).layers).toEqual(state.layers)
 })
+
+test('undo and redo honor a reduced history limit without losing the next redo',()=>{
+  const original=localStorage.getItem('draivio.historyLimit')
+  try {
+    localStorage.setItem('draivio.historyLimit','10')
+    let state=initialEditorState
+    for (const opacity of [90,80,70,60]) state=editorReducer(state,{type:'set-layer-opacity',id:'art',opacity})
+    localStorage.setItem('draivio.historyLimit','2')
+    for(let i=0;i<3;i++) state=editorReducer(state,{type:'undo'})
+    expect(state.redoStack).toHaveLength(2)
+    state=editorReducer(state,{type:'redo'})
+    expect(state.layers[0].opacity).toBe(80)
+    state=editorReducer(state,{type:'redo'})
+    expect(state.layers[0].opacity).toBe(70)
+    expect(state.undoStack).toHaveLength(2)
+  } finally {
+    if(original===null)localStorage.removeItem('draivio.historyLimit')
+    else localStorage.setItem('draivio.historyLimit',original)
+  }
+})

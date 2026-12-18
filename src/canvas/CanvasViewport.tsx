@@ -9,7 +9,7 @@ import { toolCursor, isRoundBrush } from './toolCursor'
 import { toolHint, toolUnavailableReason } from '../tools/toolHelp'
 import { CanvasSelectionMenu } from './CanvasSelectionMenu'
 import { clipboardEventContent, clipboardImageAction, readCanvasClipboard, writeCanvasClipboardPng } from './canvasClipboard'
-import { cropForMask, cropPixels } from '../ai/maskedEdit/pixels'
+import { cropPixels } from '../ai/maskedEdit/pixels'
 import { decodePixels } from '../ai/maskedEdit/workflow'
 import { matchesShortcut, isShortcutTextTarget } from '../commands/shortcuts'
 import { DELETE_SELECTION_EVENT } from '../commands/editorCommands'
@@ -54,10 +54,10 @@ import { contiguousMagicSelection, eraseFloodPixels, maskToSelection, sampleCanv
 import { rasterWorkArea } from './rasterWorkArea'
 import { paintBrushStroke } from './rasterBrush'
 import { rasterizeSelectionMask } from './selectionRaster'
-import { clearSelectedPixels, deleteSelectionUnavailable, shiftSelectedPixels, type splitSelectedPixels, type FloatingSelection, type RasterBounds } from './selectionPixelMove'
+import { paintedBounds, layerPaintStrokes, visiblePixelBounds, clearSelectedPixels, deleteSelectionUnavailable, shiftSelectedPixels, type splitSelectedPixels, type FloatingSelection, type RasterBounds } from './selectionPixelMove'
 import { prepareSelectedPixels } from './selectionPixelMoveAsync'
 import { PerspectiveOverlay, type PerspectiveQuad } from './PerspectiveOverlay'
-import { fitViewportZoom, MAX_CANVAS_ZOOM, MIN_CANVAS_ZOOM } from './viewportFit'
+import { fitCanvasArea, MAX_CANVAS_ZOOM, MIN_CANVAS_ZOOM } from './viewportFit'
 import { healPixels, patchPixels, repairDeltaPixels, repairCoveragePath, resolveSampleScope, type SampleScope } from '../retouch/cloneHeal'
 import { useDocumentWorkspace } from '../document/DocumentWorkspaceProvider'
 import { applySubjectAlpha, removeBackground, resizePixels, type CanvasEnhancement } from '../imaging/enhancement'
@@ -86,11 +86,19 @@ const fullRect = { x: 0, y: 0, width: 100, height: 100 }
 const defaultTransform = (): TransformDraft => ({ kind: 'transform', rect: { ...fullRect }, rotation: 0, flipX: false, flipY: false })
 const fullQuad: PerspectiveQuad = [{ x: 0, y: 0 }, { x: 100, y: 0 }, { x: 100, y: 100 }, { x: 0, y: 100 }]
 const inputTarget = (target: EventTarget | null) => target instanceof Element && !!target.closest('input,textarea,select,[role="combobox"],[role="listbox"],[contenteditable="true"],[role="textbox"]')
+type SelectionCopy = { source: string; bounds: RasterBounds }
 type PixelDrag = {
   layerId: string
   documentId: string
   basis: ReturnType<typeof useEditor>['state']
   controller: AbortController
+  delta: Point
+} & (MoveDrag | {
+  copy: Promise<SelectionCopy | Error>
+  snapshot?: SelectionCopy
+})
+type MoveDrag = {
+  bakedPaint?: boolean
   parts: Promise<ReturnType<typeof splitSelectedPixels> | Error>
   preview?: Pick<FloatingSelection, 'remaining' | 'lifted'>
   liftedBounds?: RasterBounds
@@ -99,7 +107,6 @@ type PixelDrag = {
   originalBounds?: RasterBounds
   origin: FloatingSelection['origin']
   offset: Point
-  delta: Point
 }
 type Gesture = { pointerId: number; start: Point; client: Point; previous: Selection | null; selection?: Selection; selectionBorderDrag?: boolean; selectionModifiers?: { shiftKey: boolean; altKey: boolean }; stroke?: BrushStroke; shape?: CanvasShape; offset: Point; pan?: boolean; transform?: TransformDraft; layerId?: string; pixelDrag?: PixelDrag; duplicate?: boolean; moveTargets?: MoveTarget[]; moveBounds?: typeof fullRect; snapIndex?: SnapIndex; snapHits?: SnapHits; pathIndex?: number; points: Point[]; rotation: number }
 type ViewportPan = { pointerId: number; client: Point; offset: Point }
@@ -213,6 +220,7 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
   const moveTargets = state.selectedCanvasTargets ?? []
   const setMoveTargets = (targets:MoveTarget[]) => dispatch({type:'select-canvas-targets',targets})
   const [movePreview, setMovePreview] = useState<{ targets: MoveTarget[]; delta: Point } | null>(null)
+  const [copyPreview, setCopyPreview] = useState<SelectionCopy>()
   const [pixelMovePreview, setPixelMovePreview] = useState<CanvasSceneProps['pixelMovePreview']>()
   const splitCache = useRef<{ floating: FloatingSelection; parts: ReturnType<typeof splitSelectedPixels> } | undefined>(undefined)
   useEffect(() => {
@@ -325,16 +333,26 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     const canvas = artboardRef.current?.closest('.canvas-area') as HTMLElement | null
     if (!canvas?.clientWidth || !canvas.clientHeight) return
     const visible = current.cropRect ?? fullRect
-    const fitted = fitViewportZoom({
+    const viewport = canvas.getBoundingClientRect()
+    const composer = canvas.querySelector<HTMLElement>('.ai-composer[data-placement="floating"]')?.getBoundingClientRect()
+    const controls = canvas.querySelector<HTMLElement>('.zoom-control')?.getBoundingClientRect()
+    const ruler = canvas.querySelector<HTMLElement>('.ruler-corner')
+    const fitted = fitCanvasArea({
       documentWidth: current.documentWidth * visible.width / 100,
       documentHeight: current.documentHeight * visible.height / 100,
       canvasWidth: canvas.clientWidth,
       canvasHeight: canvas.clientHeight,
-    })
+    }, {
+      left: ruler?.offsetWidth ?? 0, top: ruler?.offsetHeight ?? 0, right: canvas.clientWidth,
+      bottom: controls?.height && controls.top > viewport.top ? controls.top - viewport.top : canvas.clientHeight,
+    }, composer?.height && viewport.height ? {
+      left: composer.left - viewport.left, right: composer.right - viewport.left,
+      top: composer.top - viewport.top, bottom: composer.bottom - viewport.top,
+    } : undefined)
     autoFit.current = true
-    autoFitZoom.current = fitted
-    dispatch({ type: 'set-zoom', zoom: fitted })
-    dispatch({ type: 'set-canvas-offset', x: 0, y: 0 })
+    autoFitZoom.current = fitted.zoom
+    dispatch({ type: 'set-zoom', zoom: fitted.zoom })
+    dispatch({ type: 'set-canvas-offset', x: fitted.x, y: fitted.y })
     if (explicit) dispatch({ type: 'set-canvas-rotation', rotation: 0 })
   }, [dispatch])
   const textLayerStyle = (layerId: string) => {
@@ -500,31 +518,36 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     const isolated = new DOMParser().parseFromString(source, 'image/svg+xml').documentElement as unknown as SVGSVGElement
     const image = await rasterizeSvgPixels(isolated, signal)
     const coverage = rasterizeSelectionMask(area.toSelection(state.selection), image.width, image.height)
-    let hasPixels = false
     for (let index = 0; index < coverage.length; index++) {
       const alpha = index * 4 + 3
       image.data[alpha] *= coverage[index] / 255
-      if (image.data[alpha]) hasPixels = true
     }
-    if (!hasPixels) throw new Error('选区内没有可复制的图层像素')
-    return { image, coverage, rasterBounds: area.bounds }
+    const bounds = visiblePixelBounds(image)
+    return {
+      image: cropPixels(image, bounds),
+      rasterBounds: { ...bounds, x:bounds.x+(area.bounds?.x ?? 0), y:bounds.y+(area.bounds?.y ?? 0) },
+    }
   }
+  const mixedSelection = selectedLayer && (state.canvasTexts.some(t=>t.layerId===selectedLayer.id) ||
+    state.canvasShapes.some(s=>s.layerId===selectedLayer.id))
+  const mixedCutMessage = '当前图层包含可编辑文字或形状。请先分层或栅格化后再剪切。'
   const copySelection = (cut = false) => void perform(async () => {
+    if (cut && mixedSelection) throw new Error(mixedCutMessage)
     const { image, rasterBounds } = await selectionPixels(processingAbort.current?.signal)
     const removal = cut ? await selectionRemoval() : undefined
     return { type: 'import-image', id: freshId(), name: `${selectedLayer?.name} · 选区${cut ? '剪切' : '副本'}`, rasterBounds, source: imageToPng(image), removal, clearSelection: true }
   }, cut ? '已将选区剪切到新图层' : '已将选区复制到新图层')
   const pendingClipboardCopy = useRef<ReturnType<typeof writeCanvasClipboardPng> | null>(null)
   const copySelectionToClipboard = (merged = false, cut = false) => {
+    if (cut && mixedSelection) return notice(mixedCutMessage)
     if (cut && deleteSelectionUnavailable(state, selectedLayer)) return notice(deleteSelectionUnavailable(state, selectedLayer)!)
     let offset = {x:0,y:0}
     if (pendingClipboardCopy.current || processing.current) return
     if (cut && !state.selectionVisible) return notice('请先建立有效选区')
     const write = writeCanvasClipboardPng(async () => {
-      const { image, coverage, rasterBounds } = await selectionPixels(undefined, merged)
-      const crop = cropForMask(coverage, image.width, image.height, 0)
-      offset = { x: crop.x + (rasterBounds?.x ?? 0), y: crop.y + (rasterBounds?.y ?? 0) }
-      return imageToPng(cropPixels(image, crop))
+      const { image, rasterBounds } = await selectionPixels(undefined, merged)
+      offset = { x:rasterBounds.x, y:rasterBounds.y }
+      return imageToPng(image)
     })
     pendingClipboardCopy.current = write
     if (cut) void perform(async () => {
@@ -635,7 +658,7 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
   }
   const cancel = () => {
     setMovePreview(null); setSnapHits({}); processingAbort.current?.abort()
-    setPixelMovePreview(undefined)
+    setCopyPreview(undefined); setPixelMovePreview(undefined)
     const current = gesture.current
     if (current) {
       current.pixelDrag?.controller.abort()
@@ -745,7 +768,7 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     gesture.current?.pixelDrag?.controller.abort()
     setSelectionDragCursor(undefined)
     gesture.current = null; setMovePreview(null); setSnapHits({}); setPreview(null); setStrokePreview(null); setShapePreview(null); setMaskPreview(null)
-    setPixelMovePreview(undefined)
+    setCopyPreview(undefined); setPixelMovePreview(undefined)
     if (state.activeTool !== 'text') { textGesture.current = null; setTextPreview(null); setTextEditingId(null) }
     setTextObjectPreview(null)
   }, [state.activeTool])
@@ -791,12 +814,15 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fitIfNeeded)
     if (canvas) observer?.observe(canvas)
     const fitRequested = () => fitToViewport(true)
+    const composerResized = () => {
+      if (!gesture.current && !viewportPan.current && !textGesture.current) fitIfNeeded()
+    }
+    window.addEventListener('draivio:composer-resized', composerResized)
     fitIfNeeded()
     window.addEventListener('resize', fitIfNeeded)
     window.addEventListener(CANVAS_FIT_EVENT, fitRequested)
-    return () => { cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize', fitIfNeeded); window.removeEventListener(CANVAS_FIT_EVENT, fitRequested) }
-  }, [crop.height, crop.width, fitToViewport, state.documentHeight, state.documentWidth])
-  const lastPaint = useRef<{ layer: string; doc: typeof documentId; point: BrushStroke['points'][number] } | null>(null)
+    return () => { window.removeEventListener('draivio:composer-resized',composerResized); cancelAnimationFrame(frame); observer?.disconnect(); window.removeEventListener('resize', fitIfNeeded); window.removeEventListener(CANVAS_FIT_EVENT, fitRequested) }
+  }, [crop.height, crop.width, fitToViewport, state.documentHeight, state.documentWidth, state.guideSettings.rulersVisible, state.composerPlacement])
   const brushSettings = () => ({ size: option('size', 20) / sourcePixelScale, hardness: state.activeTool === 'pencil' ? 100 : state.activeTool === 'soft-brush' ? 0 : option('hardness', 80), opacity: option('opacity', 100), flow: option('flow', 100), smoothing: state.activeTool === 'pencil' ? 0 : option('smoothing', 15), color: state.brushColor, ...(state.activeTool === 'gradient-brush' ? {endColor: String(state.toolOptions.gradientEndColor ?? state.backgroundColor ?? '#ffffff')} : {}) })
   const refineBrushSelection = (from: Point, to: Point) => {
     const radiusX = refineBrushSize * 50 / state.documentWidth
@@ -955,20 +981,27 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     }
     return undefined
   }
-  const movementDelta = (g: Gesture, event: React.PointerEvent<HTMLElement>): Point => {
+  const constrainedMovement = (g: Gesture, event: React.PointerEvent<HTMLElement>) => {
     const point = workspacePoint(event.clientX, event.clientY)
     const delta = { x: point.x - g.start.x, y: point.y - g.start.y }
     if (event.shiftKey) {
       const x = delta.x * state.documentWidth, y = delta.y * state.documentHeight
       if (Math.min(Math.abs(x), Math.abs(y)) > Math.max(Math.abs(x), Math.abs(y)) * Math.tan(Math.PI / 8)) {
-        setSnapHits({})
         const size = (Math.abs(x) + Math.abs(y)) / 2
-        return { x: Math.sign(x) * size / state.documentWidth, y: Math.sign(y) * size / state.documentHeight }
+        return { axis: 'diagonal', delta: { x: Math.sign(x) * size / state.documentWidth, y: Math.sign(y) * size / state.documentHeight } }
       }
     }
     const axis = event.shiftKey ? Math.abs(delta.x * state.documentWidth) >= Math.abs(delta.y * state.documentHeight) ? 'x' : 'y' : null
     if (axis === 'x') delta.y = 0
     if (axis === 'y') delta.x = 0
+    return { axis, delta }
+  }
+  const movementDelta = (g: Gesture, event: React.PointerEvent<HTMLElement>): Point => {
+    const { axis, delta } = constrainedMovement(g, event)
+    if (axis === 'diagonal') {
+      setSnapHits({})
+      return delta
+    }
     const r = g.moveBounds!
     const proposed = { x: (r.x + delta.x) * state.documentWidth / 100, y: (r.y + delta.y) * state.documentHeight / 100, width: r.width * state.documentWidth / 100, height: r.height * state.documentHeight / 100 }
     const snapped = snapBounds(g.snapIndex!, proposed, { zoomPercent: state.zoom, mode: 'move', altKey: event.altKey, enabled: state.guideSettings.snapEnabled, previous: g.snapHits })
@@ -976,10 +1009,17 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     g.snapHits = snapped.hits; setSnapHits(snapped.hits)
     return { x: delta.x + (axis === 'y' ? 0 : snapped.rect.x - proposed.x) / state.documentWidth * 100, y: delta.y + (axis === 'x' ? 0 : snapped.rect.y - proposed.y) / state.documentHeight * 100 }
   }
+  const translatedCopy = ({ source, bounds }: SelectionCopy, delta: Point) => ({
+    source, bounds: { ...bounds, x: bounds.x + delta.x, y: bounds.y + delta.y },
+  })
   const showPixelMove = (drag: PixelDrag) => {
+    if ('copy' in drag) {
+      setCopyPreview(drag.snapshot && (drag.delta.x || drag.delta.y) ? translatedCopy(drag.snapshot, drag.delta) : undefined)
+      return
+    }
     const x = drag.offset.x + drag.delta.x, y = drag.offset.y + drag.delta.y
     setPixelMovePreview(drag.preview && drag.liftedBounds && (drag.delta.x || drag.delta.y) ? {
-      layerId: drag.layerId, ...drag.preview, bounds: drag.bounds, liftedBounds: drag.liftedBounds,
+      layerId: drag.layerId, bakedPaint:drag.bakedPaint, ...drag.preview, bounds: drag.bounds, liftedBounds: drag.liftedBounds,
       x, y, returnSource: !x && !y ? drag.origin.source : undefined,
     } : undefined)
   }
@@ -999,33 +1039,60 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     }
     return svg
   }
+  // Use only the local raster and paint group. Parent opacity, masks, filters
+  // and transforms stay live and are applied exactly once by CanvasScene.
+  const paintedSurface = (layer: NonNullable<typeof selectedLayer>) => {
+    if (!layerPaintStrokes(state,layer.id).length) return
+    if (mixedSelection) return
+    const raster = Array.from(scene()?.querySelectorAll('[data-layer-raster]') ?? [])
+      .find(node=>node.getAttribute('data-layer-raster')===layer.id)
+    const group = raster?.closest('g[data-layer]')
+    if (!group || group.getAttribute('data-layer')!==layer.id) throw new Error('笔迹尚未就绪，请稍后重试')
+    const bounds = paintedBounds(state,layer)
+    const width = layer.contentWidth ?? state.documentWidth
+    const height = layer.contentHeight ?? state.documentHeight
+    const box = bounds ?? { x:0,y:0,width,height }
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg')
+    svg.setAttribute('viewBox', [box.x,box.y,box.width,box.height].join(' '))
+    const content = group.cloneNode(true) as Element
+    content.querySelectorAll('[data-layer-raster] > [filter]').forEach(item=>item.removeAttribute('filter'))
+    svg.append(content)
+    return {svg,bounds}
+  }
   const selectionRemoval = async () => {
     const layer = selectedLayer
     const problem = deleteSelectionUnavailable(state, layer)
-    if (problem || !layer?.source) throw new Error(problem ?? '请选择像素图层')
+    if (problem || !layer) throw new Error(problem ?? '请选择像素图层')
     const floating = state.floatingSelection
     if (floating?.layerId === layer.id) {
       return { type: 'delete-selection-pixels' as const, id: layer.id, source: floating.remaining }
     }
+    if (mixedSelection && layerPaintStrokes(state,layer.id).length) {
+      throw new Error('当前图层同时包含笔迹和可编辑对象，请先分层或栅格化后再删除选区。')
+    }
+    const paint = paintedSurface(layer)
     const source = layer.source
-      const signal = processingAbort.current?.signal
-      const image = source === 'fixture' ? await rasterizeSvgPixels(rasterSourceSvg(layer), signal) : await decodePixels(source)
-      signal?.throwIfAborted()
-      const region = rasterFrameRect(layer, state.documentWidth, state.documentHeight,
-        source === 'fixture' ? undefined : image.width / image.height)
-      const selection = selectionInLayer(state, state.selection)
-      const width = (layer.contentWidth ?? state.documentWidth) * region.width / 100
-      const height = (layer.contentHeight ?? state.documentHeight) * region.height / 100
-      const pixelRatio = Math.sqrt(image.width / width * image.height / height)
-      const remaining = clearSelectedPixels(image, {
-        ...selection,
-        feather: selection.feather * pixelRatio / sourcePixelScale,
-        path: { type: 'affine', source: selection.path, matrix: [
-          100 / region.width, 0, 0, 100 / region.height,
-          -region.x * 100 / region.width, -region.y * 100 / region.height,
-        ] },
-      })
-      return { type: 'delete-selection-pixels' as const, id: layer.id, source: imageToPng(remaining) }
+    if (!source && !paint) throw new Error('请先将文字或形状与笔迹分层')
+    const signal = processingAbort.current?.signal
+    const image = !paint && source && source !== 'fixture'
+      ? await decodePixels(source)
+      : await rasterizeSvgPixels(paint?.svg ?? rasterSourceSvg(layer), signal)
+    signal?.throwIfAborted()
+    const region = rasterFrameRect(paint ? {...layer,sourceOffset:undefined,rasterBounds:paint.bounds} : layer, state.documentWidth, state.documentHeight,
+      source === 'fixture' ? undefined : image.width / image.height)
+    const selection = selectionInLayer(state, state.selection)
+    const width = (layer.contentWidth ?? state.documentWidth) * region.width / 100
+    const height = (layer.contentHeight ?? state.documentHeight) * region.height / 100
+    const pixelRatio = Math.sqrt(image.width / width * image.height / height)
+    const remaining = clearSelectedPixels(image, {
+      ...selection,
+      feather: selection.feather * pixelRatio / sourcePixelScale,
+      path: { type: 'affine', source: selection.path, matrix: [
+        100 / region.width, 0, 0, 100 / region.height,
+        -region.x * 100 / region.width, -region.y * 100 / region.height,
+      ] },
+    })
+    return { type: 'delete-selection-pixels' as const, id: layer.id, source: imageToPng(remaining), bakedPaint:!!paint, rasterBounds:paint?.bounds }
   }
   const deleteSelection = () => {
     if (busy || gesture.current || refineSelection || fillSession || pendingRepair) return
@@ -1051,7 +1118,7 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
       if ((!x && !y) || !selection || documentId !== drag.documentId || state.layers !== drag.basis.layers ||
           state.selectedLayerId !== drag.layerId || state.selection !== drag.basis.selection || !state.selectionVisible) {
         drag.controller.abort()
-        setPixelMovePreview(undefined)
+        setCopyPreview(undefined); setPixelMovePreview(undefined)
         setPreview(null)
         return
       }
@@ -1060,15 +1127,14 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
         const abort = () => drag.controller.abort()
         signal?.addEventListener('abort', abort, { once: true })
         try {
+          if ('copy' in drag) {
+            const snapshot = await drag.copy
+            if (snapshot instanceof Error) throw snapshot
+            const { source, bounds } = translatedCopy(snapshot, drag.delta)
+            return { type: 'import-image', id: freshId(), name: '选区副本', clearSelection: true, source, rasterBounds: bounds }
+          }
           const parts = await drag.parts
           if (parts instanceof Error) throw parts
-          if (g.duplicate) {
-            const r = selection.rect
-            const { image, rasterBounds } = await selectionPixels(signal)
-            const bounds = rasterBounds ?? { x: 0, y: 0, width: image.width, height: image.height }
-            return { type: 'import-image', id: freshId(), name: '选区副本', clearSelection: true,
-              source: imageToPng(image), rasterBounds: { ...bounds, x: bounds.x + Math.round((r.x - state.selection.rect.x) * state.documentWidth / 100), y: bounds.y + Math.round((r.y - state.selection.rect.y) * state.documentHeight / 100) } }
-          }
           // Move the same lifted pixels from their original cutout on each drag.
           const offset = { x: drag.offset.x + x, y: drag.offset.y + y }
           const original = drag.originalBounds
@@ -1085,11 +1151,11 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
           signal?.throwIfAborted()
           const floatingSelection = { layerId: drag.layerId, origin: drag.origin, originalBounds: original, ...preview, extent: parts.extent, offset }
           splitCache.current = { floating: floatingSelection, parts }
-          return { type: 'move-selection-pixels', id: drag.layerId, selection, rasterBounds, source, floatingSelection }
+          return { type: 'move-selection-pixels', id: drag.layerId, selection, rasterBounds, source, floatingSelection, bakedPaint:drag.bakedPaint }
         } finally {
           signal?.removeEventListener('abort', abort)
         }
-      }).finally(() => { setPixelMovePreview(undefined); setPreview(null) })
+      }).finally(() => { setCopyPreview(undefined); setPixelMovePreview(undefined); setPreview(null) })
       return
     }
   }
@@ -1098,16 +1164,37 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     if (!layer || state.rasterPreviewOnly || effectiveLayerState(state.layers, layer.id).locked || !effectiveLayerState(state.layers, layer.id).visible) {
       return notice('请选择可见且未锁定的像素图层')
     }
-    if (!layer.source || layer.children || layer.smartObject || layer.highPrecision || layer.rawSource || layer.rasterRef || layer.documentSpace) {
-      return notice('当前图层需要转换为普通像素图层后才能移动选区内容')
+    const problem = deleteSelectionUnavailable(state,layer)
+    if (problem) return notice(problem)
+    if (event?.altKey) {
+      // Read the unmodified scene once. The preview and final layer use the same document-space pixels.
+      const controller = new AbortController()
+      const copy = selectionPixels(controller.signal).then(async ({ image, rasterBounds }) => {
+        controller.signal.throwIfAborted()
+        return { source: await encodeMovePng(image), bounds: rasterBounds }
+      }).catch(error => error instanceof Error ? error : new Error('无法复制选区像素'))
+      const drag: PixelDrag = { layerId: layer.id, documentId, basis: state, controller, delta: { x: 0, y: 0 }, copy }
+      gesture.current = { pointerId: event.pointerId, start, client: { x: event.clientX, y: event.clientY },
+        previous: state.selection, offset: state.canvasOffset, points: [], rotation: state.canvasRotation, pixelDrag: drag }
+      artboardRef.current?.setPointerCapture?.(event.pointerId)
+      void copy.then(snapshot => {
+        if (gesture.current?.pixelDrag !== drag || snapshot instanceof Error) return
+        drag.snapshot = snapshot
+        showPixelMove(drag)
+      })
+      return
     }
+    let paint: ReturnType<typeof paintedSurface>
+    try { paint = paintedSurface(layer) }
+    catch (error) { return notice(error instanceof Error ? error.message : '笔迹尚未就绪') }
+    if (!layer.source && !paint) return notice('请先将文字或形状与笔迹分层')
     const floating = state.floatingSelection?.layerId === layer.id ? state.floatingSelection : undefined
     const width = layer.contentWidth ?? state.documentWidth
     const height = layer.contentHeight ?? state.documentHeight
-    const originalBounds = floating ? floating.originalBounds : layer.rasterBounds
+    const originalBounds = floating ? floating.originalBounds : paint ? paint.bounds : layer.rasterBounds
     const bounds = originalBounds ?? { x: 0, y: 0, width, height }
     const selection = selectionInLayer(state, state.selection)
-    const offset = layer.sourceOffset ?? { x: 0, y: 0 }
+    const offset = (paint ? undefined : layer.sourceOffset) ?? { x: 0, y: 0 }
     const sourceSelection: Selection = {
       ...selection,
       feather: selection.feather / sourcePixelScale,
@@ -1119,7 +1206,12 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     }
     const controller = new AbortController()
     const parts = async () => {
-      if (!floating) return prepareSelectedPixels(await rasterizeSvgPixels(rasterSourceSvg(layer), controller.signal), sourceSelection, controller.signal)
+      if (!floating) {
+        const image = await rasterizeSvgPixels(paint?.svg ?? rasterSourceSvg(layer), controller.signal)
+        if (paint) drag.origin.source = await encodeMovePng(image)
+        controller.signal.throwIfAborted()
+        return prepareSelectedPixels(image,sourceSelection,controller.signal)
+      }
       if (splitCache.current?.floating === floating) return splitCache.current.parts
       const [remaining, lifted] = await Promise.all([decodePixels(floating.remaining), decodePixels(floating.lifted)])
       controller.signal.throwIfAborted()
@@ -1127,10 +1219,10 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     }
     const liftedBounds = ({ left, top, right, bottom }: FloatingSelection['extent']) =>
       ({ x: bounds.x + left, y: bounds.y + top, width: right - left, height: bottom - top })
-    const drag: PixelDrag = {
+    const drag: PixelDrag & MoveDrag = {
       layerId: layer.id, documentId, basis: state, controller, delta: { x: 0, y: 0 },
       bounds, originalBounds, offset: floating?.offset ?? { x: 0, y: 0 },
-      origin: floating?.origin ?? { source: layer.source, selection: state.selection },
+      bakedPaint: !!paint, origin: floating?.origin ?? { source: layer.source ?? '', selection: state.selection },
       liftedBounds: floating && liftedBounds(floating.extent),
       preview: floating && { remaining: floating.remaining, lifted: floating.lifted },
       parts: parts().catch(error => error instanceof Error ? error : new Error('无法读取选区像素')),
@@ -1143,7 +1235,7 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     }
     if (!event) return
     gesture.current = { pointerId: event.pointerId, start, client: { x: event.clientX, y: event.clientY },
-      previous: state.selection, offset: state.canvasOffset, points: [], rotation: state.canvasRotation, pixelDrag: drag, duplicate: event.altKey }
+      previous: state.selection, offset: state.canvasOffset, points: [], rotation: state.canvasRotation, pixelDrag: drag }
     artboardRef.current?.setPointerCapture?.(event.pointerId)
     void drag.parts.then(async parts => {
       if (gesture.current?.pixelDrag !== drag || parts instanceof Error || drag.preview) return
@@ -1223,8 +1315,17 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     }
     if (g.pixelDrag && g.previous) {
       const drag = g.pixelDrag
-      const point = workspacePoint(event.clientX, event.clientY)
-      const selection = moveSelection(g.previous, point.x - g.start.x, point.y - g.start.y)
+      const { delta } = constrainedMovement(g, event)
+      const selection = moveSelection(g.previous, delta.x, delta.y)
+      if ('copy' in drag) {
+        const x = Math.round((selection.rect.x - g.previous.rect.x) * state.documentWidth / 100)
+        const y = Math.round((selection.rect.y - g.previous.rect.y) * state.documentHeight / 100)
+        drag.delta = { x, y }
+        g.selection = moveSelection(g.previous, x * 100 / state.documentWidth, y * 100 / state.documentHeight)
+        setPreview(x || y ? g.selection : null)
+        showPixelMove(drag)
+        return
+      }
       const origin = localPoint(g.previous.rect), destination = localPoint(selection.rect)
       drag.delta = {
         x: Math.round((destination.x - origin.x) * (selectedLayer?.contentWidth ?? state.documentWidth) / 100),
@@ -1239,7 +1340,7 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
       const screenDistance = Math.hypot(correction.x, correction.y) * scale
       const threshold = SNAP_THRESHOLD_PX + (g.snapHits ? SNAP_HYSTERESIS_PX : 0)
       if (state.guideSettings.snapEnabled && !event.altKey && (drag.offset.x || drag.offset.y) &&
-          (point.x !== g.start.x || point.y !== g.start.y) && screenDistance <= threshold) {
+          (delta.x || delta.y) && screenDistance <= threshold) {
         drag.delta = { x: -drag.offset.x, y: -drag.offset.y }
         const marker = { source: 'object' as const, targetId: 'selection-origin', anchor: 'start' as const }
         g.snapHits = {
@@ -1484,8 +1585,8 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     if (state.activeToolGroup === 'selection') g.selectionModifiers = { shiftKey: event.shiftKey, altKey: event.altKey }
     if (state.activeToolGroup === 'brush' || ['eraser', 'mask', 'mask-quick', 'healing', 'remove-object', 'clone-stamp', 'patch', 'dodge', 'burn'].includes(tool)) {
       g.stroke = createBrushStroke(freshId(), tool === 'eraser' ? 'erase' : tool === 'mask' || tool === 'mask-quick' || tool === 'healing' ? 'mask' : 'paint', state.selectedLayerId, { ...point, ...pointerInput(event) }, { ...brushSettings(), ...(['healing', 'remove-object', 'patch', 'clone-stamp', 'smudge', 'dodge', 'burn'].includes(tool) ? { size: option('size', 20) } : {}), ...(['dodge', 'burn'].includes(tool) ? { smoothing: 0 } : {}) })
-      const last = lastPaint.current
-      if (event.shiftKey && last?.layer === state.selectedLayerId && last.doc === documentId && ['brush','pencil','soft-brush','eraser'].includes(tool)) g.stroke.points.unshift(last.point)
+      const last = state.brushAnchor
+      if (event.shiftKey && last?.layerId === state.selectedLayerId && last.mode === g.stroke.mode && ['brush','pencil','soft-brush','eraser'].includes(tool)) g.stroke.points.unshift(last.point)
       if (state.selectionVisible && ['brush', 'gradient-brush', 'pencil', 'soft-brush', 'brush-line', 'eraser'].includes(tool)) {
         g.stroke.selection = { ...selectionInLayer(state, state.selection), feather: state.selection.feather / sourcePixelScale }
       }
@@ -1652,10 +1753,10 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
           const mappedStroke = { ...stroke, points: stroke.points.map(point => ({ ...point, ...area.toPoint(point) })) }
           const painted = paintBrushStroke(image, mappedStroke, mask)
           if (!painted.data.some((value, index) => value !== image.data[index])) throw new Error('笔触未改变像素，请检查选区和笔触位置')
-          return { type: 'paint-layer', id: state.selectedLayerId, rasterBounds: area.bounds, source: imageToPng(painted) }
+          const brushAnchor = { layerId: stroke.layerId, mode: stroke.mode, point: stroke.points[stroke.points.length - 1] }
+          return { type: 'paint-layer', id: state.selectedLayerId, rasterBounds: area.bounds, source: imageToPng(painted), brushAnchor }
         }, tool === 'eraser' ? '已擦除当前图层像素，可撤销' : '已绘制到当前图层像素，可撤销')
       } else dispatch({ type: 'commit-brush-stroke', stroke: g.stroke })
-      if (g.stroke && ['brush','pencil','soft-brush','eraser'].includes(tool)) lastPaint.current = { layer: state.selectedLayerId, doc: documentId, point: g.stroke.points[g.stroke.points.length - 1] }
       setStrokePreview(null); setMaskPreview(null)
     }
     if (tool === 'mask-gradient') { dispatch({ type: 'commit-mask', mask: { strokes: [], inverted: false, applied: false, gradient: { from: g.start, to: localPoint(workspacePoint(event.clientX, event.clientY)) } } }); setMaskPreview(null) }
@@ -1800,7 +1901,7 @@ export function CanvasViewport({ enhancementRequest, onEnhancementFinished, refi
     <div ref={artboardRef} className="artboard" data-active-tool={state.activeTool} style={{ width: state.documentWidth * crop.width / 100, maxWidth: 'none', flexShrink: 0, aspectRatio: `${state.documentWidth * crop.width}/${state.documentHeight * crop.height}`, transform: `translate(${state.canvasOffset.x}px,${state.canvasOffset.y}px) scale(${state.zoom / 100}) rotate(${state.canvasRotation}deg)` }} onPointerDown={down} onPointerMove={moveToolPointer} onPointerUp={up} onPointerCancel={cancel} onDoubleClick={closeDrawingPath}>
       <div className="canvas-crop-window"><div className="canvas-document" style={{ width: `${10000 / crop.width}%`, height: `${10000 / crop.height}%`, left: `${-crop.x / crop.width * 100}%`, top: `${-crop.y / crop.height * 100}%` }}>
         {filterPreview ? <div hidden><CanvasSceneView state={state} serializationOnly /></div> : null}
-        <CanvasSceneView pixelMovePreview={pixelMovePreview} renderStatusTarget={canvasMenuAnchor} filterPreview={!!filterPreview} curveDraftBase={curveDraft ? { layerId: curveDraft.layerId, adjustments: { ...neutralAdjustments, ...state.layers.find(layer=>layer.id === curveDraft.layerId)?.adjustments } } : undefined} state={filterSceneState} strokePreview={strokePreview} shapePreview={shapePreview} maskPreview={maskPreview} editingTextId={textEditingId} textObjectPreview={textObjectPreview} transformPreview={movingLayerId ? { layerId: movingLayerId, draft: sceneState.layers.find(l => l.id === movingLayerId)!.transform ?? defaultTransform() } : transform?.kind === 'transform' ? { layerId: state.selectedLayerId, draft: transform } : null} />
+        <CanvasSceneView copyPreview={copyPreview} pixelMovePreview={pixelMovePreview} renderStatusTarget={canvasMenuAnchor} filterPreview={!!filterPreview} curveDraftBase={curveDraft ? { layerId: curveDraft.layerId, adjustments: { ...neutralAdjustments, ...state.layers.find(layer=>layer.id === curveDraft.layerId)?.adjustments } } : undefined} state={filterSceneState} strokePreview={strokePreview} shapePreview={shapePreview} maskPreview={maskPreview} editingTextId={textEditingId} textObjectPreview={textObjectPreview} transformPreview={movingLayerId ? { layerId: movingLayerId, draft: sceneState.layers.find(l => l.id === movingLayerId)!.transform ?? defaultTransform() } : transform?.kind === 'transform' ? { layerId: state.selectedLayerId, draft: transform } : null} />
         <GenerationCanvasProgress zoom={state.zoom} />
         <div className="artboard-label-overlay" data-artboard-overlay="true" data-editor-overlay="true" style={{position:'absolute',inset:0,border:'1px dashed #7c8cff',pointerEvents:'none'}}><span style={{position:'absolute',left:8,bottom:'100%',color:'#7c8cff',fontSize:12,whiteSpace:'nowrap'}}>{state.artboards.find(board => board.id === state.activeArtboardId)?.name ?? '画板'} · {state.documentWidth}×{state.documentHeight}</span></div>
         {refineSelection && refinePreviewMode && !refinePreviewAlpha ? <SelectionRefinePreview selection={refineSelection} mode={refinePreviewMode} /> : null}

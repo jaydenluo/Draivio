@@ -66,6 +66,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible { outline:2px 
 .tool-options-heading { display:flex; align-items:center; gap:3px; flex:none; }
 .tool-options-name { color:var(--text); font-size:12px; font-weight:600; white-space:nowrap; }
 .tool-options-controls { display:flex; align-items:center; gap:12px; min-width:0; overflow:auto; scrollbar-width:none; }
+.tool-options-controls[data-more-right] { mask-image:linear-gradient(to left,transparent,#000 25px); }
+.tool-options-controls[data-more-left] { mask-image:linear-gradient(to right,transparent,#000 25px); }
+.tool-options-controls[data-more-left][data-more-right] { mask-image:linear-gradient(to right,transparent,#000 25px,#000 calc(100% - 25px),transparent); }
 .tool-options-controls::-webkit-scrollbar { display:none; width:0; height:0; }
 .tool-options-status { color:var(--muted); font-size:11px; white-space:nowrap; }
 .tool-option-field { display:flex; align-items:center; gap:6px; flex:0 0 auto; margin:0; color:var(--muted); font-size:11px; white-space:nowrap; }
@@ -638,4 +641,4 @@ textarea:focus,input:not([type=range]):not([type=checkbox]):not([type=radio]):no
 .tool-help-window p { margin:12px 15px; color:var(--muted); line-height:1.7; font-size:12px; }
 .tool-help-window p:first-of-type { color:var(--text); }
 .brush-cursor-ring { display:none; position:fixed; pointer-events:none; z-index:199; border:1px solid #fff; border-radius:50%; box-shadow:0 0 0 1px #202027; transform:translate(-50%,-50%); }
-.canvas-hint { max-width:calc(100% - 210px); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }
+.canvas-hint { max-width:max(0px,calc(100% - 385px)); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; pointer-events:none; }

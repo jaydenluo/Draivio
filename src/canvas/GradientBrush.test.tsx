@@ -69,3 +69,23 @@ it('maps gradient brush gestures into transformed layer coordinates',()=>{
  expect(latest.brushStrokes.at(-1)?.points[0]).toMatchObject({x:40,y:40})
  expect(latest.brushStrokes.at(-1)?.points.at(-1)?.x).toBeCloseTo(80)
 })
+
+it('uses the last committed brush point after undo and does not extend a brush stroke with the eraser', () => {
+  render(<EditorProvider><AppShell/><Probe/></EditorProvider>)
+  const board = document.querySelector('.artboard')!
+  vi.spyOn(board, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 500, 625))
+  const dab = (clientX: number, shiftKey = false) => {
+    const pointer = { pointerId: 12, clientX, clientY: 250, shiftKey, button: 0 }
+    fireEvent.pointerDown(board, { ...pointer, buttons: 1 })
+    fireEvent.pointerUp(board, pointer)
+  }
+  fireEvent.keyDown(window, { key: 'b' })
+  dab(100)
+  dab(350)
+  fireEvent.click(screen.getByText('撤销渐变笔迹'))
+  dab(200, true)
+  expect(latest.brushStrokes.at(-1)?.points.map(point => point.x)).toEqual([20, 40])
+  fireEvent.keyDown(window, { key: 'e' })
+  dab(300, true)
+  expect(latest.brushStrokes.at(-1)?.points.map(point => point.x)).toEqual([60])
+})

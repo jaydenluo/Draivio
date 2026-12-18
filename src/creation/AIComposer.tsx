@@ -406,10 +406,14 @@ export function AIComposer({ generateOnCanvas = false }: { generateOnCanvas?: bo
     window.addEventListener(EDIT_SELECTION_EVENT,editSelection)
     return () => window.removeEventListener(EDIT_SELECTION_EVENT,editSelection)
   }, [abandon,dispatch,setEditTarget])
+  const toggleComposer = (minimized: boolean) => {
+    dispatch({ type: 'set-composer-minimized', minimized })
+    window.dispatchEvent(new Event('draivio:composer-resized'))
+  }
   const minimize = () => {
     if (active.current) abandon()
     setOpenParameter(null)
-    dispatch({ type: 'set-composer-minimized', minimized: true })
+    toggleComposer(true)
   }
   const chooseParameter = (parameter: ComposerParameter, value: string) => {
     dispatch({ type: 'set-composer-parameter', parameter, value })
@@ -445,7 +449,7 @@ export function AIComposer({ generateOnCanvas = false }: { generateOnCanvas?: bo
   const manualToolNames = Object.entries(aiManualToolCoverage).filter(([, tool]) => tool.kind !== 'unsupported').map(([name]) => name).join(',')
 
   if (state.composerMinimized) {
-    const trigger = <button type="button" className="ai-composer-minimized canvas-action-button" aria-label="展开 AI 对话框" title="展开 AI 对话框" onClick={() => dispatch({ type: 'set-composer-minimized', minimized: false })}><ChatIcon /></button>
+    const trigger = <button type="button" className="ai-composer-minimized canvas-action-button" aria-label="展开 AI 对话框" title="展开 AI 对话框" onClick={() => toggleComposer(false)}><ChatIcon /></button>
     const zoomControl = typeof document !== 'undefined' ? document.querySelector<HTMLElement>('.zoom-control') : null
     return zoomControl ? createPortal(trigger, zoomControl) : trigger
   }

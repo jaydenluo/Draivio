@@ -40,7 +40,8 @@ export function stripSoftProofOverlay(source: string): string {
 }
 
 export type CanvasSceneProps = {
-  pixelMovePreview?: { layerId: string; remaining: string; lifted: string; bounds: RasterBounds; liftedBounds: RasterBounds; x: number; y: number; returnSource?: string }
+  copyPreview?: { source: string; bounds: RasterBounds }
+  pixelMovePreview?: { bakedPaint?: boolean; layerId: string; remaining: string; lifted: string; bounds: RasterBounds; liftedBounds: RasterBounds; x: number; y: number; returnSource?: string }
   filterPreview?: boolean
   renderStatusTarget?: { current: HTMLElement | null }
   serializationOnly?: boolean
@@ -184,7 +185,8 @@ function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview,
   const smartSource = layer.smartObject ? state.smartObjectSources?.[layer.smartObject.sourceId] : undefined
   let smartValid = false
   if (smartSource) { try { validateSmartObjectGraph(state.smartObjectSources, smartSource.id); smartValid = true } catch { /* Invalid sources are rejected on import and mutation; never recurse here. */ } }
-  const strokes = layer.smartObject ? [] : [...state.brushStrokes, ...(strokePreview ? [strokePreview] : [])].filter((stroke) => stroke.layerId === layer.id)
+  const bakedPreview = pixelMovePreview?.layerId===layer.id && pixelMovePreview.bakedPaint
+  const strokes = layer.smartObject || bakedPreview ? [] : [...state.brushStrokes, ...(strokePreview ? [strokePreview] : [])].filter((stroke) => stroke.layerId === layer.id)
   const shapes = layer.smartObject ? [] : [...state.canvasShapes, ...(shapePreview ? [shapePreview] : [])].filter((shape) => shape.layerId === layer.id && !shape.hidden)
   const objects = [
     ...shapes.map((shape) => ({ id: shape.id, node: <Shape key={shape.id} shape={shape} width={width} height={height} /> })),
@@ -238,7 +240,7 @@ function SceneLayer({ curveDraftBase, layer, state, strokePreview, shapePreview,
     <image href={move.remaining} {...move.bounds} />
     <image href={move.lifted} {...move.liftedBounds} x={move.liftedBounds.x + move.x} y={move.liftedBounds.y + move.y} />
   </> : base
-  const imageBase = <g data-layer-raster={layer.id} data-source-offset={layer.sourceOffset ? layer.id : undefined} transform={layer.sourceOffset ? `translate(${layer.sourceOffset.x * width / 100} ${layer.sourceOffset.y * height / 100})` : undefined}>{rasterBase}</g>
+  const imageBase = <g data-layer-raster={layer.id} data-source-offset={layer.sourceOffset ? layer.id : undefined} transform={!bakedPreview && layer.sourceOffset ? `translate(${layer.sourceOffset.x * width / 100} ${layer.sourceOffset.y * height / 100})` : undefined}>{rasterBase}</g>
   const order = [...state.sceneOrder, ...(strokePreview ? [strokePreview.id] : []), ...(shapePreview ? [shapePreview.id] : [])]
   const adjustments = layer.adjustments
   const filterId = adjustments && adjustmentPipeline(adjustments) ? `${id}-adjustments` : undefined
@@ -422,6 +424,7 @@ function SceneRenderer(props: CanvasSceneProps & { editorUi: boolean }) {
       <g data-color-preview-source="true" visibility={currentWork?.displayed || proofSource ? 'hidden' : undefined}>{renderChildren()}{shapePreview && !state.layers.some(layer => layer.id === shapePreview.layerId)
         ? <g data-editor-overlay="true"><Shape shape={shapePreview} width={state.documentWidth} height={state.documentHeight} /></g>
         : null}</g>
+      {props.copyPreview && <image data-editor-overlay="true" data-selection-copy="true" pointerEvents="none" href={props.copyPreview.source} {...props.copyPreview.bounds} />}
       {bakedPreview ? <image data-color-preview="true" data-editor-overlay="true" href={bakedPreview} width={state.documentWidth} height={state.documentHeight}
         visibility={currentWork.displayed ? undefined : 'hidden'}
         onLoad={() => setRenderWork(work => work?.token === previewToken ? { ...work, displayed: true } : work)}

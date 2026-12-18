@@ -26,8 +26,33 @@ export function useToolShortcuts() {
   const { state, dispatch } = useEditor()
   const heldSpaceTool = useRef<Tool | null>(null)
   const composing = useRef(false)
+  const keyboardButton = useRef<EventTarget | null>(null)
+
+  // Capture the focus origin. Space itself can turn on :focus-visible for a mouse-clicked button.
+  useEffect(() => {
+    const onFocus = (event: FocusEvent) => {
+      const target = event.target
+      keyboardButton.current = target instanceof Element && target.matches('button:focus-visible, [role="button"]:focus-visible, [role="tab"]:focus-visible') ? target : null
+    }
+    const onPointer = () => { keyboardButton.current = null }
+    window.addEventListener('focusin', onFocus, true)
+    window.addEventListener('pointerdown', onPointer, true)
+    return () => {
+      window.removeEventListener('focusin', onFocus, true)
+      window.removeEventListener('pointerdown', onPointer, true)
+    }
+  }, [])
+
+  // The active shell unmounts on a tab change, before it can receive keyup.
+  useEffect(() => () => {
+    if (heldSpaceTool.current !== null) {
+      dispatch({ type: 'set-temporary-tool', tool: heldSpaceTool.current })
+      heldSpaceTool.current = null
+    }
+  }, [dispatch])
 
   useEffect(() => {
+    if (state.activeTool !== 'pan') heldSpaceTool.current = null
     const restoreTool = () => {
       if (heldSpaceTool.current === null) return
       dispatch({ type: 'set-temporary-tool', tool: heldSpaceTool.current })
@@ -41,6 +66,8 @@ export function useToolShortcuts() {
 
       if (event.defaultPrevented || document.querySelector('.result-stage') || document.querySelector('[role="dialog"][aria-modal="true"]')) return
       if (heldSpaceTool.current !== null && key !== 'escape') return
+      if (event.target instanceof Element && event.target.closest('[role="menu"]')) return
+      if ((key === ' ' || key === 'spacebar') && event.target === keyboardButton.current) return
       if (!event.ctrlKey && !event.metaKey && !event.altKey && ['brush','gradient-brush','pencil','soft-brush','brush-line','eraser','smudge','clone-stamp','healing','mask','dodge','burn'].includes(state.activeTool)) {
         const sign = ['[','{'].includes(key) ? -1 : [']','}'].includes(key) ? 1 : 0
         const size = Number(state.toolOptions.size ?? 20)
@@ -54,7 +81,6 @@ export function useToolShortcuts() {
         }
       }
       if (event.repeat && key !== ' ') return
-      if ((event.target as Element)?.closest?.('[role="menu"]')) return
       if ((state.selectionVisible || state.activeToolGroup === 'selection') &&
           (key === 'delete' || key === 'backspace') && !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey) {
         event.preventDefault()
@@ -95,13 +121,14 @@ export function useToolShortcuts() {
 
     window.addEventListener('keydown', onKeyDown)
     window.addEventListener('keyup', onKeyUp)
-    window.addEventListener('blur', restoreTool)
+    const reset = () => { composing.current = false; restoreTool() }
+    window.addEventListener('blur', reset)
     window.addEventListener('compositionstart', onCompositionStart)
     window.addEventListener('compositionend', onCompositionEnd)
     return () => {
       window.removeEventListener('keydown', onKeyDown)
       window.removeEventListener('keyup', onKeyUp)
-      window.removeEventListener('blur', restoreTool)
+      window.removeEventListener('blur', reset)
       window.removeEventListener('compositionstart', onCompositionStart)
       window.removeEventListener('compositionend', onCompositionEnd)
     }

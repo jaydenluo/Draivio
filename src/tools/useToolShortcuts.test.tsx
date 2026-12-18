@@ -59,6 +59,28 @@ test('Space temporarily activates pan and restores the previous tool', () => {
   expect(activeTool()).toBe('brush')
 })
 
+test('switching tabs while holding Space restores the original document tool', () => {
+  renderShell()
+  fireEvent.keyDown(window, { key: 'b' })
+  fireEvent.keyDown(window, { key: ' ' })
+  expect(activeTool()).toBe('pan')
+  fireEvent.click(screen.getByLabelText('新建文档标签'))
+  fireEvent.keyUp(window, { key: ' ' })
+  expect(activeTool()).toBe('select')
+  fireEvent.click(screen.getByRole('tab', { name: '未命名作品 未保存' }))
+  expect(activeTool()).toBe('brush')
+})
+
+test('window blur resets composition and restores shortcuts', () => {
+  renderShell()
+  fireEvent.compositionStart(window)
+  fireEvent.keyDown(window, { key: 'b' })
+  expect(activeTool()).toBe('select')
+  fireEvent.blur(window)
+  fireEvent.keyDown(window, { key: 'b' })
+  expect(activeTool()).toBe('brush')
+})
+
 test('ignores tool shortcuts while editing text or account fields', () => {
   renderShell()
 

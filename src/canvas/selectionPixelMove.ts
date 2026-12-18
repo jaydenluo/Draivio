@@ -16,15 +16,58 @@ export type FloatingSelection = {
   offset: { x: number; y: number }
 }
 
+export function layerPaintStrokes(state: EditorState, id: string) {
+  return state.brushStrokes.filter(stroke => stroke.layerId === id && stroke.mode !== 'mask')
+}
+
+// Preserve the local pixel coordinate system, including marks beyond the artboard.
+export function paintedBounds(state: EditorState, layer: Layer): RasterBounds | undefined {
+  const width = layer.contentWidth ?? state.documentWidth
+  const height = layer.contentHeight ?? state.documentHeight
+  const original = layer.rasterBounds ?? {x:0,y:0,width,height}
+  const ox = (layer.sourceOffset?.x ?? 0) * width / 100
+  const oy = (layer.sourceOffset?.y ?? 0) * height / 100
+  let left = Math.floor(original.x + ox), top = Math.floor(original.y + oy)
+  let right = Math.ceil(original.x + original.width + ox), bottom = Math.ceil(original.y + original.height + oy)
+  for (const stroke of layerPaintStrokes(state,layer.id)) {
+    if (stroke.mode !== 'paint') continue
+    const radius = stroke.size * (.5 + .6 * (1 - stroke.hardness / 100)) + 2
+    for (const point of stroke.points) {
+      const x = point.x * width / 100, y = point.y * height / 100
+      left = Math.min(left, Math.floor(x-radius))
+      right = Math.max(right, Math.ceil(x+radius))
+      top = Math.min(top, Math.floor(y-radius))
+      bottom = Math.max(bottom, Math.ceil(y+radius))
+    }
+  }
+  return left || top || right !== width || bottom !== height
+    ? { x:left, y:top, width:right-left, height:bottom-top } : undefined
+}
+
 export function deleteSelectionUnavailable(state: EditorState, layer?: Layer): string | undefined {
   if (!state.selectionVisible || state.selection.rect.width <= 0 || state.selection.rect.height <= 0) return '请先建立有效选区'
   if (state.colorModel === 'cmyk' || state.rasterPreviewOnly) return '请使用可编辑的 RGB 像素图层'
   if (!layer || !effectiveLayerState(state.layers, layer.id).visible || effectiveLayerState(state.layers, layer.id).locked) {
     return '请选择可见且未锁定的像素图层'
   }
-  if (!layer.source || layer.children || layer.smartObject || layer.highPrecision || layer.rawSource || layer.rasterRef || layer.documentSpace || layer.kind === 'adjustment') {
+  if ((!layer.source && !layerPaintStrokes(state,layer.id).length) || layer.children || layer.smartObject || layer.highPrecision || layer.rawSource || layer.rasterRef || layer.documentSpace || layer.kind === 'adjustment') {
     return '请先将当前图层转换为普通像素图层'
   }
+}
+
+export function visiblePixelBounds(image: PixelImage): RasterBounds {
+  let left=image.width, top=image.height, right=0, bottom=0
+  for (let y=0; y<image.height; y++) {
+    for (let x=0; x<image.width; x++) {
+      if (!image.data[(y*image.width+x)*4+3]) continue
+      left=Math.min(left,x)
+      right=Math.max(right,x+1)
+      top=Math.min(top,y)
+      bottom=y+1
+    }
+  }
+  if (!right) throw new Error('选区内没有可复制的图层像素')
+  return {x:left,y:top,width:right-left,height:bottom-top}
 }
 
 export function clearSelectedPixels(image: PixelImage, selection: Selection): PixelImage {

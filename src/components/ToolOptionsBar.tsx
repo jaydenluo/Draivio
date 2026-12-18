@@ -60,9 +60,23 @@ export function ToolOptionsBar({ onOpenModelManager, onRunEnhancement, enhanceme
       event.preventDefault()
       event.stopPropagation()
     }
+    const indicateOverflow = () => {
+      controls.toggleAttribute('data-more-left',controls.scrollLeft>1)
+      controls.toggleAttribute('data-more-right',controls.scrollWidth-controls.clientWidth-controls.scrollLeft>1)
+    }
+    controls.scrollLeft=0
+    indicateOverflow()
+    const observer = typeof ResizeObserver==='undefined' ? null : new ResizeObserver(indicateOverflow)
+    observer?.observe(controls)
+    for (const child of controls.children) observer?.observe(child)
+    controls.addEventListener('scroll',indicateOverflow)
     controls.addEventListener('wheel', scrollParameters, { passive: false })
-    return () => controls.removeEventListener('wheel', scrollParameters)
-  }, [])
+    return () => {
+      observer?.disconnect()
+      controls.removeEventListener('scroll',indicateOverflow)
+      controls.removeEventListener('wheel', scrollParameters)
+    }
+  }, [state.activeToolId])
   const [fontAvailability, setFontAvailability] = useState<Record<string, boolean>>(() => detectSystemFonts())
   useEffect(() => {
     if (!document.fonts) return
@@ -124,7 +138,7 @@ export function ToolOptionsBar({ onOpenModelManager, onRunEnhancement, enhanceme
     </>
   } else if (tool?.groupId === 'brush') {
     const brushSizes = [4, 12, 24, 48]
-    controls = <>{numberField(size)}<div className="tool-option-presets" role="group" aria-label="常用画笔大小"><span className="tool-option-presets-label" aria-hidden="true">快选</span><div className="tool-option-presets-buttons">{brushSizes.map((preset, index) => <button key={preset} type="button" title={`画笔大小 ${preset} px`} aria-pressed={options.size === preset} onClick={() => setOption('size', preset)}><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r={2 + index * 1.3} fill="currentColor" /></svg><span>{preset}</span></button>)}</div></div>{[hardness, opacity, flow, smoothing].map(numberField)}{foregroundField}{tool.id === 'gradient-brush' ? gradientEndField : null}{tool.id === 'brush-line' ? <span className="tool-options-status">拖动绘制直线</span> : null}</>
+    controls = <>{numberField(size)}{[hardness, opacity, flow, smoothing].map(numberField)}{foregroundField}<div className="tool-option-presets" role="group" aria-label="常用画笔大小"><span className="tool-option-presets-label" aria-hidden="true">快选</span><div className="tool-option-presets-buttons">{brushSizes.map((preset, index) => <button key={preset} type="button" title={`画笔大小 ${preset} px`} aria-pressed={options.size === preset} onClick={() => setOption('size', preset)}><svg aria-hidden="true" viewBox="0 0 16 16"><circle cx="8" cy="8" r={2 + index * 1.3} fill="currentColor" /></svg><span>{preset}</span></button>)}</div></div>{tool.id === 'gradient-brush' ? gradientEndField : null}{tool.id === 'brush-line' ? <span className="tool-options-status">拖动绘制直线</span> : null}</>
   } else if (tool?.id === 'dodge' || tool?.id === 'burn') {
     controls = <TonalBrushOptions />
   } else if (tool?.groupId === 'erase-heal') {

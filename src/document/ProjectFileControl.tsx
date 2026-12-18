@@ -42,7 +42,7 @@ export function ProjectFileControl({ compact = false }: { compact?: boolean }) {
   const dirty = document && documentIsDirty(document)
   return <div className="project-files">
     {!compact && document ? <label className="project-name"><span className="sr-only">项目名称</span><input aria-label="项目名称" value={document.metadata.name} maxLength={100} onChange={event => dispatchWorkspace({ type: 'rename', id: document.id, name: event.target.value })} /></label> : null}
-    {!compact && document ? <span className={`project-save-state${dirty ? ' is-dirty' : ''}`} aria-label={dirty ? '有未保存修改' : '已保存'}>{busy ? '处理中…' : dirty ? '未保存' : '已保存'}</span> : null}
+    {!compact && document ? <span className={`project-save-state${dirty ? ' is-dirty' : ''}`} aria-label={dirty ? '有未保存修改' : document.savedSignature ? '已保存' : '新文档'}>{busy ? '处理中…' : dirty ? '未保存' : document.savedSignature ? '已保存' : '新文档'}</span> : null}
     <button className={document ? 'top-button quick-action-secondary' : 'top-button empty-workspace-new'} title={`新建 ${formatShortcut(shortcutFor('new'))}`} onClick={() => newDocument()}>{document ? '新建' : '新建文档'}</button>
     <button className={document ? 'top-button quick-action-secondary' : 'top-button'} title={`打开 ${formatShortcut(shortcutFor('open'))}`} disabled={opening} onClick={() => void open()}>{document ? '打开' : '打开项目'}</button>
     {document ? <button className="top-button" title={`保存 ${formatShortcut(shortcutFor('save'))}`} disabled={busy} onClick={() => void saveDocument(document.id)}>保存</button> : null}

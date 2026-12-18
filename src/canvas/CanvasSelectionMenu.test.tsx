@@ -6,6 +6,7 @@ import { Resvg } from '@resvg/resvg-js'
 import * as raster from './rasterTools'
 import { createSelection } from './selectionGeometry'
 import * as tauri from '@tauri-apps/api/core'
+import { encodeProject, decodeProject } from '../document/projectFormat'
 import * as documentIO from './documentIO'
 
 vi.mock('@tauri-apps/api/core', { spy: true })
@@ -18,6 +19,10 @@ let latest: EditorState
 function Probe() {
   const {state,dispatch}=useEditor(); latest=state
   return <>
+    <button onClick={()=>dispatch({type:'commit-brush-stroke',stroke:{
+      id:'paint-selection',layerId:state.selectedLayerId,mode:'paint',points:[{x:30,y:30},{x:110,y:30}],
+      size:12,opacity:100,hardness:100,smoothing:0,flow:100,color:'#ff0000'
+    }})}>画到画板外</button>
     <button onClick={()=>dispatch({type:'commit-selection',selection:createSelection('rectangle',{x:20,y:20,width:30,height:40})})}>准备菜单选区</button>
     <button onClick={()=>dispatch({type:'toggle-layer-lock',id:state.selectedLayerId})}>锁定菜单图层</button>
     <button onClick={()=>dispatch({type:'set-composer-minimized',minimized:true})}>收起菜单AI</button>
@@ -258,6 +263,37 @@ it('discards a pending paste after the document changes', async () => {
   expect(latest.notice).toContain('文档已更改')
 })
 
+it('keeps the source during Alt-drag and saves the previewed copy at its final off-board position', async () => {
+  const rasterize = vi.spyOn(raster, 'rasterizeSvgPixels').mockImplementation(async svg => {
+    const image = new Resvg(raster.serializeSvg(svg).source).render()
+    return { width: image.width, height: image.height, data: new Uint8ClampedArray(image.pixels) }
+  })
+  const source = new Resvg('<svg xmlns="http://www.w3.org/2000/svg" width="150" height="250"><rect width="150" height="250" fill="red"/></svg>').render().asPng()
+  vi.spyOn(raster, 'imageToPng').mockReturnValue(`data:image/png;base64,${source.toString('base64')}`)
+  mount()
+  fireEvent.keyDown(window, { key: 'v' })
+  const before = latest
+  const board = document.querySelector<HTMLElement>('.artboard')!
+  vi.spyOn(board, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 0, 500, 625))
+  const pointer = { pointerId: 7, altKey: true, button: 0, clientY: 200 }
+  fireEvent.pointerDown(board, { ...pointer, clientX: 150 })
+  fireEvent.pointerMove(board, { ...pointer, clientX: 400, buttons: 1 })
+  await waitFor(() => expect(board.querySelector('[data-selection-copy]')).toHaveAttribute('x', '350'))
+  expect(board.querySelectorAll('[data-layer-raster] image')).toHaveLength(0)
+  fireEvent.pointerMove(board, { ...pointer, clientX: 600, clientY: 225, shiftKey: true, buttons: 1 })
+  fireEvent.pointerUp(board, { ...pointer, clientX: 600, clientY: 225, shiftKey: true })
+  await waitFor(() => expect(latest.layers).toHaveLength(before.layers.length + 1))
+  expect(rasterize).toHaveBeenCalledOnce()
+  expect(latest.layers.slice(1)).toEqual(before.layers)
+  expect(latest.layers[0].rasterBounds).toEqual({ x: 550, y: 125, width: 150, height: 250 })
+  expect(board.querySelector('[data-selection-copy]')).toBeNull()
+  const reopened = decodeProject(await encodeProject(latest, { id: 'alt-copy', name: '选区副本' }))
+  expect(reopened.document.layers[0]).toMatchObject({ source: latest.layers[0].source, rasterBounds: latest.layers[0].rasterBounds })
+  fireEvent.click(screen.getByText('撤销菜单操作'))
+  expect(latest.layers).toEqual(before.layers)
+  expect(latest.selectionVisible).toBe(true)
+})
+
 it('copies only selected pixels to a new layer and can undo in one step',async()=>{
   const rasterize=vi.spyOn(raster,'rasterizeSvgPixels').mockImplementation(async svg=>{
     const {source}=raster.serializeSvg(svg)
@@ -271,9 +307,9 @@ it('copies only selected pixels to a new layer and can undo in one step',async()
   await waitFor(()=>expect(latest.layers,latest.notice??'').toHaveLength(before.layers.length+1))
   expect(rasterize).toHaveBeenCalledOnce()
   const {width,height,data}=encode.mock.calls[0][0]
-  expect([width,height]).toEqual([500,625])
-  expect(data[3]).toBe(0)
-  expect(data[(150*width+120)*4+3]).toBeGreaterThan(0)
+  expect([width,height]).toEqual([150,250])
+  expect(latest.layers[0].rasterBounds).toEqual({x:100,y:125,width,height})
+  expect(data[(25*width+20)*4+3]).toBeGreaterThan(0)
   expect(latest.layers[0]).toMatchObject({id:latest.selectedLayerId,source:'data:image/png;base64,copy'})
   expect(latest.layers.slice(1)).toEqual(before.layers)
   expect(latest.undoStack).toHaveLength(before.undoStack.length+1)
@@ -356,4 +392,28 @@ it('keeps selected pixels and history intact when the clipboard rejects a cut',a
   await waitFor(()=>expect(latest.notice).toContain('clipboard unavailable'))
   expect(latest.layers).toBe(before.layers)
   expect(latest.undoStack).toBe(before.undoStack)
+})
+
+it.each([false,true])('clears the painted region and preserves off-board ink, blank=%s',async blank=>{
+  vi.spyOn(raster,'rasterizeSvgPixels').mockImplementation(async svg=>{
+    const image=new Resvg(raster.serializeSvg(svg).source).render()
+    return {width:image.width,height:image.height,data:new Uint8ClampedArray(image.pixels)}
+  })
+  const encode=vi.spyOn(raster,'imageToPng').mockReturnValue('data:image/png;base64,paint')
+  mount()
+  if(blank) fireEvent.click(screen.getByLabelText('新建文档标签'))
+  fireEvent.click(screen.getByText('画到画板外'))
+  fireEvent.click(screen.getByText('准备菜单选区'))
+  const before=latest
+  fireEvent.keyDown(screen.getByLabelText('主画布'),{key:'Delete'})
+  await waitFor(()=>expect(latest.brushStrokes).toHaveLength(0))
+  const image=encode.mock.calls[0][0]
+  const pixel=(fraction:number)=>image.data[(Math.round(before.documentHeight*.3)*image.width+Math.round(before.documentWidth*fraction))*4+3]
+  expect(pixel(.35)).toBe(0)
+  expect(pixel(1.05)).toBe(255)
+  expect(latest.layers[0].rasterBounds?.width).toBe(image.width)
+  expect(latest.sceneOrder).not.toContain('paint-selection')
+  fireEvent.click(screen.getByText('撤销菜单操作'))
+  expect(latest.brushStrokes).toEqual(before.brushStrokes)
+  expect(latest.layers).toEqual(before.layers)
 })

@@ -5,13 +5,13 @@ import { type ProjectMetadata, type ProjectDocument } from './projectFormat'
 import type { ProjectLocation } from './projectStorage'
 
 export const MAX_OPEN_DOCUMENTS = 16
-export type DocumentSession = { id: string; metadata: ProjectMetadata; state: EditorState; location?: ProjectLocation; savedSignature?: string; placeholderSignature?: string; viewInitialized?: boolean; generationCanvas?: GenerationCanvas }
+export type DocumentSession = { blankSignature?: string; id: string; metadata: ProjectMetadata; state: EditorState; location?: ProjectLocation; savedSignature?: string; placeholderSignature?: string; viewInitialized?: boolean; generationCanvas?: GenerationCanvas }
 export type DocumentWorkspace = { documents: DocumentSession[]; activeId: string }
 export type WorkspaceAction =
   | { type: 'edit'; id: string; action: EditorAction }
   | { type: 'open'; document: DocumentSession }
   | { type: 'activate'; id: string }
-  | { type: 'close'; id: string }
+  | { type: 'close'; id: string; onlyIfSaved?: boolean }
   | { type: 'rename'; id: string; name: string }
   | { type: 'saved'; id: string; signature: string; location: ProjectLocation }
   | { type: 'view-initialized'; id: string }
@@ -20,7 +20,7 @@ export type WorkspaceAction =
 export function documentSignature(document: DocumentSession) {
   return JSON.stringify([document.metadata.id, document.metadata.name, savedContentIdentity(document.state)])
 }
-export function documentIsDirty(document: DocumentSession) { return document.savedSignature !== documentSignature(document) }
+export function documentIsDirty(document: DocumentSession) { return (document.savedSignature ?? document.blankSignature) !== documentSignature(document) }
 
 export function createDocumentSession(name: string, size = { width: 1024, height: 1024 }, loaded?: { metadata: ProjectMetadata; document: ProjectDocument; location?: ProjectLocation }): DocumentSession {
   const base = structuredClone(initialEditorState)
@@ -46,9 +46,15 @@ export function workspaceReducer(workspace: DocumentWorkspace, action: Workspace
   const target = workspace.documents.find(document => document.id === action.id)
   if (!target) return workspace
   if (action.type === 'close') {
+    // Earlier edits may still be queued when an asynchronous save finishes.
+    if (action.onlyIfSaved && (documentIsDirty(target) || target.state.isGenerating)) return workspace
     const index = workspace.documents.indexOf(target)
     const documents = workspace.documents.filter(document => document.id !== action.id)
-    if (!documents.length) return createDocumentWorkspace(createDocumentSession('未命名作品').state)
+    if (!documents.length) {
+      const blank = createDocumentSession('未命名作品')
+      blank.blankSignature = documentSignature(blank)
+      return { documents: [blank], activeId: blank.id }
+    }
     return { documents, activeId: workspace.activeId === action.id ? documents[Math.min(index, documents.length - 1)].id : workspace.activeId }
   }
   return { ...workspace, documents: workspace.documents.map(document => {

@@ -83,8 +83,9 @@ export type Layer = { rasterRef?: RasterReference; rasterBounds?: RasterBounds; 
 export type CanvasStroke = { id: string; x: number; y: number; size: number; color: string }
 export type CanvasText = { id: string; x: number; y: number; text: string }
 export type { SelectionRect } from '../canvas/selectionGeometry'
-type EditorSnapshot = { solo?: EditorState['solo']; operation?: string; floatingSelection?: FloatingSelection } & Pick<EditorState, 'colorModel' | 'cmykRaster' | 'aiRecovery' | 'savedRecipes' | 'conversationRuns' | 'pixelFormat' | 'documentWidth' | 'documentHeight' | 'documentBackground' | 'colorManagement' | 'proofSettings' | 'guideSettings' | 'layers' | 'smartObjectSources' | 'selectedCanvasTargets' | 'selectedLayerId' | 'selectedLayerIds' | 'aiResults' | 'history' | 'selectedHistoryId' | 'selectionVisible' | 'selection' | 'selectionRect' | 'prompt' | 'composerMode' | 'composerSourceId' | 'composerParameters' | 'brushStrokes' | 'canvasTexts' | 'canvasShapes' | 'layerMasks' | 'cropRect' | 'sceneOrder' | 'adjustmentPresets' | 'artboards' | 'activeArtboardId'>
-export type EditorState = { solo?: {id:string; visible:string[]}; floatingSelection?: FloatingSelection; rasterPreviewOnly?: boolean; selectedCanvasTargets?: MoveTarget[]; aiRecovery?: AIRecovery; colorModel?: 'rgb' | 'cmyk'; cmykRaster?: CmykRaster; savedRecipes?: SavedRecipe[]; conversationRuns?: ConversationRun[]; pixelFormat: PixelFormat; curvePreviewOffLayerId?: string; colorManagement: ColorManagementSettings; proofSettings: SoftProofSettings; guideSettings: GuideSettings; documentWidth: number; documentHeight: number; documentBackground: string; activeTool: Tool; activeToolGroup: ToolGroupId; activeToolId: ToolId; recentToolByGroup: Record<ToolGroupId, ToolId>; toolOptions: ToolOptions; inspectorTab: InspectorTab; selectionVisible: boolean; selection: Selection; selectionRect: SelectionRect; zoom: number; selectedHistoryId: string; history: HistoryItem[]; historyTab: HistoryTab; historyCollapsed: boolean; isGenerating: boolean; prompt: string; composerMode: ComposerMode; composerPlacement: ComposerPlacement; composerMinimized: boolean; composerSourceId: ModelSourceId; composerParameters: ComposerParameters; layers: Layer[]; smartObjectSources: Record<string, SmartObjectSource>; selectedLayerId: string; selectedLayerIds: string[]; aiResults: AIResult[]; notice: string | null; brushColor: string; backgroundColor?: string; recentColors: string[]; brushStrokes: BrushStroke[]; canvasTexts: CanvasTextObject[]; canvasShapes: CanvasShape[]; layerMasks: Record<string, LayerMask>; cropRect: SelectionRect | null; canvasRotation: number; sceneOrder: string[]; adjustmentPresets: Array<Record<string, unknown>>; canvasOffset: { x: number; y: number }; artboards: Artboard[]; activeArtboardId: string | null; undoStack: EditorSnapshot[]; redoStack: EditorSnapshot[] }
+type BrushAnchor = Pick<BrushStroke, 'layerId' | 'mode'> & { point: BrushStroke['points'][number] }
+type EditorSnapshot = { brushAnchor?: BrushAnchor; solo?: EditorState['solo']; operation?: string; floatingSelection?: FloatingSelection } & Pick<EditorState, 'colorModel' | 'cmykRaster' | 'aiRecovery' | 'savedRecipes' | 'conversationRuns' | 'pixelFormat' | 'documentWidth' | 'documentHeight' | 'documentBackground' | 'colorManagement' | 'proofSettings' | 'guideSettings' | 'layers' | 'smartObjectSources' | 'selectedCanvasTargets' | 'selectedLayerId' | 'selectedLayerIds' | 'aiResults' | 'history' | 'selectedHistoryId' | 'selectionVisible' | 'selection' | 'selectionRect' | 'prompt' | 'composerMode' | 'composerSourceId' | 'composerParameters' | 'brushStrokes' | 'canvasTexts' | 'canvasShapes' | 'layerMasks' | 'cropRect' | 'sceneOrder' | 'adjustmentPresets' | 'artboards' | 'activeArtboardId'>
+export type EditorState = { brushAnchor?: BrushAnchor; solo?: {id:string; visible:string[]}; floatingSelection?: FloatingSelection; rasterPreviewOnly?: boolean; selectedCanvasTargets?: MoveTarget[]; aiRecovery?: AIRecovery; colorModel?: 'rgb' | 'cmyk'; cmykRaster?: CmykRaster; savedRecipes?: SavedRecipe[]; conversationRuns?: ConversationRun[]; pixelFormat: PixelFormat; curvePreviewOffLayerId?: string; colorManagement: ColorManagementSettings; proofSettings: SoftProofSettings; guideSettings: GuideSettings; documentWidth: number; documentHeight: number; documentBackground: string; activeTool: Tool; activeToolGroup: ToolGroupId; activeToolId: ToolId; recentToolByGroup: Record<ToolGroupId, ToolId>; toolOptions: ToolOptions; inspectorTab: InspectorTab; selectionVisible: boolean; selection: Selection; selectionRect: SelectionRect; zoom: number; selectedHistoryId: string; history: HistoryItem[]; historyTab: HistoryTab; historyCollapsed: boolean; isGenerating: boolean; prompt: string; composerMode: ComposerMode; composerPlacement: ComposerPlacement; composerMinimized: boolean; composerSourceId: ModelSourceId; composerParameters: ComposerParameters; layers: Layer[]; smartObjectSources: Record<string, SmartObjectSource>; selectedLayerId: string; selectedLayerIds: string[]; aiResults: AIResult[]; notice: string | null; brushColor: string; backgroundColor?: string; recentColors: string[]; brushStrokes: BrushStroke[]; canvasTexts: CanvasTextObject[]; canvasShapes: CanvasShape[]; layerMasks: Record<string, LayerMask>; cropRect: SelectionRect | null; canvasRotation: number; sceneOrder: string[]; adjustmentPresets: Array<Record<string, unknown>>; canvasOffset: { x: number; y: number }; artboards: Artboard[]; activeArtboardId: string | null; undoStack: EditorSnapshot[]; redoStack: EditorSnapshot[] }
 export type EditorAction = {type:'import-raster-reference';id:string;name:string;rasterRef:RasterReference;width:number;height:number} | {type:'apply-raw';id:string;name:string;record:RawSourceRecord;asset:PrecisionAsset;preview:string;expectedState:EditorState;replace:boolean} | {type:'import-precision-image';id:string;name:string;asset:PrecisionAsset;preview:string} | {type:'set-precision-resource';id:string;asset:PrecisionAsset;preview:string;expectedAsset:PrecisionAsset} | { type: 'set-smart-filters'; id: string; chain: SmartFilterChain; expectedLayer?: Layer; expectedSourceRevision?: number }
   | { type: 'set-layer-warp'; id: string; recipe: WarpRecipe } | {type:'set-layer-effects';id:string;effects:LayerEffects;expectedEffects?:LayerEffects|null}
   | { type: 'convert-to-smart-object'; id: string }
@@ -201,13 +202,13 @@ export type EditorAction = {type:'import-raster-reference';id:string;name:string
   | { type: 'commit-layer-transform'; layerId: string; transform: TransformDraft }
   | { type: 'commit-crop'; rect: SelectionRect }
   | { type: 'set-canvas-rotation'; rotation: number }
-  | { type: 'paint-layer'; id: string; source: string; rasterBounds?: RasterBounds }
+  | { type: 'paint-layer'; brushAnchor?: BrushAnchor; id: string; source: string; rasterBounds?: RasterBounds }
   | { type: 'rasterize-layer'; id: string; source: string; rasterBounds?: RasterBounds }
   | { type: 'add-repair-layer'; rasterBounds?: RasterBounds; preserveSourceAlpha?: boolean; source: string; name: string; baseLayerId: string; baseContentRevision?: string; contentFill?: Layer['contentFill']; baseUndoLength?: number; rootPlacement?: boolean; placementParentId?: string; frontierParentId?: string; repairCoverage?: string; repairSourceIds?: string[] }
   | { type: 'set-layer-source'; id: string; source: string }
-  | { type: 'move-selection-pixels'; id: string; source: string; rasterBounds?: RasterBounds; selection: Selection; floatingSelection: FloatingSelection }
-  | { type: 'delete-selection-pixels'; id: string; source: string }
-  | { type: 'import-image'; removal?: { type:'delete-selection-pixels'; id:string; source:string }; inputProfile?: Layer['inputProfile']; rasterBounds?: RasterBounds; id: string; name: string; source: string; width?: number; height?: number; clearSelection?: boolean }
+  | { type: 'move-selection-pixels'; bakedPaint?: boolean; id: string; source: string; rasterBounds?: RasterBounds; selection: Selection; floatingSelection: FloatingSelection }
+  | { type: 'delete-selection-pixels'; bakedPaint?: boolean; rasterBounds?: RasterBounds; id: string; source: string }
+  | { type: 'import-image'; removal?: { type:'delete-selection-pixels'; bakedPaint?: boolean; rasterBounds?: RasterBounds; id:string; source:string }; inputProfile?: Layer['inputProfile']; rasterBounds?: RasterBounds; id: string; name: string; source: string; width?: number; height?: number; clearSelection?: boolean }
   | { type: 'apply-document-upscale'; revision: string; expectedGuides: EditorState['guideSettings']; artboardId: string | null; document: Pick<EditorState, 'documentWidth' | 'documentHeight' | 'layers' | 'artboards' | 'guideSettings' | 'smartObjectSources'> }
   | { type: 'resize-document'; width: number; height: number; mode: 'canvas' | 'image'; anchor?: DocumentAnchor; background?: string }
   | { type: 'new-document'; width: number; height: number; background?: string; colorManagement?: ColorManagementSettings }
@@ -264,7 +265,7 @@ export function snapshot(state: EditorState): EditorSnapshot {
   return { colorModel: state.colorModel, cmykRaster: state.cmykRaster, aiRecovery: state.aiRecovery, savedRecipes: state.savedRecipes, conversationRuns: state.conversationRuns, pixelFormat, colorManagement, proofSettings, guideSettings: state.guideSettings, documentWidth, documentHeight, documentBackground, layers, smartObjectSources, selectedCanvasTargets, selectedLayerId, selectedLayerIds, aiResults, history, selectedHistoryId, selectionVisible, selection, selectionRect, prompt, composerMode, composerSourceId, composerParameters, brushStrokes, canvasTexts, canvasShapes, layerMasks, cropRect, sceneOrder, adjustmentPresets, artboards, activeArtboardId }
 }
 function historySnapshot(state: EditorState): EditorSnapshot {
-  return { ...snapshot(state), solo:state.solo, floatingSelection: state.floatingSelection }
+  return { ...snapshot(state), brushAnchor: state.brushAnchor, solo:state.solo, floatingSelection: state.floatingSelection }
 }
 
 export function historyLimit() {
@@ -288,14 +289,21 @@ function operationName(before:EditorState, after:EditorState) {
   return '编辑图层'
 }
 function boundedHistory(state: EditorState,next:EditorState) {
-  const stack = [...state.undoStack, {...historySnapshot(state),operation:operationName(state,next)}].slice(-historyLimit())
+  return trimHistory([...state.undoStack, {...historySnapshot(state),operation:operationName(state,next)}])
+}
+function trimHistory(entries:EditorSnapshot[]) {
+  const stack = entries.slice(-historyLimit())
   const seen = new Set<string>()
   let bytes = 0
   for (let i=stack.length-1;i>=0;i--) {
     const snapshot=stack[i]
-    for (const layer of snapshot.layers) {
-      for (const data of [layer.source,layer.thumbnail]) if(data && !seen.has(data)) { seen.add(data); bytes+=data.length*2 }
+    const count = (data?:string) => {
+      if (data && !seen.has(data)) { seen.add(data); bytes+=data.length*2 }
     }
+    for (const layer of snapshot.layers) { count(layer.source); count(layer.thumbnail) }
+    for (const result of snapshot.aiResults) { count(result.source); count(result.thumbnail) }
+    const floating = snapshot.floatingSelection
+    if (floating) { count(floating.origin.source); count(floating.remaining); count(floating.lifted) }
     if (bytes>256*1024*1024) return stack.slice(Math.min(i+1,stack.length-1))
   }
   return stack
@@ -317,7 +325,14 @@ function commit(state: EditorState, next: EditorState): EditorState {
 }
 
 export function editorReducer(state: EditorState, action: EditorAction): EditorState {
-  const next = reduceEditor(state, action)
+  let next = reduceEditor(state, action)
+  const anchor = state.brushAnchor
+  if (anchor && anchor === next.brushAnchor && action.type !== 'undo' && action.type !== 'redo' &&
+      (state.brushStrokes !== next.brushStrokes || state.documentWidth !== next.documentWidth ||
+       state.documentHeight !== next.documentHeight || (state.layers !== next.layers &&
+       state.layers.find(layer => layer.id === anchor.layerId) !== next.layers.find(layer => layer.id === anchor.layerId)))) {
+    next = { ...next, brushAnchor: undefined }
+  }
   const floating = next.floatingSelection
   if (!floating || floating !== state.floatingSelection || next === state) return next
   if (!next.selectionVisible || next.selection.path !== state.selection.path || next.selection.feather !== state.selection.feather ||
@@ -733,7 +748,12 @@ function reduceEditor(state: EditorState, action: EditorAction): EditorState {
     case 'swap-colors': return { ...state, brushColor: state.backgroundColor ?? '#ffffff', backgroundColor: state.brushColor }
     case 'reset-colors': return { ...state, brushColor: '#000000', backgroundColor: '#ffffff' }
     case 'set-brush-color': return { ...state, brushColor: action.color, recentColors: rememberColor(state.recentColors, action.color), notice: `已取色 ${action.color}` }
-    case 'commit-brush-stroke': return commit(state, { ...state, brushStrokes: [...state.brushStrokes, action.stroke], sceneOrder: [...state.sceneOrder, action.stroke.id] })
+    case 'commit-brush-stroke': {
+      const { layerId, mode, points } = action.stroke
+      const point = points.at(-1)
+      const brushAnchor = point && mode !== 'mask' ? { layerId, mode, point } : undefined
+      return commit(state, { ...state, brushAnchor, brushStrokes: [...state.brushStrokes, action.stroke], sceneOrder: [...state.sceneOrder, action.stroke.id] })
+    }
     case 'upsert-text': { const previous = state.canvasTexts.find(object => object.id === action.object.id); let object = action.object; if (previous && previous.text !== object.text && previous.runs) { let prefix = 0; while (prefix < previous.text.length && prefix < object.text.length && previous.text[prefix] === object.text[prefix]) prefix++; let suffix = 0; while (suffix < previous.text.length - prefix && suffix < object.text.length - prefix && previous.text[previous.text.length - suffix - 1] === object.text[object.text.length - suffix - 1]) suffix++; object = { ...object, runs: shiftTextRunRanges(previous.runs, prefix, previous.text.length - prefix - suffix, object.text.length - prefix - suffix) as typeof object.runs } } return commit(state, { ...state, canvasTexts: [...state.canvasTexts.filter((object) => object.id !== action.object.id), object], layers: state.layers.map((layer) => layer.textObjectId === action.object.id ? { ...layer, name: object.text.trim() || '文字图层' } : layer), sceneOrder: state.sceneOrder.includes(action.object.id) ? state.sceneOrder : [...state.sceneOrder, action.object.id] }) }
     case 'create-shape-layer': {
       const { shape } = action
@@ -846,7 +866,7 @@ function reduceEditor(state: EditorState, action: EditorAction): EditorState {
           effectiveLayerState(state.layers, target.id).locked || !effectiveLayerState(state.layers, target.id).visible) return state
       const layers = state.layers.map(layer => layer === target
         ? { ...layer, rasterBounds: action.rasterBounds, source: action.source, thumbnail: action.source } : layer)
-      return commit(state, { ...state, layers })
+      return commit(state, { ...state, layers, brushAnchor: action.brushAnchor })
     }
     case 'rasterize-layer': {
       const layerMasks = { ...state.layerMasks }; delete layerMasks[action.id]
@@ -895,14 +915,21 @@ function reduceEditor(state: EditorState, action: EditorAction): EditorState {
     case 'move-selection-pixels':
     case 'delete-selection-pixels': {
       const layer = state.layers.find(item => item.id === action.id)
-      if (!layer?.source || layer.smartObject || layer.highPrecision || layer.rasterRef || layer.rawSource) return state
+      if (!layer || (!layer.source && !action.bakedPaint) || layer.smartObject || layer.highPrecision || layer.rasterRef || layer.rawSource) return state
+      const bakedIds = new Set(action.bakedPaint ? state.brushStrokes.filter(s=>s.layerId===layer.id && s.mode!=='mask').map(s=>s.id) : [])
+      if (action.bakedPaint && !bakedIds.size) return state
       const floating = state.floatingSelection?.layerId === layer.id ? state.floatingSelection : undefined
-      const rasterBounds = action.type === 'move-selection-pixels' ? action.rasterBounds : floating ? floating.originalBounds : layer.rasterBounds
+      const rasterBounds = action.type === 'move-selection-pixels' || action.bakedPaint ? action.rasterBounds : floating ? floating.originalBounds : layer.rasterBounds
       return commit(state, {
         ...state,
+        ...(bakedIds.size ? {
+          brushStrokes:state.brushStrokes.filter(s=>!bakedIds.has(s.id)),
+          sceneOrder:state.sceneOrder.filter(id=>!bakedIds.has(id)),
+          selectedCanvasTargets:state.selectedCanvasTargets?.filter(t=>!bakedIds.has(t.id)),
+        } : {}),
         layers: state.layers.map(item => item !== layer ? item : {
           ...item, source: action.source, thumbnail: action.source,
-          rasterBounds,
+          sourceOffset: action.bakedPaint ? undefined : item.sourceOffset, rasterBounds,
         }),
         ...(action.type === 'move-selection-pixels'
           ? { selection: action.selection, selectionRect: action.selection.rect, selectionVisible: true, floatingSelection: action.floatingSelection }
@@ -991,7 +1018,7 @@ function reduceEditor(state: EditorState, action: EditorAction): EditorState {
     }
     case 'restore-project': case 'apply-edit-plan': case 'apply-conversation-undo': case 'apply-cmyk-document': {
       const keys = ['pixelFormat', 'colorManagement', 'proofSettings', 'colorModel', 'cmykRaster', 'aiRecovery', 'savedRecipes', 'conversationRuns', 'guideSettings', 'documentWidth', 'documentHeight', 'documentBackground', 'layers', 'smartObjectSources', 'selectedLayerId', 'selectedLayerIds', 'aiResults', 'brushStrokes', 'canvasTexts', 'canvasShapes', 'layerMasks', 'selection', 'selectionRect', 'selectionVisible', 'cropRect', 'sceneOrder', 'prompt', 'composerMode', 'composerSourceId', 'composerParameters', 'artboards', 'activeArtboardId'] as const
-      const next = { ...state, floatingSelection: undefined }
+      const next = { ...state, brushAnchor: undefined, floatingSelection: undefined }
       if (action.type === 'restore-project') { next.aiRecovery = action.document.aiRecovery; next.colorModel = action.document.colorModel ?? 'rgb'; next.cmykRaster = action.document.cmykRaster; next.savedRecipes = action.document.savedRecipes ?? []; next.smartObjectSources = action.document.smartObjectSources ?? {}; next.conversationRuns = action.document.conversationRuns ?? []; if (!action.document.artboards?.length) next.artboards = [{ id: 'board-1', name: '画板 1', x: 0, y: 0, width: next.documentWidth, height: next.documentHeight, background: next.documentBackground, layerIds: next.layers.map(layer => layer.id) }] }
       for (const key of keys) if (action.document[key] !== undefined) Object.assign(next, { [key]: action.document[key] })
       if (action.type === 'restore-project' && !action.document.artboards?.length) { next.artboards = [{ id: 'board-1', name: '画板 1', x: 0, y: 0, width: next.documentWidth, height: next.documentHeight, background: next.documentBackground, layerIds: next.layers.map(layer => layer.id) }]; next.activeArtboardId = 'board-1' }
@@ -1031,8 +1058,8 @@ function reduceEditor(state: EditorState, action: EditorAction): EditorState {
       const historyItem = { id: action.id, label: `导入 · ${action.name}`, tone: 'original' as const }
       return commit(state, { ...state, selectionVisible: action.clearSelection ? false : state.selectionVisible, selectedCanvasTargets: [], layers: [{ inputProfile: action.inputProfile, ...(action.rasterBounds ? { rasterBounds: action.rasterBounds } : {}), contentWidth: state.documentWidth, contentHeight: state.documentHeight, id: action.id, name: action.name, className: 'layer-art', visible: true, opacity: 100, blendMode: '正常', source: action.source }, ...state.layers], selectedLayerId: action.id, selectedLayerIds: [action.id], history: [...state.history, historyItem], selectedHistoryId: action.id, notice: action.clearSelection ? '已粘贴图片到新图层' : `已导入 ${action.name}` })
     }
-    case 'undo': { const previous = state.undoStack.at(-1); if (!previous) return { ...state, notice: '没有可撤销的操作' }; return { ...state, ...previous, solo:previous.solo, floatingSelection: previous.floatingSelection, undoStack: state.undoStack.slice(0, -1), redoStack: [...state.redoStack, {...historySnapshot(state),operation:previous.operation}], notice: '已撤销' } }
-    case 'redo': { const next = state.redoStack.at(-1); if (!next) return { ...state, notice: '没有可重做的操作' }; return { ...state, ...next, solo:next.solo, floatingSelection: next.floatingSelection, undoStack: [...state.undoStack, {...historySnapshot(state),operation:next.operation}], redoStack: state.redoStack.slice(0, -1), notice: '已重做' } }
+    case 'undo': { const previous = state.undoStack.at(-1); if (!previous) return { ...state, notice: '没有可撤销的操作' }; return { ...state, ...previous, solo:previous.solo, floatingSelection: previous.floatingSelection, undoStack: state.undoStack.slice(0, -1), redoStack: trimHistory([...state.redoStack, {...historySnapshot(state),operation:previous.operation}]), notice: '已撤销' } }
+    case 'redo': { const next = state.redoStack.at(-1); if (!next) return { ...state, notice: '没有可重做的操作' }; return { ...state, ...next, solo:next.solo, floatingSelection: next.floatingSelection, undoStack: trimHistory([...state.undoStack, {...historySnapshot(state),operation:next.operation}]), redoStack: state.redoStack.slice(0, -1), notice: '已重做' } }
     default: return state
   }
 }

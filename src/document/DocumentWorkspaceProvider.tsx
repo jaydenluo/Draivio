@@ -46,12 +46,15 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
   const latest = useRef(workspace); latest.current = workspace
   const saving = useRef(new Set<string>())
   const [busyIds, setBusyIds] = useState(new Set<string>())
-  const [closeId, setCloseId] = useState<string | null>(null)
+  const [closeRequest, setCloseRequest] = useState<{ id: string; writeFinished?: boolean } | null>(null)
+  const closeId = closeRequest?.id
+  const cancelClose = () => setCloseRequest(null)
   const [windowCloseRequested, setWindowCloseRequested] = useState(false)
   const [windowClosing, setWindowClosing] = useState(false)
   const [recovery, setRecovery] = useState<DocumentWorkspace | null>(null)
   const [recoveryPending, setRecoveryPending] = useState(true)
   const resolvingRecovery = useRef(false)
+  const writtenSignatures = useRef(new Map<string,string>())
   const nativeRecoveryIds = useRef(new Set<string>())
   const browserRecoveryIds = useRef(new Set<string>())
   const legacyRecoveryId = useRef<string | null>(null)
@@ -67,6 +70,9 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
     releaseRoots:async()=>{await imageResourceOwnership.replaceMany(['document','undo','redo'].map(kind=>({owner:{kind:kind as 'document'|'undo'|'redo',id},references:[]})));if(resources && /^(open|save):/.test(resources.ownerId))await releaseProjectContainer(resources.ownerId)}
   })
   const closing = workspace.documents.find(document => document.id === closeId)
+  useEffect(() => {
+    if (closeId && !closing) setCloseRequest(null)
+  }, [closeId, closing])
   const notify = useCallback((text: string) => message.warning(text, { key: 'document-workspace' }), [])
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; persistenceVersion.current++ } }, [])
   useEffect(()=>{
@@ -131,12 +137,17 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
     return () => { cancelled = true }
   }, [])
 
+  // Panning and zooming must not continually postpone a pending recovery write.
+  const recoveryKey = JSON.stringify(workspace.documents.map(doc => [
+    doc.id, documentSignature(doc), doc.savedSignature, doc.placeholderSignature,
+  ]))
   useEffect(() => {
     if (recoveryPending) return
+    const workspace = latest.current
     const version = ++persistenceVersion.current
     const documents = workspace.documents.filter(document => {
       const signature = documentSignature(document)
-      return document.savedSignature !== signature && document.placeholderSignature !== signature
+      return (document.savedSignature ?? document.blankSignature) !== signature && document.placeholderSignature !== signature
     })
     const recoverableIds = new Set(documents.map(document => document.id))
     const isCurrent = () => mounted.current && version === persistenceVersion.current
@@ -164,6 +175,7 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
           if (recoverableIds.has(id)) continue
           await discardNativeRecovery(id)
           nativeRecoveryIds.current.delete(id)
+          writtenSignatures.current.delete(id)
         }
       }).catch(reportFailure)
     }
@@ -173,12 +185,15 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
         recoveryQueue.current = recoveryQueue.current.then(async () => {
           for (const document of documents) {
             if (!isCurrent()) return
+            const signature = documentSignature(document)
+            if (writtenSignatures.current.get(document.id) === signature) continue
             const revision = savedContentIdentity(document.state)
             try {
               const project = await encodeNativeRecoveryProject(document.state, document.metadata)
               if (!isCurrent()) return
               await writeNativeRecovery({ documentId: document.id, revision, savedAt: Date.now(), project })
               nativeRecoveryIds.current.add(document.id)
+              writtenSignatures.current.set(document.id, signature)
             } catch (error) { reportFailure(error) }
           }
         }).catch(reportFailure)
@@ -194,7 +209,7 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
       }).catch(reportFailure)
     }, 900)
     return () => { clearTimeout(timer); persistenceVersion.current++ }
-  }, [workspace, notify, recoveryPending])
+  }, [recoveryKey, notify, recoveryPending])
 
   const restoreRecovery = useCallback(async () => {
     if (!recovery || resolvingRecovery.current) return
@@ -229,6 +244,7 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
       await createRecoveryStore().discard('draivio-default-document')
       persistenceVersion.current++
       nativeRecoveryIds.current.clear()
+      writtenSignatures.current.clear()
       browserRecoveryIds.current.clear()
       legacyRecoveryId.current = null
       setRecoveryPending(false)
@@ -251,6 +267,7 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
     document.state.artboards = document.state.artboards.map(board => ({ ...board, background }))
     if (size.colorManagement) document.state.colorManagement = size.colorManagement
     if (size.pixelFormat) document.state.pixelFormat = size.pixelFormat
+    document.blankSignature = documentSignature(document)
     latest.current=workspaceReducer(latest.current,{type:'open',document})
     dispatch({ type: 'open', document })
   }, [dispatch, notify])
@@ -409,7 +426,11 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
       const current = latest.current.documents.find(item => item.id === id)
       if (!current) return false
       dispatch({ type: 'saved', id, signature, location })
-      return documentSignature(current) === signature
+      if (documentSignature(current) !== signature) {
+        notify(`「${current.metadata.name}」保存期间有新修改，请再次保存。`)
+        return false
+      }
+      return true
     } catch (error) { notify(error instanceof Error ? error.message : '保存失败，原文件已保留'); return false }
     finally { saving.current.delete(id); if (mounted.current) setBusyIds(new Set(saving.current)) }
   }, [dispatch, notify])
@@ -417,8 +438,8 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
   const requestClose = useCallback((id: string) => {
     const document = latest.current.documents.find(item => item.id === id)
     if (!document) return
-    if (documentIsDirty(document) || document.state.isGenerating || saving.current.has(id)) setCloseId(id)
-    else dispatch({ type: 'close', id })
+    if (documentIsDirty(document) || document.state.isGenerating || saving.current.has(id)) setCloseRequest({ id })
+    else dispatch({ type: 'close', id, onlyIfSaved: true })
   }, [dispatch])
 
   useEffect(() => {
@@ -435,6 +456,22 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
     window.addEventListener('beforeunload', unload)
     return () => { window.removeEventListener('beforeunload', unload) }
   }, [])
+
+  const saveAndClose = async () => {
+    if (!closeRequest) return
+    const saved = await saveDocument(closeRequest.id)
+    // Cancellation (even when the same tab was prompted again) invalidates this close.
+    if (saved) setCloseRequest(current => current === closeRequest ? { ...current, writeFinished: true } : current)
+  }
+  useEffect(() => {
+    if (!closeRequest?.writeFinished || !closing) return
+    setCloseRequest({ id: closing.id })
+    if (documentIsDirty(closing) || closing.state.isGenerating) {
+      notify('保存期间文档有变化，已保留文档，请再次保存。')
+      return
+    }
+    dispatch({ type: 'close', id: closing.id, onlyIfSaved: true })
+  }, [closeRequest, closing, dispatch, notify])
 
   const cancelWindowClose = () => {
     if (!windowClosing) setWindowCloseRequested(false)
@@ -490,16 +527,16 @@ export function DocumentWorkspaceProvider({ workspace, dispatch, children }: { w
       document.body,
     ) : null}
     {recovery ? <RecoveryNotice documents={recovery.documents.map(document => ({ id: document.id, name: document.metadata.name, width: document.state.documentWidth, height: document.state.documentHeight }))} onRestore={() => { void restoreRecovery() }} onDiscard={() => { void discardRecovery() }} /> : null}
-    {closing ? <div className="document-close-backdrop"><FloatingSurface title="关闭文档" closeLabel="取消关闭文档" onClose={() => setCloseId(null)} className="document-close-dialog" role="dialog" aria-modal="true" aria-label="关闭文档" onKeyDown={event => {
+    {closing ? createPortal(<div className="document-close-backdrop"><FloatingSurface title="关闭文档" closeLabel="取消关闭文档" onClose={cancelClose} className="document-close-dialog" role="dialog" aria-modal="true" aria-label="关闭文档" onKeyDown={event => {
       event.stopPropagation()
-      if (event.key === 'Escape') { event.preventDefault(); setCloseId(null) }
+      if (event.key === 'Escape') { event.preventDefault(); cancelClose() }
       if (event.key === 'Tab') {
         const buttons = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]
         const index = buttons.indexOf(document.activeElement as HTMLButtonElement)
         event.preventDefault()
         buttons[(index + (event.shiftKey ? -1 : 1) + buttons.length) % buttons.length]?.focus()
       }
-    }}><h2>关闭「{closing.metadata.name}」？</h2><p>{closing.state.isGenerating ? '此文档仍在生成中。关闭将停止排队，已提交请求可能仍计费，后续结果不会写入其他文档。' : '保存修改后再关闭，或放弃本次修改。'}</p><footer><button autoFocus onClick={() => setCloseId(null)}>取消</button><button disabled={busyIds.has(closing.id)} onClick={() => { dispatch({ type: 'close', id: closing.id }); setCloseId(null) }}>不保存</button><button className="primary" disabled={busyIds.has(closing.id) || closing.state.isGenerating} onClick={async () => { if (await saveDocument(closing.id)) { dispatch({ type: 'close', id: closing.id }); setCloseId(null) } }}>保存并关闭</button></footer></FloatingSurface></div> : null}
+    }}><h2>关闭「{closing.metadata.name}」？</h2><p>{closing.state.isGenerating ? '此文档仍在生成中。关闭将停止排队，已提交请求可能仍计费，后续结果不会写入其他文档。' : '保存修改后再关闭，或放弃本次修改。'}</p><footer><button autoFocus onClick={cancelClose}>取消</button><button disabled={busyIds.has(closing.id)} onClick={() => { dispatch({ type: 'close', id: closing.id }); cancelClose() }}>不保存</button><button className="primary" disabled={busyIds.has(closing.id) || closing.state.isGenerating} onClick={saveAndClose}>保存并关闭</button></footer></FloatingSurface></div>, document.body) : null}
   </WorkspaceContext.Provider>
 }
 

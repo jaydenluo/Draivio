@@ -10,7 +10,7 @@ export function AppTitleBar({ children }: { children?: ReactNode }) {
     data-tauri-drag-region={desktop ? 'deep' : undefined}>
     <div className="brand app-titlebar-brand">
       <span className="brand-mark app-titlebar-mark" aria-hidden="true" />
-      <span className="app-titlebar-wordmark">Dravio</span>
+      <span className="app-titlebar-wordmark">Draivio</span>
       <AppVersionLabel isDesktopRuntime={desktop} />
     </div>
     {children}

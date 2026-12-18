@@ -88,6 +88,8 @@ test('background saving marks only the original document saved', async () => {
   fireEvent.click(screen.getByRole('button', { name: '保存' }))
   await waitFor(() => expect(save).toHaveBeenCalledOnce())
   fireEvent.click(screen.getByLabelText('新建文档标签'))
+  expect(screen.getByLabelText('新文档')).toBeInTheDocument()
+  fireEvent.click(screen.getByText('添加图层'))
   await act(async () => finish({ name: 'first.draivio' }))
   expect(screen.getByLabelText('有未保存修改')).toBeInTheDocument()
   fireEvent.click(screen.getByRole('tab', { name: '未命名作品' }))
@@ -274,7 +276,8 @@ test('saving a restored document removes its recovery record before the next aut
   save.mockResolvedValueOnce({ name: 'poster.draivio' })
   fireEvent.click(screen.getByRole('button', { name: '保存' }))
   await screen.findByLabelText('已保存')
-  expect(localStorage.getItem(WORKSPACE_RECOVERY_KEY)).toBeNull()
+  // Cleanup runs on the recovery write queue after the saved status renders.
+  await waitFor(() => expect(localStorage.getItem(WORKSPACE_RECOVERY_KEY)).toBeNull(), { timeout: 800 })
 })
 
 test('closing the last recovered document does not autosave the automatic blank replacement', async () => {
@@ -292,4 +295,77 @@ test('closing the last recovered document does not autosave the automatic blank 
   } finally {
     vi.useRealTimers()
   }
+})
+
+test('closing a fresh blank tab needs no confirmation, but an edited one does',()=>{
+  setup()
+  fireEvent.click(screen.getByLabelText('新建文档标签'))
+  fireEvent.click(screen.getByText('缩放150'))
+  fireEvent.click(screen.getByLabelText('关闭文档：未命名作品 2'))
+  expect(screen.queryByRole('dialog',{name:'关闭文档'})).toBeNull()
+  expect(screen.getAllByRole('tab')).toHaveLength(1)
+  fireEvent.click(screen.getByLabelText('新建文档标签'))
+  fireEvent.click(screen.getByText('添加图层'))
+  fireEvent.click(screen.getByLabelText('关闭文档：未命名作品 2'))
+  expect(screen.getByRole('dialog',{name:'关闭文档'})).toBeInTheDocument()
+})
+
+test('the automatic blank replacement is clean until edited and clean again after undo', () => {
+  setup()
+  fireEvent.click(screen.getByLabelText('关闭文档：未命名作品'))
+  fireEvent.click(screen.getByText('不保存'))
+  expect(screen.queryByLabelText('未保存')).toBeNull()
+  fireEvent.click(screen.getByText('添加图层'))
+  expect(screen.getByLabelText('未保存')).toBeInTheDocument()
+  fireEvent.click(screen.getByText('撤销编辑'))
+  expect(screen.queryByLabelText('未保存')).toBeNull()
+  fireEvent.click(screen.getByLabelText('关闭文档：未命名作品'))
+  expect(screen.queryByRole('dialog', { name: '关闭文档' })).toBeNull()
+})
+
+test('cancelling save-and-close preserves the tab and a newer close prompt even after the write finishes', async () => {
+  let finish!: (value: { name: string }) => void
+  save.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+  setup()
+  const ids = probe().ids
+  const close = () => fireEvent.click(screen.getByLabelText('关闭文档：未命名作品'))
+  close()
+  fireEvent.click(screen.getByText('保存并关闭'))
+  await waitFor(() => expect(save).toHaveBeenCalledOnce())
+  fireEvent.click(screen.getByLabelText('取消关闭文档'))
+  close()
+  await act(async () => finish({ name: 'poster.draivio' }))
+  expect(probe().ids).toEqual(ids)
+  expect(screen.getByRole('dialog', { name: '关闭文档' })).toBeInTheDocument()
+  expect(screen.getByLabelText('已保存')).toBeInTheDocument()
+})
+
+test('an edit during save-and-close stays dirty until the latest revision is saved', async () => {
+  let finish!: (value: { name: string }) => void
+  save.mockImplementationOnce(() => new Promise(resolve => { finish = resolve }))
+  setup()
+  const ids = probe().ids
+  fireEvent.click(screen.getByText('启动异步编辑'))
+  fireEvent.click(screen.getByLabelText('关闭文档：未命名作品'))
+  fireEvent.click(screen.getByText('保存并关闭'))
+  await waitFor(() => expect(save).toHaveBeenCalledOnce())
+  await act(async () => { lateEdit(); finish({ name: 'poster.draivio' }) })
+  expect(probe().ids).toEqual(ids)
+  expect(screen.getByLabelText('未保存')).toBeInTheDocument()
+  expect(screen.getByRole('dialog', { name: '关闭文档' })).toBeInTheDocument()
+  save.mockResolvedValueOnce({ name: 'poster.draivio' })
+  fireEvent.click(screen.getByText('保存并关闭'))
+  await waitFor(() => expect(probe().ids).not.toEqual(ids))
+})
+
+test('accepting a Chinese input candidate keeps the tab name editable until the next Enter', () => {
+  setup()
+  fireEvent.doubleClick(screen.getByRole('tab'))
+  const name = screen.getByRole('textbox', { name: '重命名文档' })
+  fireEvent.change(name, { target: { value: '春日' } })
+  fireEvent.keyDown(name, { key: 'Enter', isComposing: true })
+  expect(name).toHaveFocus()
+  fireEvent.change(name, { target: { value: '春日海报' } })
+  fireEvent.keyDown(name, { key: 'Enter' })
+  expect(screen.getByRole('tab', { name: '春日海报 未保存' })).toBeInTheDocument()
 })

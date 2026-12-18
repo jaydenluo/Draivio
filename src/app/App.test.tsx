@@ -21,9 +21,9 @@ afterEach(() => {
   localStorage.removeItem(WORKSPACE_RECOVERY_KEY)
 })
 
-test('renders the Dravio workbench landmarks', () => {
+test('renders the Draivio workbench landmarks', () => {
   render(<App />)
-  expect(screen.getByRole('banner')).toHaveTextContent('Dravio')
+  expect(screen.getByRole('banner')).toHaveTextContent('Draivio')
   expect(screen.queryByText('AI 图片创作')).not.toBeInTheDocument()
   expect(screen.getByRole('region', { name: '主画布' })).toBeInTheDocument()
   expect(screen.getByRole('region', { name: 'AI 操作' })).toBeInTheDocument()
